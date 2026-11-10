@@ -1,0 +1,53 @@
+[
+  {
+    "id": "raii-unwind", "course": "raii", "topic": "Stack unwinding", "difficulty": 2,
+    "switches": [
+      { "name": "first", "label": "what happens after a is made", "values": [
+        { "v": "", "say": "nothing happens after a is made" },
+        { "v": "throw 1;", "say": "an exception is thrown right after a is made" },
+        { "v": "if (true) return;", "say": "f returns right after a is made" }
+      ] },
+      { "name": "second", "label": "what happens after b is made", "values": [
+        { "v": "", "say": "nothing happens after b is made" },
+        { "v": "throw 1;", "say": "an exception is thrown after b is made" },
+        { "v": "{ Guard c{'c'}; throw 1; }", "say": "an exception is thrown from an inner block holding c" }
+      ] }
+    ],
+    "body": ["struct Guard {", "    char c;", "    ~Guard() { std::cout << c; }", "};", "", "void f() {", "    Guard a{'a'};", "    {{first}}", "    Guard b{'b'};", "    {{second}}", "}"],
+    "main": ["    try { f(); std::cout << 'r'; }", "    catch (...) { std::cout << '!'; }"],
+    "explain": "Whether f returns or throws, every fully constructed local is destroyed in reverse order of construction, innermost block first, before the caller continues or the handler runs. Objects never reached are never constructed or destroyed."
+  },
+  {
+    "id": "catch-order", "course": "raii", "topic": "Choosing a handler", "difficulty": 2,
+    "switches": [
+      { "name": "thrown", "label": "what is thrown", "values": [
+        { "v": "std::runtime_error(\"x\")", "say": "a std::runtime_error is thrown" },
+        { "v": "std::logic_error(\"x\")", "say": "a std::logic_error is thrown, which is not a runtime_error" },
+        { "v": "42", "say": "the int 42 is thrown" },
+        { "v": "std::string(\"x\")", "say": "a std::string is thrown, which is not a std::exception" }
+      ] },
+      { "name": "handlers", "label": "the handlers", "values": [
+        { "v": "catch (const std::runtime_error&) { std::cout << 'r'; } catch (const std::exception&) { std::cout << 'e'; } catch (...) { std::cout << '?'; }", "say": "the specific runtime_error handler comes first" },
+        { "v": "catch (const std::exception&) { std::cout << 'e'; } catch (const std::runtime_error&) { std::cout << 'r'; } catch (...) { std::cout << '?'; }", "say": "the general std::exception handler comes first and hides the runtime_error one" },
+        { "v": "catch (long) { std::cout << 'l'; } catch (int) { std::cout << 'i'; } catch (...) { std::cout << '?'; }", "say": "the handlers take long and int, and catching does no conversions" }
+      ] }
+    ],
+    "main": ["    try { throw {{thrown}}; }", "    {{handlers}}"],
+    "explain": "Handlers are tried in order and the first match wins: a base-class handler catches derived exceptions, so it must come last. Catching never converts between arithmetic types, so an int is not caught by long."
+  },
+  {
+    "id": "unique-reset", "course": "raii", "topic": "unique_ptr ownership", "difficulty": 2,
+    "switches": [
+      { "name": "op", "label": "what is done with p", "values": [
+        { "v": "p.reset(new R{'b'});", "say": "reset deletes the old object at once and takes the new one" },
+        { "v": "p.release();", "say": "release gives up ownership without deleting: the object leaks" },
+        { "v": "auto q = std::move(p);", "say": "ownership moves to q, which is destroyed at the end of scope" },
+        { "v": "p = nullptr;", "say": "assigning nullptr deletes the object at once" },
+        { "v": "std::unique_ptr<R> q(new R{'b'}); p.swap(q);", "say": "p and q swap their objects" }
+      ] }
+    ],
+    "body": ["struct R {", "    char c;", "    ~R() { std::cout << c; }", "};"],
+    "main": ["    std::unique_ptr<R> p(new R{'a'});", "    {{op}}", "    std::cout << (p ? 'y' : 'n') << '|';"],
+    "explain": "A unique_ptr deletes its object when it is reset, assigned or destroyed. After a move the source is empty. Locals are destroyed in reverse order, so q (declared after p) goes first."
+  }
+]

@@ -21,7 +21,7 @@ const check = process.argv.includes('--check');
 const CXX = process.env.CXX || 'g++';
 const work = join(tmpdir(), 'cppquiz-families');
 
-const HEADERS = ['iostream', 'string', 'vector', 'memory', 'utility', 'map', 'functional', 'stdexcept', 'optional', 'algorithm', 'numeric']
+const HEADERS = ['iostream', 'string', 'vector', 'memory', 'utility', 'map', 'set', 'functional', 'stdexcept', 'optional', 'variant', 'algorithm', 'numeric', 'array', 'type_traits']
   .map((h) => `#include <${h}>`).join('\n');
 
 function combos(switches) {

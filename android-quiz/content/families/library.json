@@ -1,0 +1,205 @@
+[
+  {
+    "id": "remove-erase", "course": "library", "topic": "Removing from a vector", "difficulty": 2,
+    "switches": [
+      { "name": "op", "label": "how elements are removed", "values": [
+        { "v": "std::remove(v.begin(), v.end(), 2);", "say": "std::remove is called without erase, so the size cannot change" },
+        { "v": "v.erase(std::remove(v.begin(), v.end(), 2), v.end());", "say": "the erase-remove idiom removes every 2" },
+        { "v": "std::erase(v, 2);", "say": "C++20 std::erase removes every 2" },
+        { "v": "std::erase_if(v, [](int x) { return x > 2; });", "say": "erase_if removes every element greater than 2" }
+      ] },
+      { "name": "data", "label": "the starting elements", "values": [
+        { "v": "1, 2, 3, 2, 4", "say": "the vector holds 1, 2, 3, 2, 4" },
+        { "v": "2, 2, 2", "say": "the vector holds only 2s" },
+        { "v": "1, 3", "say": "the vector holds no 2 at all" }
+      ] }
+    ],
+    "main": ["    std::vector<int> v{{{data}}};", "    {{op}}", "    std::cout << v.size();"],
+    "explain": "Algorithms like std::remove only shift the kept elements forward and return the new logical end; the vector's size changes only when erase (or std::erase / std::erase_if) actually removes the tail."
+  },
+  {
+    "id": "accumulate-init", "course": "library", "topic": "std::accumulate", "difficulty": 2,
+    "switches": [
+      { "name": "init", "label": "the initial value", "values": [
+        { "v": "0", "say": "the initial value 0 is an int, so every partial sum is an int" },
+        { "v": "0.0", "say": "the initial value 0.0 is a double" },
+        { "v": "1", "say": "the sum starts at the int 1" }
+      ] },
+      { "name": "data", "label": "the numbers", "values": [
+        { "v": "0.5, 1.5, 2.5", "say": "the numbers are 0.5, 1.5 and 2.5" },
+        { "v": "1.0, 2.0, 3.0", "say": "the numbers are whole: 1.0, 2.0, 3.0" },
+        { "v": "0.4, 0.4, 0.4", "say": "the numbers are three times 0.4" }
+      ] }
+    ],
+    "main": ["    std::vector<double> v{{{data}}};", "    auto r = std::accumulate(v.begin(), v.end(), {{init}});", "    std::cout << r;"],
+    "explain": "std::accumulate's result type is the type of the initial value. With an int, each step computes in double and then truncates back to int, so fractions are lost along the way."
+  },
+  {
+    "id": "unique-adjacent", "course": "library", "topic": "std::unique", "difficulty": 2,
+    "switches": [
+      { "name": "prep", "label": "whether the data is sorted first", "values": [
+        { "v": "", "say": "the data is not sorted first" },
+        { "v": "std::sort(v.begin(), v.end());", "say": "the data is sorted first" }
+      ] },
+      { "name": "data", "label": "the elements", "values": [
+        { "v": "1, 1, 2, 1", "say": "the elements are 1, 1, 2, 1" },
+        { "v": "3, 1, 3, 1", "say": "the elements are 3, 1, 3, 1, with no equal neighbours" },
+        { "v": "2, 2, 2", "say": "all elements are equal" }
+      ] }
+    ],
+    "main": ["    std::vector<int> v{{{data}}};", "    {{prep}}", "    auto e = std::unique(v.begin(), v.end());", "    std::cout << (e - v.begin());"],
+    "explain": "std::unique only collapses runs of adjacent equal elements and returns the new logical end. Sort first to remove every duplicate."
+  },
+  {
+    "id": "bounds", "course": "library", "topic": "Binary search", "difficulty": 2,
+    "switches": [
+      { "name": "fn", "label": "the algorithm", "values": [
+        { "v": "std::lower_bound", "say": "lower_bound finds the first element not less than the key" },
+        { "v": "std::upper_bound", "say": "upper_bound finds the first element greater than the key" },
+        { "v": "std::find", "say": "find looks for an equal element and returns end() if there is none" }
+      ] },
+      { "name": "key", "label": "the key", "values": [
+        { "v": "3", "say": "the key 3 appears twice" },
+        { "v": "4", "say": "the key 4 is not in the vector" },
+        { "v": "0", "say": "the key 0 is smaller than everything" },
+        { "v": "9", "say": "the key 9 is larger than everything" }
+      ] }
+    ],
+    "main": ["    std::vector<int> v{1, 3, 3, 5, 7};", "    auto it = {{fn}}(v.begin(), v.end(), {{key}});", "    std::cout << (it - v.begin());"],
+    "explain": "On a sorted range, lower_bound and upper_bound bracket all elements equal to the key, and give the insertion point when there are none. find returns end() (index 5 here) when nothing matches."
+  },
+  {
+    "id": "set-kinds", "course": "library", "topic": "Sets", "difficulty": 1,
+    "switches": [
+      { "name": "cont", "label": "the container", "values": [
+        { "v": "std::set<int>", "say": "a std::set keeps unique keys in ascending order" },
+        { "v": "std::multiset<int>", "say": "a std::multiset keeps duplicates" },
+        { "v": "std::set<int, std::greater<int>>", "say": "the set is ordered with std::greater, largest first" }
+      ] },
+      { "name": "ins", "label": "the inserted value", "values": [
+        { "v": "3", "say": "3 is inserted, which is already there" },
+        { "v": "0", "say": "0 is inserted, a new smallest value" }
+      ] }
+    ],
+    "main": ["    {{cont}} s{3, 1, 3, 2};", "    s.insert({{ins}});", "    std::cout << s.size() << *s.begin();"],
+    "explain": "A set ignores a key it already has; a multiset stores it again. begin() is the first element in the comparator's order: the smallest with the default less, the largest with greater."
+  },
+  {
+    "id": "map-insert", "course": "library", "topic": "Inserting into a map", "difficulty": 2,
+    "switches": [
+      { "name": "op", "label": "the insertion", "values": [
+        { "v": "m.insert({K, 'b'});", "say": "insert, which does nothing when the key exists" },
+        { "v": "m[K] = 'b';", "say": "operator[], which inserts or overwrites" },
+        { "v": "m.emplace(K, 'b');", "say": "emplace, which also leaves an existing key alone" },
+        { "v": "m.insert_or_assign(K, 'b');", "say": "insert_or_assign, which overwrites an existing key" },
+        { "v": "m.try_emplace(K, 'b');", "say": "try_emplace, which does nothing when the key exists" }
+      ] },
+      { "name": "k", "label": "the key", "values": [
+        { "v": "1", "say": "the key 1 is already in the map" },
+        { "v": "2", "say": "the key 2 is new" }
+      ] }
+    ],
+    "main": ["    std::map<int, char> m{{1, 'a'}};", "    constexpr int K = {{k}};", "    {{op}}", "    std::cout << m.size() << m.at(1) << m.count(2);"],
+    "explain": "insert, emplace and try_emplace never overwrite an existing key; operator[] and insert_or_assign do. A new key always grows the map."
+  },
+  {
+    "id": "deduce", "course": "library", "topic": "Template argument deduction", "difficulty": 3,
+    "question": "What does this print? (1 = true)",
+    "switches": [
+      { "name": "param", "label": "the parameter type", "values": [
+        { "v": "T", "say": "the parameter is by value, which drops references and top-level const" },
+        { "v": "T&", "say": "the parameter is an lvalue reference, which keeps const in T" },
+        { "v": "const T&", "say": "the parameter is const T&, so T itself never needs const" },
+        { "v": "T&&", "say": "the parameter is a forwarding reference: T becomes a reference for lvalues" }
+      ] },
+      { "name": "arg", "label": "the argument", "values": [
+        { "v": "c", "say": "the argument is a const int lvalue" },
+        { "v": "x", "say": "the argument is a plain int lvalue" },
+        { "v": "1", "say": "the argument is the rvalue 1" }
+      ] }
+    ],
+    "body": ["template <class T> void f({{param}}) {", "    std::cout << std::is_same_v<T, int> << std::is_const_v<std::remove_reference_t<T>>;", "}"],
+    "main": ["    const int c = 1;", "    int x = 2;", "    f({{arg}});"],
+    "explain": "By value, T is always plain int. With T&, const is kept in T and an rvalue cannot bind. With T&&, an lvalue makes T an lvalue reference (int& or const int&), and an rvalue makes T plain int."
+  },
+  {
+    "id": "tmpl-vs-plain", "course": "library", "topic": "Templates vs overloads", "difficulty": 2,
+    "switches": [
+      { "name": "plain", "label": "the non-template overload", "values": [
+        { "v": "void f(int) { std::cout << 'i'; }", "say": "the plain overload takes int" },
+        { "v": "void f(double) { std::cout << 'd'; }", "say": "the plain overload takes double" },
+        { "v": "void f(long) { std::cout << 'l'; }", "say": "the plain overload takes long" }
+      ] },
+      { "name": "arg", "label": "the argument", "values": [
+        { "v": "1", "say": "the argument is an int" },
+        { "v": "1.0", "say": "the argument is a double" },
+        { "v": "'c'", "say": "the argument is a char" },
+        { "v": "1L", "say": "the argument is a long" }
+      ] }
+    ],
+    "body": ["template <class T> void f(T) { std::cout << 'T'; }", "{{plain}}"],
+    "main": ["    f({{arg}});"],
+    "explain": "The template can always deduce an exact match. The plain function wins only when it is an exact match too (a tie goes to the non-template); any conversion makes the template better."
+  },
+  {
+    "id": "constexpr-trait", "course": "library", "topic": "if constexpr and type traits", "difficulty": 2,
+    "switches": [
+      { "name": "trait", "label": "the trait", "values": [
+        { "v": "std::is_integral_v", "say": "the test is is_integral, which includes bool and char" },
+        { "v": "std::is_arithmetic_v", "say": "the test is is_arithmetic: integral or floating point" },
+        { "v": "std::is_floating_point_v", "say": "the test is is_floating_point" },
+        { "v": "std::is_pointer_v", "say": "the test is is_pointer" }
+      ] },
+      { "name": "arg", "label": "the argument", "values": [
+        { "v": "true", "say": "the argument is a bool" },
+        { "v": "'c'", "say": "the argument is a char" },
+        { "v": "1.5", "say": "the argument is a double" },
+        { "v": "\"s\"", "say": "the argument is a string literal, which decays to const char*" },
+        { "v": "nullptr", "say": "the argument is nullptr, whose type std::nullptr_t is not a pointer type" }
+      ] }
+    ],
+    "body": ["template <class T> void g(T) {", "    if constexpr ({{trait}}<T>) std::cout << 'y';", "    else std::cout << 'n';", "}"],
+    "main": ["    g({{arg}});"],
+    "explain": "bool and char are integral; integral and floating types are arithmetic. A string literal passed by value decays to const char*, a pointer, but nullptr has its own type that is not a pointer."
+  },
+  {
+    "id": "function-copy", "course": "library", "topic": "Copies of stateful lambdas", "difficulty": 3,
+    "switches": [
+      { "name": "hold", "label": "how h holds the lambda", "values": [
+        { "v": "auto h = c;", "say": "h is a copy of the lambda, with its own counter" },
+        { "v": "auto& h = c;", "say": "h is a reference to the same lambda" },
+        { "v": "std::function<int()> h = c;", "say": "std::function stores its own copy of the lambda" },
+        { "v": "std::function<int()> h = std::ref(c);", "say": "std::function stores a reference to c through std::ref" }
+      ] },
+      { "name": "pre", "label": "whether c is called first", "values": [
+        { "v": "", "say": "c is not called before h is made" },
+        { "v": "c();", "say": "c is called once before h is made" }
+      ] }
+    ],
+    "main": ["    auto c = [n = 0]() mutable { return ++n; };", "    {{pre}}", "    {{hold}}", "    h();", "    h();", "    std::cout << c();"],
+    "explain": "A mutable lambda's state lives in the lambda object. A copy (plain or inside std::function) gets the counter as it was at copy time and then counts on its own; a reference, or std::ref, shares the original."
+  },
+  {
+    "id": "consteval-use", "course": "library", "topic": "constexpr and consteval", "difficulty": 3,
+    "question": "What does this print, or does it not compile?",
+    "switches": [
+      { "name": "kw", "label": "the function's keyword", "values": [
+        { "v": "constexpr", "say": "sq is constexpr: compile time when needed, run time otherwise" },
+        { "v": "consteval", "say": "sq is consteval: every call must be a constant expression" },
+        { "v": "inline", "say": "sq is an ordinary function, never usable in a constant expression" }
+      ] },
+      { "name": "decl", "label": "how n is declared", "values": [
+        { "v": "int", "say": "n is a plain int, not a constant" },
+        { "v": "const int", "say": "n is a const int initialized by a constant, so it is usable as one" },
+        { "v": "constexpr int", "say": "n is constexpr" }
+      ] },
+      { "name": "use", "label": "how the result is used", "values": [
+        { "v": "std::cout << sq(n);", "say": "the result is just printed" },
+        { "v": "std::array<int, sq(n)> a{}; std::cout << a.size();", "say": "the result is an array bound, which must be a constant" }
+      ] }
+    ],
+    "body": ["{{kw}} int sq(int x) { return x * x; }"],
+    "main": ["    {{decl}} n = 3;", "    {{use}}"],
+    "explain": "An array bound needs a constant expression: a constexpr or consteval function with a constant argument. A consteval call needs a constant argument even when its result is only printed. A const int initialized with a literal counts as a constant."
+  }
+]
