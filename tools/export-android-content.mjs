@@ -77,6 +77,27 @@ const courses = [];
 const BOSS_INTRO = 'Ready for a challenge? These puzzles follow the C++ standard to the letter. Decide what the program does, and type the output when it prints something.';
 const KIND = { output: 'OUTPUT', concept: 'CONCEPT', bug: 'BUG', compile: 'COMPILE' };
 
+/**
+ * A step-through. Authored as { t: 'trace', title, code: [lines], frames: [{ line, say, mem?, print? }] } where mem is
+ * { group: [[label, value, pointsTo?], ...] } (kept from the previous frame when left out) and print is the text that
+ * frame adds to the output. Exported with full memory and the output so far in every frame.
+ */
+function traceOf(st, id, problems) {
+  let mem = {};
+  let out = '';
+  const frames = st.frames.map((f, k) => {
+    if (f.mem) mem = f.mem;
+    out += f.print || '';
+    if (!(f.line >= 1 && f.line <= st.code.length)) problems.push(`${id}: frame ${k} points at line ${f.line}`);
+    const boxes = Object.entries(mem).flatMap(([g, rows]) => rows.map(([l, v, to]) => ({ g, l, v: v ?? '', ...(to ? { to } : {}) })));
+    for (const b of boxes) {
+      if (b.to && !boxes.some((o) => (b.to.includes(':') ? `${o.g}:${o.l}` === b.to : o.l === b.to))) problems.push(`${id}: frame ${k}: ${b.l} points at missing ${b.to}`);
+    }
+    return { line: f.line, say: f.say, boxes, out };
+  });
+  return { title: st.title, code: st.code.join('\n'), frames };
+}
+
 function bossNode(id, title, ids) {
   const ok = ids.filter((p) => {
     if (puzzleById.has(p)) return true;
@@ -100,6 +121,8 @@ for (const course of authored) {
         const id = `${les.id}:${i}`;
         if (st.t === 'explain') {
           steps.push({ info: st.text, code: st.code ? st.code.join('\n') : undefined });
+        } else if (st.t === 'trace') {
+          steps.push({ trace: traceOf(st, id, problems) });
         } else if (st.t === 'build') {
           builds.push({ id, topic: les.title, prompt: st.q, answer: st.answer, extra: st.extra, explanation: st.why });
           if (new Set([...st.answer, ...st.extra]).size !== st.answer.length + st.extra.length) problems.push(`${id}: build tiles must be unique`);
@@ -231,7 +254,15 @@ for (const key of usedSections) {
 }
 const readMore = { books: CT.readMore.books, sections };
 
-const json = JSON.stringify({ chapters, questions, builds, cards: cardList, readMore, courses }, null, 1) + '\n';
+// Step-throughs for lessons that are defined in the app itself (the virtual chapter), by node id.
+const traces = {};
+const traceFile = join(repo, 'android-quiz', 'content', 'traces.json');
+if (existsSync(traceFile)) {
+  for (const [node, list] of Object.entries(JSON.parse(readFileSync(traceFile, 'utf8')))) {
+    traces[node] = list.map((st, i) => traceOf(st, `${node}:trace${i}`, problems));
+  }
+}
+const json = JSON.stringify({ chapters, questions, builds, cards: cardList, readMore, courses, traces }, null, 1) + '\n';
 
 // The puzzles of the boss nodes, with the licence that goes with them. The leading #include lines are dropped
 // from the code, since the app shows only the part that matters.

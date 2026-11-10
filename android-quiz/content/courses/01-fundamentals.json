@@ -84,6 +84,27 @@
           "steps": [
             { "t": "explain", "text": "A **reference** is another name for an existing object. It is bound once and never re-bound: assigning to it assigns to the object." },
             { "t": "explain", "text": "A **pointer** is an object holding an address. It can be re-pointed, can be null, and `*p` names the object it points to." },
+            { "t": "trace", "title": "Follow `x`, `r` and `p` line by line.", "check": true,
+              "code": [
+                "int main() {",
+                "    int x = 1;",
+                "    int& r = x;",
+                "    int* p = &x;",
+                "    r = 5;",
+                "    *p += 1;",
+                "    p = nullptr;",
+                "    std::cout << x << r;",
+                "}"
+              ],
+              "frames": [
+                {"line": 2, "say": "`x` is a plain `int` in main's stack frame.", "mem": {"main()": [["x", "1"]]}},
+                {"line": 3, "say": "`r` is not a new int: it is another name for `x`. We draw it as an arrow that can never be moved.", "mem": {"main()": [["x", "1"], ["r", "", "x"]]}},
+                {"line": 4, "say": "`p` is a real object holding the address of `x`.", "mem": {"main()": [["x", "1"], ["r", "", "x"], ["p", "", "x"]]}},
+                {"line": 5, "say": "Assigning to `r` assigns to `x`.", "mem": {"main()": [["x", "5"], ["r", "", "x"], ["p", "", "x"]]}},
+                {"line": 6, "say": "`*p` is `x` too, so `x` becomes 6.", "mem": {"main()": [["x", "6"], ["r", "", "x"], ["p", "", "x"]]}},
+                {"line": 7, "say": "Assigning to `p` itself changes where it points, not `x`. A reference cannot do this.", "mem": {"main()": [["x", "6"], ["r", "", "x"], ["p", "nullptr"]]}},
+                {"line": 8, "say": "`x` and `r` are the same int.", "print": "66"}
+              ] },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a = 1, b = 2;", "int& r = a;", "r = b;", "b = 3;", "std::cout << a << r;"], "options": ["22", "33", "23", "13"], "answer": 0, "check": true,
               "why": "`r = b` copies the value 2 into `a`; it does not make `r` refer to `b`. Changing `b` later has no effect on `a`." },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a = 1, b = 2;", "int* p = &a;", "int* q = p;", "q = &b;", "*q = 5;", "std::cout << a << b << *p;"], "options": ["151", "551", "155", "111"], "answer": 0, "check": true,
@@ -106,6 +127,21 @@
           "steps": [
             { "t": "explain", "text": "In most expressions an array **decays** to a pointer to its first element. `sizeof` and `&` are the exceptions." },
             { "t": "explain", "text": "`p + 1` moves by one **element**, not one byte, and `a[i]` is defined as `*(a + i)`." },
+            { "t": "trace", "title": "Step a pointer through an array.", "check": true,
+              "code": [
+                "int main() {",
+                "    int arr[3] = {10, 20, 30};",
+                "    int* p = arr;",
+                "    p += 2;",
+                "    std::cout << *p << p - arr;",
+                "}"
+              ],
+              "frames": [
+                {"line": 2, "say": "Three ints side by side in memory.", "mem": {"arr": [["[0]", "10"], ["[1]", "20"], ["[2]", "30"]]}},
+                {"line": 3, "say": "The array decays to a pointer to its first element.", "mem": {"main()": [["p", "", "arr:[0]"]], "arr": [["[0]", "10"], ["[1]", "20"], ["[2]", "30"]]}},
+                {"line": 4, "say": "`p += 2` moves by two **elements**, not two bytes.", "mem": {"main()": [["p", "", "arr:[2]"]], "arr": [["[0]", "10"], ["[1]", "20"], ["[2]", "30"]]}},
+                {"line": 5, "say": "`*p` is 30, and the distance between the pointers is 2 elements.", "print": "302"}
+              ] },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a[] = {10, 20, 30, 40};", "int* p = a + 1;", "std::cout << p[1] << ' ' << *(p - 1);"], "options": ["30 10", "20 10", "30 20", "40 20"], "answer": 0, "check": true,
               "why": "`p` points at `a[1]`, so `p[1]` is `a[2]` (30) and `*(p - 1)` is `a[0]` (10)." },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a[5] = {1, 2};", "std::cout << a[4] << sizeof(a) / sizeof(a[0]);"], "options": ["05", "02", "25", "Undefined behavior"], "answer": 0, "check": true,
@@ -128,6 +164,25 @@
           "steps": [
             { "t": "explain", "text": "Every `new` needs exactly one `delete`, and `new[]` pairs with `delete[]`. In modern C++ you rarely write either: containers and smart pointers do it." },
             { "t": "explain", "text": "A local object dies at the end of its scope. Any pointer or reference to it **dangles** after that." },
+            { "t": "trace", "title": "Follow a heap allocation until it is freed.", "check": true,
+              "code": [
+                "int main() {",
+                "    int* p = new int(7);",
+                "    int* q = p;",
+                "    *q = 8;",
+                "    std::cout << *p;",
+                "    delete p;",
+                "    p = nullptr;",
+                "}"
+              ],
+              "frames": [
+                {"line": 2, "say": "`new` creates an int on the heap; `p` holds its address.", "mem": {"main()": [["p", "", "heap:int"]], "heap": [["int", "7"]]}},
+                {"line": 3, "say": "Copying a pointer copies the address. Now two pointers, one int.", "mem": {"main()": [["p", "", "heap:int"], ["q", "", "heap:int"]], "heap": [["int", "7"]]}},
+                {"line": 4, "say": "Writing through `q` changes the one int.", "mem": {"main()": [["p", "", "heap:int"], ["q", "", "heap:int"]], "heap": [["int", "8"]]}},
+                {"line": 5, "say": "So `*p` reads 8.", "print": "8"},
+                {"line": 6, "say": "`delete` frees the int. Both pointers still hold the old address: they **dangle**.", "mem": {"main()": [["p", "dangling"], ["q", "dangling"]]}},
+                {"line": 7, "say": "`p` is reset, but `q` still dangles. Reading `*q` now would be undefined behavior.", "mem": {"main()": [["p", "nullptr"], ["q", "dangling"]]}}
+              ] },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T()  { std::cout << 'c'; }", "    ~T() { std::cout << 'd'; }", "};", "", "int main() {", "    T* p = new T;", "    T t;", "}"], "options": ["ccd", "ccdd", "cdc", "cc"], "answer": 0, "check": true,
               "why": "Both objects are constructed, but only `t` is destroyed when `main` ends. The heap object is never deleted, so its destructor never runs: a leak." },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T()  { std::cout << 'c'; }", "    ~T() { std::cout << 'd'; }", "};", "", "int main() {", "    T* p = new T[2];", "    delete[] p;", "}"], "options": ["ccdd", "cdcd", "cd", "cc"], "answer": 0, "check": true,
@@ -158,6 +213,28 @@
           "steps": [
             { "t": "explain", "text": "Overload resolution ranks conversions: **exact match** beats **promotion** (`char` to `int`, `float` to `double`), which beats any other **conversion**. A tie is a compile error." },
             { "t": "explain", "text": "Pass small values **by value**, large read-only objects **by `const&`**, and use `&` only when the function must change the caller's object." },
+            { "t": "trace", "title": "Watch the stack frames when passing by value and by reference.", "check": true,
+              "code": [
+                "void byValue(int n) { n = 10; }",
+                "void byRef(int& n) { n = 20; }",
+                "",
+                "int main() {",
+                "    int a = 1;",
+                "    byValue(a);",
+                "    std::cout << a;",
+                "    byRef(a);",
+                "    std::cout << a;",
+                "}"
+              ],
+              "frames": [
+                {"line": 5, "say": "`a` lives in main's frame.", "mem": {"main()": [["a", "1"]]}},
+                {"line": 1, "say": "Calling `byValue` pushes a new frame. Its `n` is a **copy** of `a`.", "mem": {"main()": [["a", "1"]], "byValue()": [["n", "1"]]}},
+                {"line": 1, "say": "`n = 10` changes only the copy.", "mem": {"main()": [["a", "1"]], "byValue()": [["n", "10"]]}},
+                {"line": 7, "say": "The frame is popped, the copy with it. `a` is still 1.", "mem": {"main()": [["a", "1"]]}, "print": "1"},
+                {"line": 2, "say": "`byRef`'s `n` is a reference bound to main's `a`.", "mem": {"main()": [["a", "1"]], "byRef()": [["n", "", "main():a"]]}},
+                {"line": 2, "say": "`n = 20` writes straight into `a`.", "mem": {"main()": [["a", "20"]], "byRef()": [["n", "", "main():a"]]}},
+                {"line": 9, "say": "The change survives the call.", "mem": {"main()": [["a", "20"]]}, "print": "20"}
+              ] },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["void f(int)    { std::cout << \"int \"; }", "void f(double) { std::cout << \"double \"; }", "", "int main() {", "    f('a');", "    f(1.0f);", "}"], "options": ["int double ", "int int ", "double double ", "It does not compile"], "answer": 0, "check": true,
               "why": "`char` to `int` and `float` to `double` are promotions, which beat the plain conversions to the other overload." },
             { "t": "mcq", "kind": "compile", "q": "What happens with this call?", "code": ["void f(int)    { }", "void f(double) { }", "", "int main() {", "    f(1L);", "}"], "options": ["It does not compile: the call is ambiguous", "It calls f(int)", "It calls f(double)", "It is undefined behavior"], "answer": 0, "check": true,

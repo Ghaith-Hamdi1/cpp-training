@@ -21,6 +21,91 @@
               "text": "Handlers are tried **in the order written**; the first that matches wins. Catch by `const&`: catching by value copies and slices."
             },
             {
+              "t": "trace",
+              "title": "Watch the stack unwind when an exception is thrown.",
+              "code": [
+                "struct Guard {",
+                "    char c;",
+                "    ~Guard() { std::cout << c; }",
+                "};",
+                "",
+                "void f() {",
+                "    Guard a{'a'};",
+                "    Guard b{'b'};",
+                "    throw 1;",
+                "}",
+                "",
+                "int main() {",
+                "    try { f(); }",
+                "    catch (int) { std::cout << '!'; }",
+                "}"
+              ],
+              "frames": [
+                {
+                  "line": 13,
+                  "say": "`main` calls `f` inside a `try` block.",
+                  "mem": {}
+                },
+                {
+                  "line": 7,
+                  "say": "`f` gets a frame; `a` is constructed.",
+                  "mem": {
+                    "f()": [
+                      [
+                        "a",
+                        "'a'"
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "line": 8,
+                  "say": "Then `b`.",
+                  "mem": {
+                    "f()": [
+                      [
+                        "a",
+                        "'a'"
+                      ],
+                      [
+                        "b",
+                        "'b'"
+                      ]
+                    ]
+                  }
+                },
+                {
+                  "line": 9,
+                  "say": "`throw` leaves `f` at once. Before any handler runs, `f`'s locals are destroyed, newest first."
+                },
+                {
+                  "line": 9,
+                  "say": "`~Guard` runs for `b`...",
+                  "mem": {
+                    "f()": [
+                      [
+                        "a",
+                        "'a'"
+                      ]
+                    ]
+                  },
+                  "print": "b"
+                },
+                {
+                  "line": 9,
+                  "say": "...then for `a`, and the frame is gone.",
+                  "mem": {},
+                  "print": "a"
+                },
+                {
+                  "line": 14,
+                  "say": "Only now does the matching handler run.",
+                  "print": "!"
+                }
+              ],
+              "check": true
+            },
+            {
               "t": "mcq",
               "kind": "output",
               "q": "What does this print?",

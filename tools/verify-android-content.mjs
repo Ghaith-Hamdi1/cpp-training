@@ -2,7 +2,7 @@
 // answer is not what the program really does. Programs are built at -O0 and -O2 and must agree.
 // Code without a main() is wrapped in one; common headers are always included.
 // Usage: node tools/verify-android-content.mjs [course-file-filter]   (needs g++ on PATH, or CXX set)
-import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -37,14 +37,28 @@ function build(src, opt) {
 
 let checked = 0;
 const failures = [];
-for (const f of readdirSync(dir).filter((f) => f.endsWith('.json') && f.includes(filter)).sort()) {
-  const course = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+const sources = readdirSync(dir).filter((f) => f.endsWith('.json') && f.includes(filter)).sort()
+  .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
+// step-throughs for the lessons defined in the app (traces.json: node id -> list of trace steps)
+const traceFile = join(dir, '..', 'traces.json');
+if (!filter && existsSync(traceFile)) {
+  sources.push({ sections: [{ lessons: Object.entries(JSON.parse(readFileSync(traceFile, 'utf8'))).map(([id, steps]) => ({ id, steps })) }] });
+}
+for (const course of sources) {
   for (const sec of course.sections) {
     for (const les of sec.lessons) {
       (les.steps || []).forEach((st, i) => {
         if (!st.check || !st.code) return;
         checked++;
         const id = `${les.id}:${i}`;
+        if (st.t === 'trace') {
+          // a step-through must end with exactly what the program prints
+          const want = st.frames.map((f) => f.print || '').join('');
+          const a = build(program(st.code), 0);
+          if (a.ce) failures.push(`${id}: does not compile: ${a.err}`);
+          else if (a.out !== want) failures.push(`${id}: prints ${JSON.stringify(a.out)}, the trace shows ${JSON.stringify(want)}`);
+          return;
+        }
         const want = st.options[st.answer];
         const src = program(st.code);
         const a = build(src, 0);

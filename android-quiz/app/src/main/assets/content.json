@@ -162,13 +162,13 @@
      "intro": [],
      "cards": [],
      "items": [
-      "f-alias:2",
       "f-alias:3",
       "f-alias:4",
       "f-alias:5",
       "f-alias:6",
       "f-alias:7",
-      "f-alias:8"
+      "f-alias:8",
+      "f-alias:9"
      ],
      "steps": [
       {
@@ -178,7 +178,160 @@
        "info": "A **pointer** is an object holding an address. It can be re-pointed, can be null, and `*p` names the object it points to."
       },
       {
-       "item": "f-alias:2"
+       "trace": {
+        "title": "Follow `x`, `r` and `p` line by line.",
+        "code": "int main() {\n    int x = 1;\n    int& r = x;\n    int* p = &x;\n    r = 5;\n    *p += 1;\n    p = nullptr;\n    std::cout << x << r;\n}",
+        "frames": [
+         {
+          "line": 2,
+          "say": "`x` is a plain `int` in main's stack frame.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "x",
+            "v": "1"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 3,
+          "say": "`r` is not a new int: it is another name for `x`. We draw it as an arrow that can never be moved.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "x",
+            "v": "1"
+           },
+           {
+            "g": "main()",
+            "l": "r",
+            "v": "",
+            "to": "x"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 4,
+          "say": "`p` is a real object holding the address of `x`.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "x",
+            "v": "1"
+           },
+           {
+            "g": "main()",
+            "l": "r",
+            "v": "",
+            "to": "x"
+           },
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "x"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 5,
+          "say": "Assigning to `r` assigns to `x`.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "x",
+            "v": "5"
+           },
+           {
+            "g": "main()",
+            "l": "r",
+            "v": "",
+            "to": "x"
+           },
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "x"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 6,
+          "say": "`*p` is `x` too, so `x` becomes 6.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "x",
+            "v": "6"
+           },
+           {
+            "g": "main()",
+            "l": "r",
+            "v": "",
+            "to": "x"
+           },
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "x"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 7,
+          "say": "Assigning to `p` itself changes where it points, not `x`. A reference cannot do this.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "x",
+            "v": "6"
+           },
+           {
+            "g": "main()",
+            "l": "r",
+            "v": "",
+            "to": "x"
+           },
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "nullptr"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 8,
+          "say": "`x` and `r` are the same int.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "x",
+            "v": "6"
+           },
+           {
+            "g": "main()",
+            "l": "r",
+            "v": "",
+            "to": "x"
+           },
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "nullptr"
+           }
+          ],
+          "out": "66"
+         }
+        ]
+       }
       },
       {
        "item": "f-alias:3"
@@ -197,6 +350,9 @@
       },
       {
        "item": "f-alias:8"
+      },
+      {
+       "item": "f-alias:9"
       }
      ]
     },
@@ -206,13 +362,13 @@
      "intro": [],
      "cards": [],
      "items": [
-      "f-arrays:2",
       "f-arrays:3",
       "f-arrays:4",
       "f-arrays:5",
       "f-arrays:6",
       "f-arrays:7",
-      "f-arrays:8"
+      "f-arrays:8",
+      "f-arrays:9"
      ],
      "steps": [
       {
@@ -222,7 +378,118 @@
        "info": "`p + 1` moves by one **element**, not one byte, and `a[i]` is defined as `*(a + i)`."
       },
       {
-       "item": "f-arrays:2"
+       "trace": {
+        "title": "Step a pointer through an array.",
+        "code": "int main() {\n    int arr[3] = {10, 20, 30};\n    int* p = arr;\n    p += 2;\n    std::cout << *p << p - arr;\n}",
+        "frames": [
+         {
+          "line": 2,
+          "say": "Three ints side by side in memory.",
+          "boxes": [
+           {
+            "g": "arr",
+            "l": "[0]",
+            "v": "10"
+           },
+           {
+            "g": "arr",
+            "l": "[1]",
+            "v": "20"
+           },
+           {
+            "g": "arr",
+            "l": "[2]",
+            "v": "30"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 3,
+          "say": "The array decays to a pointer to its first element.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "arr:[0]"
+           },
+           {
+            "g": "arr",
+            "l": "[0]",
+            "v": "10"
+           },
+           {
+            "g": "arr",
+            "l": "[1]",
+            "v": "20"
+           },
+           {
+            "g": "arr",
+            "l": "[2]",
+            "v": "30"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 4,
+          "say": "`p += 2` moves by two **elements**, not two bytes.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "arr:[2]"
+           },
+           {
+            "g": "arr",
+            "l": "[0]",
+            "v": "10"
+           },
+           {
+            "g": "arr",
+            "l": "[1]",
+            "v": "20"
+           },
+           {
+            "g": "arr",
+            "l": "[2]",
+            "v": "30"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 5,
+          "say": "`*p` is 30, and the distance between the pointers is 2 elements.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "arr:[2]"
+           },
+           {
+            "g": "arr",
+            "l": "[0]",
+            "v": "10"
+           },
+           {
+            "g": "arr",
+            "l": "[1]",
+            "v": "20"
+           },
+           {
+            "g": "arr",
+            "l": "[2]",
+            "v": "30"
+           }
+          ],
+          "out": "302"
+         }
+        ]
+       }
       },
       {
        "item": "f-arrays:3"
@@ -241,6 +508,9 @@
       },
       {
        "item": "f-arrays:8"
+      },
+      {
+       "item": "f-arrays:9"
       }
      ]
     },
@@ -250,13 +520,13 @@
      "intro": [],
      "cards": [],
      "items": [
-      "f-lifetime:2",
       "f-lifetime:3",
       "f-lifetime:4",
       "f-lifetime:5",
       "f-lifetime:6",
       "f-lifetime:7",
-      "f-lifetime:8"
+      "f-lifetime:8",
+      "f-lifetime:9"
      ],
      "steps": [
       {
@@ -266,7 +536,136 @@
        "info": "A local object dies at the end of its scope. Any pointer or reference to it **dangles** after that."
       },
       {
-       "item": "f-lifetime:2"
+       "trace": {
+        "title": "Follow a heap allocation until it is freed.",
+        "code": "int main() {\n    int* p = new int(7);\n    int* q = p;\n    *q = 8;\n    std::cout << *p;\n    delete p;\n    p = nullptr;\n}",
+        "frames": [
+         {
+          "line": 2,
+          "say": "`new` creates an int on the heap; `p` holds its address.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "heap:int"
+           },
+           {
+            "g": "heap",
+            "l": "int",
+            "v": "7"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 3,
+          "say": "Copying a pointer copies the address. Now two pointers, one int.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "heap:int"
+           },
+           {
+            "g": "main()",
+            "l": "q",
+            "v": "",
+            "to": "heap:int"
+           },
+           {
+            "g": "heap",
+            "l": "int",
+            "v": "7"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 4,
+          "say": "Writing through `q` changes the one int.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "heap:int"
+           },
+           {
+            "g": "main()",
+            "l": "q",
+            "v": "",
+            "to": "heap:int"
+           },
+           {
+            "g": "heap",
+            "l": "int",
+            "v": "8"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 5,
+          "say": "So `*p` reads 8.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "heap:int"
+           },
+           {
+            "g": "main()",
+            "l": "q",
+            "v": "",
+            "to": "heap:int"
+           },
+           {
+            "g": "heap",
+            "l": "int",
+            "v": "8"
+           }
+          ],
+          "out": "8"
+         },
+         {
+          "line": 6,
+          "say": "`delete` frees the int. Both pointers still hold the old address: they **dangle**.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "dangling"
+           },
+           {
+            "g": "main()",
+            "l": "q",
+            "v": "dangling"
+           }
+          ],
+          "out": "8"
+         },
+         {
+          "line": 7,
+          "say": "`p` is reset, but `q` still dangles. Reading `*q` now would be undefined behavior.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "nullptr"
+           },
+           {
+            "g": "main()",
+            "l": "q",
+            "v": "dangling"
+           }
+          ],
+          "out": "8"
+         }
+        ]
+       }
       },
       {
        "item": "f-lifetime:3"
@@ -285,6 +684,9 @@
       },
       {
        "item": "f-lifetime:8"
+      },
+      {
+       "item": "f-lifetime:9"
       }
      ]
     },
@@ -318,13 +720,13 @@
      "intro": [],
      "cards": [],
      "items": [
-      "f-overload:2",
       "f-overload:3",
       "f-overload:4",
       "f-overload:5",
       "f-overload:6",
       "f-overload:7",
-      "f-overload:8"
+      "f-overload:8",
+      "f-overload:9"
      ],
      "steps": [
       {
@@ -334,7 +736,118 @@
        "info": "Pass small values **by value**, large read-only objects **by `const&`**, and use `&` only when the function must change the caller's object."
       },
       {
-       "item": "f-overload:2"
+       "trace": {
+        "title": "Watch the stack frames when passing by value and by reference.",
+        "code": "void byValue(int n) { n = 10; }\nvoid byRef(int& n) { n = 20; }\n\nint main() {\n    int a = 1;\n    byValue(a);\n    std::cout << a;\n    byRef(a);\n    std::cout << a;\n}",
+        "frames": [
+         {
+          "line": 5,
+          "say": "`a` lives in main's frame.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "1"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 1,
+          "say": "Calling `byValue` pushes a new frame. Its `n` is a **copy** of `a`.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "1"
+           },
+           {
+            "g": "byValue()",
+            "l": "n",
+            "v": "1"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 1,
+          "say": "`n = 10` changes only the copy.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "1"
+           },
+           {
+            "g": "byValue()",
+            "l": "n",
+            "v": "10"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 7,
+          "say": "The frame is popped, the copy with it. `a` is still 1.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "1"
+           }
+          ],
+          "out": "1"
+         },
+         {
+          "line": 2,
+          "say": "`byRef`'s `n` is a reference bound to main's `a`.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "1"
+           },
+           {
+            "g": "byRef()",
+            "l": "n",
+            "v": "",
+            "to": "main():a"
+           }
+          ],
+          "out": "1"
+         },
+         {
+          "line": 2,
+          "say": "`n = 20` writes straight into `a`.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "20"
+           },
+           {
+            "g": "byRef()",
+            "l": "n",
+            "v": "",
+            "to": "main():a"
+           }
+          ],
+          "out": "1"
+         },
+         {
+          "line": 9,
+          "say": "The change survives the call.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "20"
+           }
+          ],
+          "out": "120"
+         }
+        ]
+       }
       },
       {
        "item": "f-overload:3"
@@ -353,6 +866,9 @@
       },
       {
        "item": "f-overload:8"
+      },
+      {
+       "item": "f-overload:9"
       }
      ]
     },
@@ -431,13 +947,13 @@
      "intro": [],
      "cards": [],
      "items": [
-      "c-order:2",
       "c-order:3",
       "c-order:4",
       "c-order:5",
       "c-order:6",
       "c-order:7",
-      "c-order:8"
+      "c-order:8",
+      "c-order:9"
      ],
      "steps": [
       {
@@ -447,7 +963,82 @@
        "info": "Construction goes **base first, then members, then the constructor body**. Destruction runs in exactly the reverse order."
       },
       {
-       "item": "c-order:2"
+       "trace": {
+        "title": "Watch a derived object being built and destroyed.",
+        "code": "struct M {\n    char c;\n    M(char c) : c(c) { std::cout << c; }\n    ~M() { std::cout << '~' << c; }\n};\nstruct B { M m{'b'}; };\nstruct D : B { M m2{'d'}; };\n\nint main() {\n    D obj;\n    std::cout << '|';\n}",
+        "frames": [
+         {
+          "line": 10,
+          "say": "To build a `D`, C++ first builds its base part, a `B`.",
+          "boxes": [],
+          "out": ""
+         },
+         {
+          "line": 6,
+          "say": "`B`'s member `m` is constructed and prints `b`.",
+          "boxes": [
+           {
+            "g": "obj: D",
+            "l": "B::m",
+            "v": "'b'"
+           }
+          ],
+          "out": "b"
+         },
+         {
+          "line": 7,
+          "say": "Only then come `D`'s own members: `m2` prints `d`.",
+          "boxes": [
+           {
+            "g": "obj: D",
+            "l": "B::m",
+            "v": "'b'"
+           },
+           {
+            "g": "obj: D",
+            "l": "m2",
+            "v": "'d'"
+           }
+          ],
+          "out": "bd"
+         },
+         {
+          "line": 11,
+          "say": "The object is complete.",
+          "boxes": [
+           {
+            "g": "obj: D",
+            "l": "B::m",
+            "v": "'b'"
+           },
+           {
+            "g": "obj: D",
+            "l": "m2",
+            "v": "'d'"
+           }
+          ],
+          "out": "bd|"
+         },
+         {
+          "line": 12,
+          "say": "At the closing brace `obj` is destroyed in **reverse**: `D`'s members first.",
+          "boxes": [
+           {
+            "g": "obj: D",
+            "l": "B::m",
+            "v": "'b'"
+           }
+          ],
+          "out": "bd|~d"
+         },
+         {
+          "line": 12,
+          "say": "Then the base part goes.",
+          "boxes": [],
+          "out": "bd|~d~b"
+         }
+        ]
+       }
       },
       {
        "item": "c-order:3"
@@ -466,6 +1057,9 @@
       },
       {
        "item": "c-order:8"
+      },
+      {
+       "item": "c-order:9"
       }
      ]
     },
@@ -633,14 +1227,14 @@
      "intro": [],
      "cards": [],
      "items": [
-      "s-lambda:2",
       "s-lambda:3",
       "s-lambda:4",
       "s-lambda:5",
       "s-lambda:6",
       "s-lambda:7",
       "s-lambda:8",
-      "s-lambda:9"
+      "s-lambda:9",
+      "s-lambda:10"
      ],
      "steps": [
       {
@@ -650,7 +1244,110 @@
        "info": "`mutable` lets the call operator change the lambda's own copies. Copying the lambda copies that state too."
       },
       {
-       "item": "s-lambda:2"
+       "trace": {
+        "title": "See what a lambda captures.",
+        "code": "int main() {\n    int x = 1;\n    auto byVal = [x] { return x; };\n    auto byRef = [&x] { return x; };\n    x = 5;\n    std::cout << byVal() << byRef();\n}",
+        "frames": [
+         {
+          "line": 2,
+          "say": "`x` is a local of `main`.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "x",
+            "v": "1"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 3,
+          "say": "A lambda is an object. `[x]` gives it a member that is a **copy** of `x`, taken now.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "x",
+            "v": "1"
+           },
+           {
+            "g": "closure byVal",
+            "l": "x",
+            "v": "1"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 4,
+          "say": "`[&x]` gives it a reference to main's `x` instead.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "x",
+            "v": "1"
+           },
+           {
+            "g": "closure byVal",
+            "l": "x",
+            "v": "1"
+           },
+           {
+            "g": "closure byRef",
+            "l": "x",
+            "v": "",
+            "to": "main():x"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 5,
+          "say": "Changing `x` does not touch the copy.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "x",
+            "v": "5"
+           },
+           {
+            "g": "closure byVal",
+            "l": "x",
+            "v": "1"
+           },
+           {
+            "g": "closure byRef",
+            "l": "x",
+            "v": "",
+            "to": "main():x"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 6,
+          "say": "`byVal` returns its copy; `byRef` reads the live `x`.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "x",
+            "v": "5"
+           },
+           {
+            "g": "closure byVal",
+            "l": "x",
+            "v": "1"
+           },
+           {
+            "g": "closure byRef",
+            "l": "x",
+            "v": "",
+            "to": "main():x"
+           }
+          ],
+          "out": "15"
+         }
+        ]
+       }
       },
       {
        "item": "s-lambda:3"
@@ -672,6 +1369,9 @@
       },
       {
        "item": "s-lambda:9"
+      },
+      {
+       "item": "s-lambda:10"
       }
      ]
     }
@@ -690,13 +1390,13 @@
      "intro": [],
      "cards": [],
      "items": [
-      "s-containers:2",
       "s-containers:3",
       "s-containers:4",
       "s-containers:5",
       "s-containers:6",
       "s-containers:7",
-      "s-containers:8"
+      "s-containers:8",
+      "s-containers:9"
      ],
      "steps": [
       {
@@ -706,7 +1406,215 @@
        "info": "`std::map` is sorted by key; `operator[]` **inserts** a default value when the key is missing. Use `find`, `count` or `contains` to only look."
       },
       {
-       "item": "s-containers:2"
+       "trace": {
+        "title": "Watch a pointer into a vector when the vector grows.",
+        "code": "int main() {\n    std::vector<int> v{1, 2};\n    int* first = &v[0];\n    v.push_back(3);\n    first = &v[0];\n    std::cout << *first << v.size();\n}",
+        "frames": [
+         {
+          "line": 2,
+          "say": "The vector object holds a pointer to a heap buffer, with room for exactly 2 ints.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "v.data",
+            "v": "",
+            "to": "buffer 1:[0]"
+           },
+           {
+            "g": "main()",
+            "l": "v.size",
+            "v": "2"
+           },
+           {
+            "g": "main()",
+            "l": "v.capacity",
+            "v": "2"
+           },
+           {
+            "g": "buffer 1",
+            "l": "[0]",
+            "v": "1"
+           },
+           {
+            "g": "buffer 1",
+            "l": "[1]",
+            "v": "2"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 3,
+          "say": "`first` points into the buffer.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "v.data",
+            "v": "",
+            "to": "buffer 1:[0]"
+           },
+           {
+            "g": "main()",
+            "l": "v.size",
+            "v": "2"
+           },
+           {
+            "g": "main()",
+            "l": "v.capacity",
+            "v": "2"
+           },
+           {
+            "g": "main()",
+            "l": "first",
+            "v": "",
+            "to": "buffer 1:[0]"
+           },
+           {
+            "g": "buffer 1",
+            "l": "[0]",
+            "v": "1"
+           },
+           {
+            "g": "buffer 1",
+            "l": "[1]",
+            "v": "2"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 4,
+          "say": "No room for a third int: the vector allocates a bigger buffer, moves the elements over and frees the old one. `first` now **dangles**.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "v.data",
+            "v": "",
+            "to": "buffer 2:[0]"
+           },
+           {
+            "g": "main()",
+            "l": "v.size",
+            "v": "3"
+           },
+           {
+            "g": "main()",
+            "l": "v.capacity",
+            "v": "4"
+           },
+           {
+            "g": "main()",
+            "l": "first",
+            "v": "dangling"
+           },
+           {
+            "g": "buffer 2",
+            "l": "[0]",
+            "v": "1"
+           },
+           {
+            "g": "buffer 2",
+            "l": "[1]",
+            "v": "2"
+           },
+           {
+            "g": "buffer 2",
+            "l": "[2]",
+            "v": "3"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 5,
+          "say": "Taking the address again gives a valid pointer.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "v.data",
+            "v": "",
+            "to": "buffer 2:[0]"
+           },
+           {
+            "g": "main()",
+            "l": "v.size",
+            "v": "3"
+           },
+           {
+            "g": "main()",
+            "l": "v.capacity",
+            "v": "4"
+           },
+           {
+            "g": "main()",
+            "l": "first",
+            "v": "",
+            "to": "buffer 2:[0]"
+           },
+           {
+            "g": "buffer 2",
+            "l": "[0]",
+            "v": "1"
+           },
+           {
+            "g": "buffer 2",
+            "l": "[1]",
+            "v": "2"
+           },
+           {
+            "g": "buffer 2",
+            "l": "[2]",
+            "v": "3"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 6,
+          "say": "Safe to read now.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "v.data",
+            "v": "",
+            "to": "buffer 2:[0]"
+           },
+           {
+            "g": "main()",
+            "l": "v.size",
+            "v": "3"
+           },
+           {
+            "g": "main()",
+            "l": "v.capacity",
+            "v": "4"
+           },
+           {
+            "g": "main()",
+            "l": "first",
+            "v": "",
+            "to": "buffer 2:[0]"
+           },
+           {
+            "g": "buffer 2",
+            "l": "[0]",
+            "v": "1"
+           },
+           {
+            "g": "buffer 2",
+            "l": "[1]",
+            "v": "2"
+           },
+           {
+            "g": "buffer 2",
+            "l": "[2]",
+            "v": "3"
+           }
+          ],
+          "out": "13"
+         }
+        ]
+       }
       },
       {
        "item": "s-containers:3"
@@ -725,6 +1633,9 @@
       },
       {
        "item": "s-containers:8"
+      },
+      {
+       "item": "s-containers:9"
       }
      ]
     },
@@ -907,13 +1818,13 @@
      "intro": [],
      "cards": [],
      "items": [
-      "r-unwind:2",
       "r-unwind:3",
       "r-unwind:4",
       "r-unwind:5",
       "r-unwind:6",
       "r-unwind:7",
-      "r-unwind:8"
+      "r-unwind:8",
+      "r-unwind:9"
      ],
      "steps": [
       {
@@ -923,7 +1834,88 @@
        "info": "Handlers are tried **in the order written**; the first that matches wins. Catch by `const&`: catching by value copies and slices."
       },
       {
-       "item": "r-unwind:2"
+       "trace": {
+        "title": "Watch the stack unwind when an exception is thrown.",
+        "code": "struct Guard {\n    char c;\n    ~Guard() { std::cout << c; }\n};\n\nvoid f() {\n    Guard a{'a'};\n    Guard b{'b'};\n    throw 1;\n}\n\nint main() {\n    try { f(); }\n    catch (int) { std::cout << '!'; }\n}",
+        "frames": [
+         {
+          "line": 13,
+          "say": "`main` calls `f` inside a `try` block.",
+          "boxes": [],
+          "out": ""
+         },
+         {
+          "line": 7,
+          "say": "`f` gets a frame; `a` is constructed.",
+          "boxes": [
+           {
+            "g": "f()",
+            "l": "a",
+            "v": "'a'"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 8,
+          "say": "Then `b`.",
+          "boxes": [
+           {
+            "g": "f()",
+            "l": "a",
+            "v": "'a'"
+           },
+           {
+            "g": "f()",
+            "l": "b",
+            "v": "'b'"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 9,
+          "say": "`throw` leaves `f` at once. Before any handler runs, `f`'s locals are destroyed, newest first.",
+          "boxes": [
+           {
+            "g": "f()",
+            "l": "a",
+            "v": "'a'"
+           },
+           {
+            "g": "f()",
+            "l": "b",
+            "v": "'b'"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 9,
+          "say": "`~Guard` runs for `b`...",
+          "boxes": [
+           {
+            "g": "f()",
+            "l": "a",
+            "v": "'a'"
+           }
+          ],
+          "out": "b"
+         },
+         {
+          "line": 9,
+          "say": "...then for `a`, and the frame is gone.",
+          "boxes": [],
+          "out": "ba"
+         },
+         {
+          "line": 14,
+          "say": "Only now does the matching handler run.",
+          "boxes": [],
+          "out": "ba!"
+         }
+        ]
+       }
       },
       {
        "item": "r-unwind:3"
@@ -942,6 +1934,9 @@
       },
       {
        "item": "r-unwind:8"
+      },
+      {
+       "item": "r-unwind:9"
       }
      ]
     },
@@ -1354,19 +2349,122 @@
      "intro": [],
      "cards": [],
      "items": [
-      "m-unique:1",
       "m-unique:2",
       "m-unique:3",
       "m-unique:4",
       "m-unique:5",
-      "m-unique:6"
+      "m-unique:6",
+      "m-unique:7"
      ],
      "steps": [
       {
        "info": "`std::unique_ptr` is the **only** owner. It cannot be copied, only moved, and it deletes the object when it is destroyed or reset."
       },
       {
-       "item": "m-unique:1"
+       "trace": {
+        "title": "Follow ownership of a heap int.",
+        "code": "int main() {\n    auto a = std::make_unique<int>(5);\n    auto b = std::move(a);\n    std::cout << (a == nullptr) << *b;\n    b.reset();\n    std::cout << (b == nullptr);\n}",
+        "frames": [
+         {
+          "line": 2,
+          "say": "`a` owns an int on the heap.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "",
+            "to": "heap:int"
+           },
+           {
+            "g": "heap",
+            "l": "int",
+            "v": "5"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 3,
+          "say": "Moving hands the pointer to `b` and leaves `a` empty. The int itself is not touched.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "nullptr"
+           },
+           {
+            "g": "main()",
+            "l": "b",
+            "v": "",
+            "to": "heap:int"
+           },
+           {
+            "g": "heap",
+            "l": "int",
+            "v": "5"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 4,
+          "say": "`a` is null, `b` reaches the same int.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "nullptr"
+           },
+           {
+            "g": "main()",
+            "l": "b",
+            "v": "",
+            "to": "heap:int"
+           },
+           {
+            "g": "heap",
+            "l": "int",
+            "v": "5"
+           }
+          ],
+          "out": "15"
+         },
+         {
+          "line": 5,
+          "say": "`reset` deletes the int right away.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "nullptr"
+           },
+           {
+            "g": "main()",
+            "l": "b",
+            "v": "nullptr"
+           }
+          ],
+          "out": "15"
+         },
+         {
+          "line": 6,
+          "say": "Nothing is left to free at the end of `main`.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "nullptr"
+           },
+           {
+            "g": "main()",
+            "l": "b",
+            "v": "nullptr"
+           }
+          ],
+          "out": "151"
+         }
+        ]
+       }
       },
       {
        "item": "m-unique:2"
@@ -1382,6 +2480,9 @@
       },
       {
        "item": "m-unique:6"
+      },
+      {
+       "item": "m-unique:7"
       }
      ]
     },
@@ -1391,12 +2492,12 @@
      "intro": [],
      "cards": [],
      "items": [
-      "m-shared:2",
       "m-shared:3",
       "m-shared:4",
       "m-shared:5",
       "m-shared:6",
-      "m-shared:7"
+      "m-shared:7",
+      "m-shared:8"
      ],
      "steps": [
       {
@@ -1406,7 +2507,288 @@
        "info": "A `std::weak_ptr` watches without owning. Call `lock()` to get a `shared_ptr`, which is empty if the object is gone."
       },
       {
-       "item": "m-shared:2"
+       "trace": {
+        "title": "Count the owners of a shared int.",
+        "code": "int main() {\n    auto a = std::make_shared<int>(7);\n    std::weak_ptr<int> w = a;\n    {\n        auto b = a;\n        std::cout << a.use_count();\n    }\n    std::cout << a.use_count();\n    a.reset();\n    std::cout << w.expired();\n}",
+        "frames": [
+         {
+          "line": 2,
+          "say": "`make_shared` puts the int and its control block together on the heap. One owner.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "shared",
+            "l": "value",
+            "v": "7"
+           },
+           {
+            "g": "shared",
+            "l": "owners",
+            "v": "1"
+           },
+           {
+            "g": "shared",
+            "l": "weak",
+            "v": "0"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 3,
+          "say": "A `weak_ptr` watches without owning: only the weak count goes up.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "main()",
+            "l": "w",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "shared",
+            "l": "value",
+            "v": "7"
+           },
+           {
+            "g": "shared",
+            "l": "owners",
+            "v": "1"
+           },
+           {
+            "g": "shared",
+            "l": "weak",
+            "v": "1"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 5,
+          "say": "Copying a `shared_ptr` adds an owner.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "main()",
+            "l": "w",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "main()",
+            "l": "b",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "shared",
+            "l": "value",
+            "v": "7"
+           },
+           {
+            "g": "shared",
+            "l": "owners",
+            "v": "2"
+           },
+           {
+            "g": "shared",
+            "l": "weak",
+            "v": "1"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 6,
+          "say": "Two owners now.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "main()",
+            "l": "w",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "main()",
+            "l": "b",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "shared",
+            "l": "value",
+            "v": "7"
+           },
+           {
+            "g": "shared",
+            "l": "owners",
+            "v": "2"
+           },
+           {
+            "g": "shared",
+            "l": "weak",
+            "v": "1"
+           }
+          ],
+          "out": "2"
+         },
+         {
+          "line": 7,
+          "say": "`b` dies at the brace and gives up its share.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "main()",
+            "l": "w",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "shared",
+            "l": "value",
+            "v": "7"
+           },
+           {
+            "g": "shared",
+            "l": "owners",
+            "v": "1"
+           },
+           {
+            "g": "shared",
+            "l": "weak",
+            "v": "1"
+           }
+          ],
+          "out": "2"
+         },
+         {
+          "line": 8,
+          "say": "Back to one owner.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "main()",
+            "l": "w",
+            "v": "",
+            "to": "shared:value"
+           },
+           {
+            "g": "shared",
+            "l": "value",
+            "v": "7"
+           },
+           {
+            "g": "shared",
+            "l": "owners",
+            "v": "1"
+           },
+           {
+            "g": "shared",
+            "l": "weak",
+            "v": "1"
+           }
+          ],
+          "out": "21"
+         },
+         {
+          "line": 9,
+          "say": "The last owner lets go: the int is destroyed. The control block stays, because `w` still looks at it.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "nullptr"
+           },
+           {
+            "g": "main()",
+            "l": "w",
+            "v": "",
+            "to": "shared:owners"
+           },
+           {
+            "g": "shared",
+            "l": "value",
+            "v": "gone"
+           },
+           {
+            "g": "shared",
+            "l": "owners",
+            "v": "0"
+           },
+           {
+            "g": "shared",
+            "l": "weak",
+            "v": "1"
+           }
+          ],
+          "out": "21"
+         },
+         {
+          "line": 10,
+          "say": "So `w` can tell that the object has expired.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "a",
+            "v": "nullptr"
+           },
+           {
+            "g": "main()",
+            "l": "w",
+            "v": "",
+            "to": "shared:owners"
+           },
+           {
+            "g": "shared",
+            "l": "value",
+            "v": "gone"
+           },
+           {
+            "g": "shared",
+            "l": "owners",
+            "v": "0"
+           },
+           {
+            "g": "shared",
+            "l": "weak",
+            "v": "1"
+           }
+          ],
+          "out": "211"
+         }
+        ]
+       }
       },
       {
        "item": "m-shared:3"
@@ -1422,6 +2804,9 @@
       },
       {
        "item": "m-shared:7"
+      },
+      {
+       "item": "m-shared:8"
       }
      ]
     }
@@ -1544,10 +2929,10 @@
      "intro": [],
      "cards": [],
      "items": [
-      "c-races:2",
       "c-races:3",
       "c-races:4",
-      "c-races:5"
+      "c-races:5",
+      "c-races:6"
      ],
      "steps": [
       {
@@ -1557,7 +2942,114 @@
        "info": "`++counter` is a read, an add and a write. Two threads can both read 5 and both write 6."
       },
       {
-       "item": "c-races:2"
+       "trace": {
+        "title": "Watch two threads lose an increment.",
+        "code": "int counter = 0;\n\nvoid work() { ++counter; }\n\nint main() {\n    std::thread a(work), b(work);\n    a.join(); b.join();\n    std::cout << counter;\n}",
+        "frames": [
+         {
+          "line": 6,
+          "say": "Two threads start; both will run `++counter`.",
+          "boxes": [
+           {
+            "g": "globals",
+            "l": "counter",
+            "v": "0"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 3,
+          "say": "`++counter` is three steps. Thread a **reads** 0 into a register.",
+          "boxes": [
+           {
+            "g": "thread a()",
+            "l": "register",
+            "v": "0"
+           },
+           {
+            "g": "globals",
+            "l": "counter",
+            "v": "0"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 3,
+          "say": "Before a writes back, thread b also reads 0.",
+          "boxes": [
+           {
+            "g": "thread a()",
+            "l": "register",
+            "v": "0"
+           },
+           {
+            "g": "thread b()",
+            "l": "register",
+            "v": "0"
+           },
+           {
+            "g": "globals",
+            "l": "counter",
+            "v": "0"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 3,
+          "say": "a adds 1 and writes 1.",
+          "boxes": [
+           {
+            "g": "thread a()",
+            "l": "register",
+            "v": "1"
+           },
+           {
+            "g": "thread b()",
+            "l": "register",
+            "v": "0"
+           },
+           {
+            "g": "globals",
+            "l": "counter",
+            "v": "1"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 3,
+          "say": "b adds 1 to its stale 0 and writes 1 as well. One increment is lost.",
+          "boxes": [
+           {
+            "g": "thread b()",
+            "l": "register",
+            "v": "1"
+           },
+           {
+            "g": "globals",
+            "l": "counter",
+            "v": "1"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 8,
+          "say": "This run prints 1, not 2. Worse, a data race is undefined behavior. `std::atomic<int>` makes the three steps one.",
+          "boxes": [
+           {
+            "g": "globals",
+            "l": "counter",
+            "v": "1"
+           }
+          ],
+          "out": "1"
+         }
+        ]
+       }
       },
       {
        "item": "c-races:3"
@@ -1567,6 +3059,9 @@
       },
       {
        "item": "c-races:5"
+      },
+      {
+       "item": "c-races:6"
       }
      ]
     },
@@ -2095,7 +3590,7 @@
    "explanation": "A local `int` without an initializer holds garbage. Write `int total = 0;`, or use `std::accumulate`."
   },
   {
-   "id": "f-alias:2",
+   "id": "f-alias:3",
    "type": "OUTPUT",
    "topic": "References and pointers",
    "prompt": "What does this print?",
@@ -2110,7 +3605,7 @@
    "explanation": "`r = b` copies the value 2 into `a`; it does not make `r` refer to `b`. Changing `b` later has no effect on `a`."
   },
   {
-   "id": "f-alias:3",
+   "id": "f-alias:4",
    "type": "OUTPUT",
    "topic": "References and pointers",
    "prompt": "What does this print?",
@@ -2125,7 +3620,7 @@
    "explanation": "`q` is a copy of the pointer, so re-pointing it leaves `p` on `a`. `*q = 5` writes to `b`."
   },
   {
-   "id": "f-alias:4",
+   "id": "f-alias:5",
    "type": "OUTPUT",
    "topic": "References and pointers",
    "prompt": "What does this print?",
@@ -2140,7 +3635,7 @@
    "explanation": "`*pp` is `p` itself, so `*pp = &b` re-points `p` to `b`. Then `**pp` is `b`."
   },
   {
-   "id": "f-alias:5",
+   "id": "f-alias:6",
    "type": "OUTPUT",
    "topic": "References and pointers",
    "prompt": "What does this print?",
@@ -2155,7 +3650,7 @@
    "explanation": "The parameters are copies. Swapping the copies leaves `x` and `y` untouched. Taking `int&` parameters would swap the originals."
   },
   {
-   "id": "f-alias:6",
+   "id": "f-alias:7",
    "type": "COMPILE",
    "topic": "References and pointers",
    "prompt": "Which line does **not** compile?",
@@ -2170,7 +3665,7 @@
    "explanation": "Read right to left: `a` is a pointer to `const int`, so `*a` is read-only. `b` is a const pointer, which cannot move, but `*b` can be written."
   },
   {
-   "id": "f-alias:7",
+   "id": "f-alias:8",
    "type": "BUG",
    "topic": "References and pointers",
    "prompt": "What is wrong here?",
@@ -2185,7 +3680,7 @@
    "explanation": "When a vector grows past its capacity it moves its elements to a new buffer. Every reference, pointer and iterator into the old buffer dangles."
   },
   {
-   "id": "f-arrays:2",
+   "id": "f-arrays:3",
    "type": "OUTPUT",
    "topic": "Arrays and pointer arithmetic",
    "prompt": "What does this print?",
@@ -2200,7 +3695,7 @@
    "explanation": "`p` points at `a[1]`, so `p[1]` is `a[2]` (30) and `*(p - 1)` is `a[0]` (10)."
   },
   {
-   "id": "f-arrays:3",
+   "id": "f-arrays:4",
    "type": "OUTPUT",
    "topic": "Arrays and pointer arithmetic",
    "prompt": "What does this print?",
@@ -2215,7 +3710,7 @@
    "explanation": "Elements without an initializer in a braced list are zero-initialized, so `a[4]` is 0. The array still has 5 elements."
   },
   {
-   "id": "f-arrays:4",
+   "id": "f-arrays:5",
    "type": "OUTPUT",
    "topic": "Arrays and pointer arithmetic",
    "prompt": "On a 64-bit machine, what does this print?",
@@ -2230,7 +3725,7 @@
    "explanation": "An array parameter is really a pointer: `int a[10]` means `int* a`. `sizeof` gives the pointer's 8 bytes, divided by 4. Pass `std::span` or `std::array&` to keep the size."
   },
   {
-   "id": "f-arrays:5",
+   "id": "f-arrays:6",
    "type": "OUTPUT",
    "topic": "Arrays and pointer arithmetic",
    "prompt": "What does this print?",
@@ -2245,7 +3740,7 @@
    "explanation": "Postfix `++` binds tighter than `*`, but returns the old pointer: `*(p++) += 10` adds to `a[0]` and leaves `p` at `a[1]`."
   },
   {
-   "id": "f-arrays:6",
+   "id": "f-arrays:7",
    "type": "OUTPUT",
    "topic": "Arrays and pointer arithmetic",
    "prompt": "What does this print?",
@@ -2260,7 +3755,7 @@
    "explanation": "A string literal is an array of `const char` that includes the terminating `'\\0'`, so its `sizeof` is 4. `strlen` stops before the terminator."
   },
   {
-   "id": "f-arrays:7",
+   "id": "f-arrays:8",
    "type": "TRUE_FALSE",
    "topic": "Arrays and pointer arithmetic",
    "prompt": "`2[a]` compiles and names the same element as `a[2]`.",
@@ -2272,7 +3767,7 @@
    "explanation": "`a[i]` is defined as `*(a + i)`, and addition commutes, so `2[a]` is `*(2 + a)`. Legal, and a good way to confuse reviewers."
   },
   {
-   "id": "f-arrays:8",
+   "id": "f-arrays:9",
    "type": "BUG",
    "topic": "Arrays and pointer arithmetic",
    "prompt": "What is wrong with this loop?",
@@ -2287,7 +3782,7 @@
    "explanation": "Valid indices are 0 to 2. Reading `a[3]` is out of bounds; the program may print garbage, crash, or seem fine. Range-for avoids the mistake."
   },
   {
-   "id": "f-lifetime:2",
+   "id": "f-lifetime:3",
    "type": "OUTPUT",
    "topic": "Lifetime and dynamic memory",
    "prompt": "What does this print?",
@@ -2302,7 +3797,7 @@
    "explanation": "Both objects are constructed, but only `t` is destroyed when `main` ends. The heap object is never deleted, so its destructor never runs: a leak."
   },
   {
-   "id": "f-lifetime:3",
+   "id": "f-lifetime:4",
    "type": "OUTPUT",
    "topic": "Lifetime and dynamic memory",
    "prompt": "What does this print?",
@@ -2317,7 +3812,7 @@
    "explanation": "`new T[2]` constructs both elements first; `delete[]` destroys every element, in reverse order."
   },
   {
-   "id": "f-lifetime:4",
+   "id": "f-lifetime:5",
    "type": "OUTPUT",
    "topic": "Lifetime and dynamic memory",
    "prompt": "What does this print?",
@@ -2332,7 +3827,7 @@
    "explanation": "Binding a temporary to a `const&` extends its lifetime to the reference's scope, so it dies after `x` is printed. Guaranteed elision means no extra copy is destroyed."
   },
   {
-   "id": "f-lifetime:5",
+   "id": "f-lifetime:6",
    "type": "BUG",
    "topic": "Lifetime and dynamic memory",
    "prompt": "What is wrong with this function?",
@@ -2347,7 +3842,7 @@
    "explanation": "`x` is destroyed when `make` returns; the caller gets a dangling pointer. Return the value itself, or a `std::unique_ptr<int>`."
   },
   {
-   "id": "f-lifetime:6",
+   "id": "f-lifetime:7",
    "type": "BUG",
    "topic": "Lifetime and dynamic memory",
    "prompt": "What is wrong here?",
@@ -2362,7 +3857,7 @@
    "explanation": "Mixing `new[]` with `delete` is undefined behavior, not merely a small leak. Use `std::vector<int>` and the question disappears."
   },
   {
-   "id": "f-lifetime:7",
+   "id": "f-lifetime:8",
    "type": "TRUE_FALSE",
    "topic": "Lifetime and dynamic memory",
    "prompt": "`delete nullptr;` is undefined behavior.",
@@ -2374,7 +3869,7 @@
    "explanation": "Deleting a null pointer is defined to do nothing. Deleting the same non-null pointer twice is what is undefined."
   },
   {
-   "id": "f-lifetime:8",
+   "id": "f-lifetime:9",
    "type": "CONCEPT",
    "topic": "Lifetime and dynamic memory",
    "prompt": "What does `int* p = new int(1); p = new int(2); delete p;` do?",
@@ -2388,7 +3883,7 @@
    "explanation": "Re-pointing `p` loses the only address of the first allocation, so it can never be freed."
   },
   {
-   "id": "f-overload:2",
+   "id": "f-overload:3",
    "type": "OUTPUT",
    "topic": "Overloads and argument passing",
    "prompt": "What does this print?",
@@ -2403,7 +3898,7 @@
    "explanation": "`char` to `int` and `float` to `double` are promotions, which beat the plain conversions to the other overload."
   },
   {
-   "id": "f-overload:3",
+   "id": "f-overload:4",
    "type": "COMPILE",
    "topic": "Overloads and argument passing",
    "prompt": "What happens with this call?",
@@ -2418,7 +3913,7 @@
    "explanation": "`long` to `int` and `long` to `double` are both plain conversions of equal rank, so neither overload is better."
   },
   {
-   "id": "f-overload:4",
+   "id": "f-overload:5",
    "type": "OUTPUT",
    "topic": "Overloads and argument passing",
    "prompt": "What does this print?",
@@ -2433,7 +3928,7 @@
    "explanation": "A non-const lvalue prefers `int&`. A const object and a temporary can only bind to `const int&`."
   },
   {
-   "id": "f-overload:5",
+   "id": "f-overload:6",
    "type": "OUTPUT",
    "topic": "Overloads and argument passing",
    "prompt": "What does this print?",
@@ -2448,7 +3943,7 @@
    "explanation": "The vector is copied into the parameter; the function grows the copy, which is destroyed at return."
   },
   {
-   "id": "f-overload:6",
+   "id": "f-overload:7",
    "type": "OUTPUT",
    "topic": "Overloads and argument passing",
    "prompt": "What does this print?",
@@ -2463,7 +3958,7 @@
    "explanation": "With two arguments only the first overload is viable, so the call is fine. A call `f(1)` would be ambiguous, but it is never made."
   },
   {
-   "id": "f-overload:7",
+   "id": "f-overload:8",
    "type": "TRUE_FALSE",
    "topic": "Overloads and argument passing",
    "prompt": "Two functions can be overloaded on their return type alone.",
@@ -2577,7 +4072,7 @@
    "explanation": "`p` itself is const, so it cannot point elsewhere, but the `int` it points to is not const."
   },
   {
-   "id": "c-order:2",
+   "id": "c-order:3",
    "type": "OUTPUT",
    "topic": "Construction order",
    "prompt": "What does this print?",
@@ -2592,7 +4087,7 @@
    "explanation": "Members are built in declaration order (`b`, then `a`) whatever the initializer list says, then the body runs. Destruction reverses everything: `c`, then `a`, then `b`."
   },
   {
-   "id": "c-order:3",
+   "id": "c-order:4",
    "type": "OUTPUT",
    "topic": "Construction order",
    "prompt": "What does this print?",
@@ -2607,7 +4102,7 @@
    "explanation": "`b` is set to 5 correctly. The bug hides in `a`: it is initialized first, from the not-yet-initialized `b`, so `s.a` holds garbage. Reading `s.b` is fine."
   },
   {
-   "id": "c-order:4",
+   "id": "c-order:5",
    "type": "OUTPUT",
    "topic": "Construction order",
    "prompt": "What does this print?",
@@ -2622,7 +4117,7 @@
    "explanation": "Base subobject, then members, then the derived constructor body. Destruction runs the derived destructor body first, then members, then the base."
   },
   {
-   "id": "c-order:5",
+   "id": "c-order:6",
    "type": "OUTPUT",
    "topic": "Construction order",
    "prompt": "What does this print?",
@@ -2637,7 +4132,7 @@
    "explanation": "A member listed in the constructor's initializer list ignores its default member initializer. `x` becomes 2 first, then `y` uses its default `x * 10`, which is 20."
   },
   {
-   "id": "c-order:6",
+   "id": "c-order:7",
    "type": "OUTPUT",
    "topic": "Construction order",
    "prompt": "What does this print?",
@@ -2652,7 +4147,7 @@
    "explanation": "The global is built before `main`. Locals die in reverse order at the end of `main` (`B`, `A`); the function-local static and the global die after `main` returns, in reverse order of construction (`S`, then `G`)."
   },
   {
-   "id": "c-order:7",
+   "id": "c-order:8",
    "type": "TRUE_FALSE",
    "topic": "Construction order",
    "prompt": "If a constructor throws, the destructor of that same object still runs.",
@@ -2908,7 +4403,7 @@
    "explanation": "Named return value optimization may remove the move entirely; if not, the returned local is treated as an rvalue first, so the move constructor is chosen."
   },
   {
-   "id": "s-lambda:2",
+   "id": "s-lambda:3",
    "type": "OUTPUT",
    "topic": "Lambdas",
    "prompt": "What does this print?",
@@ -2923,7 +4418,7 @@
    "explanation": "`x` was copied into the lambda when it was created. Capture by reference (`[&x]`) to see later changes."
   },
   {
-   "id": "s-lambda:3",
+   "id": "s-lambda:4",
    "type": "OUTPUT",
    "topic": "Lambdas",
    "prompt": "What does this print?",
@@ -2938,7 +4433,7 @@
    "explanation": "`d` is a copy of `c` after the first call, so both hold `n == 1`. Each then increments its own copy to 2."
   },
   {
-   "id": "s-lambda:4",
+   "id": "s-lambda:5",
    "type": "OUTPUT",
    "topic": "Lambdas",
    "prompt": "What does this print?",
@@ -2953,7 +4448,7 @@
    "explanation": "`std::function` stores a copy of the lambda. Calling it changes that copy; `c`'s own counter is untouched."
   },
   {
-   "id": "s-lambda:5",
+   "id": "s-lambda:6",
    "type": "OUTPUT",
    "topic": "Lambdas",
    "prompt": "What does this print?",
@@ -2968,7 +4463,7 @@
    "explanation": "A generic lambda's call operator is a template: each call instantiates it for the argument types, so `1 + 2.5` is a `double`."
   },
   {
-   "id": "s-lambda:6",
+   "id": "s-lambda:7",
    "type": "COMPILE",
    "topic": "Lambdas",
    "prompt": "Does this compile?",
@@ -2983,7 +4478,7 @@
    "explanation": "A capturing lambda carries state, which a plain function pointer cannot. Without captures the conversion exists."
   },
   {
-   "id": "s-lambda:7",
+   "id": "s-lambda:8",
    "type": "OUTPUT",
    "topic": "Lambdas",
    "prompt": "What does this print?",
@@ -2998,7 +4493,7 @@
    "explanation": "`stable_sort` keeps equal elements in their original order: `a` before `d`, `bb` before `cc`."
   },
   {
-   "id": "s-lambda:9",
+   "id": "s-lambda:10",
    "type": "TRUE_FALSE",
    "topic": "Lambdas",
    "prompt": "Two lambdas with identical code have the same type.",
@@ -3010,7 +4505,7 @@
    "explanation": "Every lambda expression creates its own unique closure type, even when the code is the same."
   },
   {
-   "id": "s-containers:2",
+   "id": "s-containers:3",
    "type": "OUTPUT",
    "topic": "Containers",
    "prompt": "What does this print?",
@@ -3025,7 +4520,7 @@
    "explanation": "A `std::map` iterates in sorted key order: apple, fig, pear. Only `unordered_map` has an unspecified order."
   },
   {
-   "id": "s-containers:3",
+   "id": "s-containers:4",
    "type": "OUTPUT",
    "topic": "Containers",
    "prompt": "What does this print?",
@@ -3040,7 +4535,7 @@
    "explanation": "Even reading through `operator[]` inserts the missing key with a value-initialized `int`, so the map grows."
   },
   {
-   "id": "s-containers:4",
+   "id": "s-containers:5",
    "type": "OUTPUT",
    "topic": "Containers",
    "prompt": "What does this print?",
@@ -3055,7 +4550,7 @@
    "explanation": "`insert` does nothing when the key exists; it reports `false` and an iterator to the existing element. Use `insert_or_assign` to overwrite."
   },
   {
-   "id": "s-containers:5",
+   "id": "s-containers:6",
    "type": "OUTPUT",
    "topic": "Containers",
    "prompt": "What does this print?",
@@ -3070,7 +4565,7 @@
    "explanation": "`std::remove` cannot change a container's size; it shifts the kept elements forward and returns the new logical end. Follow it with `v.erase(it, v.end())`, or use `std::erase(v, 2)`."
   },
   {
-   "id": "s-containers:6",
+   "id": "s-containers:7",
    "type": "OUTPUT",
    "topic": "Containers",
    "prompt": "What does this print?",
@@ -3085,7 +4580,7 @@
    "explanation": "A `std::set` keeps unique keys in sorted order, so the duplicate 3 is dropped and the smallest comes first."
   },
   {
-   "id": "s-containers:7",
+   "id": "s-containers:8",
    "type": "BUG",
    "topic": "Containers",
    "prompt": "What is wrong with this loop?",
@@ -3100,7 +4595,7 @@
    "explanation": "After `erase(it)`, `it` is invalid. Use `it = v.erase(it);` without incrementing, or simply `std::erase_if(v, ...)`."
   },
   {
-   "id": "s-containers:8",
+   "id": "s-containers:9",
    "type": "OUTPUT",
    "topic": "Containers",
    "prompt": "What does this print?",
@@ -3409,7 +4904,7 @@
    "explanation": "`static_assert` is checked by the compiler. Inside a template it is checked when the template is instantiated."
   },
   {
-   "id": "r-unwind:2",
+   "id": "r-unwind:3",
    "type": "OUTPUT",
    "topic": "Throwing, unwinding, catching",
    "prompt": "What does this print?",
@@ -3424,7 +4919,7 @@
    "explanation": "Unwinding destroys the innermost frame first (`i`), then `outer`'s local (`o`), and only then runs the handler."
   },
   {
-   "id": "r-unwind:3",
+   "id": "r-unwind:4",
    "type": "OUTPUT",
    "topic": "Throwing, unwinding, catching",
    "prompt": "What does this print?",
@@ -3439,7 +4934,7 @@
    "explanation": "`b`'s constructor throws, so `b` was never fully built and `B`'s destructor does not run; neither does `C`'s. The already built member `a` is destroyed."
   },
   {
-   "id": "r-unwind:4",
+   "id": "r-unwind:5",
    "type": "OUTPUT",
    "topic": "Throwing, unwinding, catching",
    "prompt": "What does this print?",
@@ -3454,7 +4949,7 @@
    "explanation": "`throw;` rethrows the original object, still a `runtime_error`, even though it was caught as `std::exception&`."
   },
   {
-   "id": "r-unwind:5",
+   "id": "r-unwind:6",
    "type": "OUTPUT",
    "topic": "Throwing, unwinding, catching",
    "prompt": "What does this print?",
@@ -3469,7 +4964,7 @@
    "explanation": "Catching by value sliced the exception into a plain `std::exception`, and `throw e;` throws that copy, which no longer matches `runtime_error`."
   },
   {
-   "id": "r-unwind:6",
+   "id": "r-unwind:7",
    "type": "OUTPUT",
    "topic": "Throwing, unwinding, catching",
    "prompt": "What does this print?",
@@ -3484,7 +4979,7 @@
    "explanation": "The handler handles the exception completely; returning from it is an ordinary return."
   },
   {
-   "id": "r-unwind:7",
+   "id": "r-unwind:8",
    "type": "TRUE_FALSE",
    "topic": "Throwing, unwinding, catching",
    "prompt": "An exception thrown by `new T` inside `std::make_unique<T>()` can leak the memory.",
@@ -3496,7 +4991,7 @@
    "explanation": "If `T`'s constructor throws, `new` itself frees the memory, and `make_unique` owns the result as soon as it exists. The leak risk was in `f(std::unique_ptr<T>(new T), g())` before C++17's evaluation-order rules."
   },
   {
-   "id": "r-unwind:8",
+   "id": "r-unwind:9",
    "type": "CONCEPT",
    "topic": "Throwing, unwinding, catching",
    "prompt": "Why should a destructor never let an exception escape?",
@@ -4212,7 +5707,7 @@
    "explanation": "`auto` deduction follows template deduction, so `auto&&` binds to lvalues (becoming `T&`) and to rvalues. Range-for uses it for that reason."
   },
   {
-   "id": "m-unique:1",
+   "id": "m-unique:2",
    "type": "OUTPUT",
    "topic": "unique_ptr",
    "prompt": "What does this print?",
@@ -4227,7 +5722,7 @@
    "explanation": "Moving a `unique_ptr` transfers the ownership and leaves the source null, which the standard guarantees."
   },
   {
-   "id": "m-unique:2",
+   "id": "m-unique:3",
    "type": "COMPILE",
    "topic": "unique_ptr",
    "prompt": "Does this compile?",
@@ -4242,7 +5737,7 @@
    "explanation": "Two owners would delete the int twice, so copying is forbidden. Write `std::move(a)` to transfer."
   },
   {
-   "id": "m-unique:3",
+   "id": "m-unique:4",
    "type": "OUTPUT",
    "topic": "unique_ptr",
    "prompt": "What does this print?",
@@ -4257,7 +5752,7 @@
    "explanation": "Assigning a new pointer deletes the old object right away. The second object dies when `p` goes out of scope at the end of `main`."
   },
   {
-   "id": "m-unique:4",
+   "id": "m-unique:5",
    "type": "OUTPUT",
    "topic": "unique_ptr",
    "prompt": "What does this print?",
@@ -4272,7 +5767,7 @@
    "explanation": "Erasing the element destroys its `unique_ptr`, which deletes `T(4)` immediately. The vector destroys the rest at the end."
   },
   {
-   "id": "m-unique:5",
+   "id": "m-unique:6",
    "type": "BUG",
    "topic": "unique_ptr",
    "prompt": "What is wrong here?",
@@ -4287,7 +5782,7 @@
    "explanation": "A `unique_ptr` cannot know another one holds the same pointer. Create objects with `std::make_unique` and never hand one raw pointer to two owners."
   },
   {
-   "id": "m-unique:6",
+   "id": "m-unique:7",
    "type": "TRUE_FALSE",
    "topic": "unique_ptr",
    "prompt": "With the default deleter, `sizeof(std::unique_ptr<int>)` is the same as `sizeof(int*)`.",
@@ -4299,7 +5794,7 @@
    "explanation": "The default deleter is an empty class stored with no space cost, so a `unique_ptr` is as cheap as a raw pointer."
   },
   {
-   "id": "m-shared:2",
+   "id": "m-shared:3",
    "type": "OUTPUT",
    "topic": "shared_ptr and weak_ptr",
    "prompt": "What does this print?",
@@ -4314,7 +5809,7 @@
    "explanation": "`q` is a second owner until the end of the inner block."
   },
   {
-   "id": "m-shared:3",
+   "id": "m-shared:4",
    "type": "OUTPUT",
    "topic": "shared_ptr and weak_ptr",
    "prompt": "What does this print?",
@@ -4329,7 +5824,7 @@
    "explanation": "Each node owns the other, so when `a` and `b` go away each count only drops to 1. Neither destructor ever runs: a reference cycle leaks."
   },
   {
-   "id": "m-shared:4",
+   "id": "m-shared:5",
    "type": "OUTPUT",
    "topic": "shared_ptr and weak_ptr",
    "prompt": "And with a weak back link?",
@@ -4344,7 +5839,7 @@
    "explanation": "The weak link does not count. When `a`'s last owner goes, `a` dies, and its `next` was `b`'s last owner, so `b` dies too."
   },
   {
-   "id": "m-shared:5",
+   "id": "m-shared:6",
    "type": "OUTPUT",
    "topic": "shared_ptr and weak_ptr",
    "prompt": "What does this print?",
@@ -4359,7 +5854,7 @@
    "explanation": "While `p` lives, the weak pointer is not expired. Afterwards it is, and `lock()` returns an empty `shared_ptr`."
   },
   {
-   "id": "m-shared:6",
+   "id": "m-shared:7",
    "type": "BUG",
    "topic": "shared_ptr and weak_ptr",
    "prompt": "What is wrong here?",
@@ -4374,7 +5869,7 @@
    "explanation": "Each `shared_ptr` built from a raw pointer starts its own count at 1. Copy `a` instead (`auto b = a;`), or use `std::make_shared`."
   },
   {
-   "id": "m-shared:7",
+   "id": "m-shared:8",
    "type": "TRUE_FALSE",
    "topic": "shared_ptr and weak_ptr",
    "prompt": "Copying the same shared_ptr in two threads is safe, but the object it points to is not protected by it.",
@@ -4590,7 +6085,7 @@
    "explanation": "When `main` returns the program exits and detached threads are simply stopped. Keep a way to wait for work you care about."
   },
   {
-   "id": "c-races:2",
+   "id": "c-races:3",
    "type": "BUG",
    "topic": "Data races",
    "prompt": "What is wrong here?",
@@ -4605,7 +6100,7 @@
    "explanation": "Unsynchronized writes from two threads are a data race, which is undefined behavior. Make `counter` a `std::atomic<int>` or lock a mutex around it."
   },
   {
-   "id": "c-races:3",
+   "id": "c-races:4",
    "type": "OUTPUT",
    "topic": "Data races",
    "prompt": "What does this print?",
@@ -4620,7 +6115,7 @@
    "explanation": "`++` on an atomic is one indivisible read-modify-write, so no increment is lost."
   },
   {
-   "id": "c-races:4",
+   "id": "c-races:5",
    "type": "TRUE_FALSE",
    "topic": "Data races",
    "prompt": "Marking a shared `int` as `volatile` makes it safe to use from several threads.",
@@ -4632,7 +6127,7 @@
    "explanation": "`volatile` only stops the compiler from removing accesses; it gives no atomicity and no ordering between threads. Use `std::atomic`."
   },
   {
-   "id": "c-races:5",
+   "id": "c-races:6",
    "type": "TRUE_FALSE",
    "topic": "Data races",
    "prompt": "Copying the same `shared_ptr` in two threads at once is safe, even though the object it points to is not protected.",
@@ -5252,7 +6747,7 @@
    "explanation": "`const double pi{3.14159};` Braces protect against narrowing, and `const` stops later writes."
   },
   {
-   "id": "f-alias:8",
+   "id": "f-alias:9",
    "topic": "References and pointers",
    "prompt": "Make `alias` a **reference** to the `int` named `x`.",
    "answer": [
@@ -5267,7 +6762,7 @@
    "explanation": "`int& alias = x;` A reference must be initialized, and from then on `alias` and `x` name the same object."
   },
   {
-   "id": "f-overload:8",
+   "id": "f-overload:9",
    "topic": "Overloads and argument passing",
    "prompt": "Declare a function `count` that takes a `std::string` **without copying it** and **without being able to change it**, returning `int`.",
    "answer": [
@@ -5282,7 +6777,7 @@
    "explanation": "`int count(const std::string& s);` The reference avoids the copy and `const` promises the caller nothing changes."
   },
   {
-   "id": "c-order:8",
+   "id": "c-order:9",
    "topic": "Construction order",
    "prompt": "Write a constructor for `Point` that sets members `x` and `y` with a **member initializer list**.",
    "answer": [
@@ -5297,7 +6792,7 @@
    "explanation": "`Point(int a, int b) : x(a), y(b) {}` initializes members directly instead of default-constructing them and then assigning."
   },
   {
-   "id": "s-lambda:8",
+   "id": "s-lambda:9",
    "topic": "Lambdas",
    "prompt": "Write a lambda `twice` that takes an `int` and returns it doubled.",
    "answer": [
@@ -5596,5 +7091,230 @@
     "s-strings"
    ]
   }
- ]
+ ],
+ "traces": {
+  "virtual:0": [
+   {
+    "title": "See how a virtual call finds the right function.",
+    "code": "struct Animal {\n    virtual void speak() { std::cout << \"...\"; }\n    void name() { std::cout << \"Animal\"; }\n};\nstruct Dog : Animal {\n    void speak() override { std::cout << \"Woof\"; }\n    void name() { std::cout << \"Dog\"; }\n};\n\nint main() {\n    Dog d;\n    Animal* p = &d;\n    p->speak();\n    p->name();\n}",
+    "frames": [
+     {
+      "line": 11,
+      "say": "`Animal` has a virtual function, so every `Animal` and `Dog` carries a hidden **vptr**. In a `Dog` it points at `Dog`'s vtable.",
+      "boxes": [
+       {
+        "g": "d: Dog",
+        "l": "vptr",
+        "v": "",
+        "to": "vtable Dog:speak"
+       },
+       {
+        "g": "vtable Dog",
+        "l": "speak",
+        "v": "Dog::speak"
+       }
+      ],
+      "out": ""
+     },
+     {
+      "line": 12,
+      "say": "`p` has the static type `Animal*`, but points at a `Dog`.",
+      "boxes": [
+       {
+        "g": "main()",
+        "l": "p",
+        "v": "",
+        "to": "d: Dog:vptr"
+       },
+       {
+        "g": "d: Dog",
+        "l": "vptr",
+        "v": "",
+        "to": "vtable Dog:speak"
+       },
+       {
+        "g": "vtable Dog",
+        "l": "speak",
+        "v": "Dog::speak"
+       }
+      ],
+      "out": ""
+     },
+     {
+      "line": 13,
+      "say": "`speak` is virtual: follow `p` to the object, its vptr to the vtable, and call what is there.",
+      "boxes": [
+       {
+        "g": "main()",
+        "l": "p",
+        "v": "",
+        "to": "d: Dog:vptr"
+       },
+       {
+        "g": "d: Dog",
+        "l": "vptr",
+        "v": "",
+        "to": "vtable Dog:speak"
+       },
+       {
+        "g": "vtable Dog",
+        "l": "speak",
+        "v": "Dog::speak"
+       }
+      ],
+      "out": "Woof"
+     },
+     {
+      "line": 14,
+      "say": "`name` is not virtual: the compiler picks `Animal::name` from the type of `p` and never looks at the object. Only `vtable` entries are chosen at run time.",
+      "boxes": [
+       {
+        "g": "main()",
+        "l": "p",
+        "v": "",
+        "to": "d: Dog:vptr"
+       },
+       {
+        "g": "d: Dog",
+        "l": "vptr",
+        "v": "",
+        "to": "vtable Dog:speak"
+       },
+       {
+        "g": "vtable Dog",
+        "l": "speak",
+        "v": "Dog::speak"
+       }
+      ],
+      "out": "WoofAnimal"
+     }
+    ]
+   }
+  ],
+  "virtual:1": [
+   {
+    "title": "See slicing happen in memory.",
+    "code": "struct Animal {\n    virtual const char* kind() { return \"Animal\"; }\n};\nstruct Dog : Animal {\n    const char* kind() override { return \"Dog\"; }\n};\n\nint main() {\n    Dog d;\n    Animal a = d;\n    Animal& r = d;\n    std::cout << a.kind() << ' ' << r.kind();\n}",
+    "frames": [
+     {
+      "line": 9,
+      "say": "`d` is a `Dog`; its vptr points at `Dog`'s vtable.",
+      "boxes": [
+       {
+        "g": "d: Dog",
+        "l": "vptr",
+        "v": "",
+        "to": "vtable Dog:kind"
+       },
+       {
+        "g": "vtable Dog",
+        "l": "kind",
+        "v": "Dog::kind"
+       }
+      ],
+      "out": ""
+     },
+     {
+      "line": 10,
+      "say": "Copying into an `Animal` builds a brand-new `Animal` from the `Animal` part of `d`. Its vptr is set by `Animal`'s constructor: the Dog part is **sliced** off.",
+      "boxes": [
+       {
+        "g": "d: Dog",
+        "l": "vptr",
+        "v": "",
+        "to": "vtable Dog:kind"
+       },
+       {
+        "g": "vtable Dog",
+        "l": "kind",
+        "v": "Dog::kind"
+       },
+       {
+        "g": "a: Animal",
+        "l": "vptr",
+        "v": "",
+        "to": "vtable Animal:kind"
+       },
+       {
+        "g": "vtable Animal",
+        "l": "kind",
+        "v": "Animal::kind"
+       }
+      ],
+      "out": ""
+     },
+     {
+      "line": 11,
+      "say": "A reference copies nothing: `r` is the `Dog` itself.",
+      "boxes": [
+       {
+        "g": "main()",
+        "l": "r",
+        "v": "",
+        "to": "d: Dog:vptr"
+       },
+       {
+        "g": "d: Dog",
+        "l": "vptr",
+        "v": "",
+        "to": "vtable Dog:kind"
+       },
+       {
+        "g": "vtable Dog",
+        "l": "kind",
+        "v": "Dog::kind"
+       },
+       {
+        "g": "a: Animal",
+        "l": "vptr",
+        "v": "",
+        "to": "vtable Animal:kind"
+       },
+       {
+        "g": "vtable Animal",
+        "l": "kind",
+        "v": "Animal::kind"
+       }
+      ],
+      "out": ""
+     },
+     {
+      "line": 12,
+      "say": "`a` really is an `Animal`; `r` reaches `Dog::kind` through the Dog's vptr.",
+      "boxes": [
+       {
+        "g": "main()",
+        "l": "r",
+        "v": "",
+        "to": "d: Dog:vptr"
+       },
+       {
+        "g": "d: Dog",
+        "l": "vptr",
+        "v": "",
+        "to": "vtable Dog:kind"
+       },
+       {
+        "g": "vtable Dog",
+        "l": "kind",
+        "v": "Dog::kind"
+       },
+       {
+        "g": "a: Animal",
+        "l": "vptr",
+        "v": "",
+        "to": "vtable Animal:kind"
+       },
+       {
+        "g": "vtable Animal",
+        "l": "kind",
+        "v": "Animal::kind"
+       }
+      ],
+      "out": "Animal Dog"
+     }
+    ]
+   }
+  ]
+ }
 }

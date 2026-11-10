@@ -14,6 +14,23 @@
           "steps": [
             { "t": "explain", "text": "A lambda is an object of an unnamed class. **By-value captures are copied when the lambda is created**, not when it is called." },
             { "t": "explain", "text": "`mutable` lets the call operator change the lambda's own copies. Copying the lambda copies that state too." },
+            { "t": "trace", "title": "See what a lambda captures.", "check": true,
+              "code": [
+                "int main() {",
+                "    int x = 1;",
+                "    auto byVal = [x] { return x; };",
+                "    auto byRef = [&x] { return x; };",
+                "    x = 5;",
+                "    std::cout << byVal() << byRef();",
+                "}"
+              ],
+              "frames": [
+                {"line": 2, "say": "`x` is a local of `main`.", "mem": {"main()": [["x", "1"]]}},
+                {"line": 3, "say": "A lambda is an object. `[x]` gives it a member that is a **copy** of `x`, taken now.", "mem": {"main()": [["x", "1"]], "closure byVal": [["x", "1"]]}},
+                {"line": 4, "say": "`[&x]` gives it a reference to main's `x` instead.", "mem": {"main()": [["x", "1"]], "closure byVal": [["x", "1"]], "closure byRef": [["x", "", "main():x"]]}},
+                {"line": 5, "say": "Changing `x` does not touch the copy.", "mem": {"main()": [["x", "5"]], "closure byVal": [["x", "1"]], "closure byRef": [["x", "", "main():x"]]}},
+                {"line": 6, "say": "`byVal` returns its copy; `byRef` reads the live `x`.", "print": "15"}
+              ] },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int x = 1;", "auto f = [x] { return x; };", "x = 5;", "std::cout << f();"], "options": ["1", "5", "0", "It does not compile"], "answer": 0, "check": true,
               "why": "`x` was copied into the lambda when it was created. Capture by reference (`[&x]`) to see later changes." },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["auto c = [n = 0]() mutable { return ++n; };", "c();", "auto d = c;", "std::cout << c() << d();"], "options": ["22", "23", "21", "12"], "answer": 0, "check": true,
@@ -45,6 +62,23 @@
           "steps": [
             { "t": "explain", "text": "`std::vector` keeps its elements contiguous. When it grows past its capacity it moves to a new buffer, **invalidating every pointer, reference and iterator** into it." },
             { "t": "explain", "text": "`std::map` is sorted by key; `operator[]` **inserts** a default value when the key is missing. Use `find`, `count` or `contains` to only look." },
+            { "t": "trace", "title": "Watch a pointer into a vector when the vector grows.", "check": true,
+              "code": [
+                "int main() {",
+                "    std::vector<int> v{1, 2};",
+                "    int* first = &v[0];",
+                "    v.push_back(3);",
+                "    first = &v[0];",
+                "    std::cout << *first << v.size();",
+                "}"
+              ],
+              "frames": [
+                {"line": 2, "say": "The vector object holds a pointer to a heap buffer, with room for exactly 2 ints.", "mem": {"main()": [["v.data", "", "buffer 1:[0]"], ["v.size", "2"], ["v.capacity", "2"]], "buffer 1": [["[0]", "1"], ["[1]", "2"]]}},
+                {"line": 3, "say": "`first` points into the buffer.", "mem": {"main()": [["v.data", "", "buffer 1:[0]"], ["v.size", "2"], ["v.capacity", "2"], ["first", "", "buffer 1:[0]"]], "buffer 1": [["[0]", "1"], ["[1]", "2"]]}},
+                {"line": 4, "say": "No room for a third int: the vector allocates a bigger buffer, moves the elements over and frees the old one. `first` now **dangles**.", "mem": {"main()": [["v.data", "", "buffer 2:[0]"], ["v.size", "3"], ["v.capacity", "4"], ["first", "dangling"]], "buffer 2": [["[0]", "1"], ["[1]", "2"], ["[2]", "3"]]}},
+                {"line": 5, "say": "Taking the address again gives a valid pointer.", "mem": {"main()": [["v.data", "", "buffer 2:[0]"], ["v.size", "3"], ["v.capacity", "4"], ["first", "", "buffer 2:[0]"]], "buffer 2": [["[0]", "1"], ["[1]", "2"], ["[2]", "3"]]}},
+                {"line": 6, "say": "Safe to read now.", "print": "13"}
+              ] },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::map<std::string, int> m{{\"pear\", 1}, {\"apple\", 2}, {\"fig\", 3}};", "for (const auto& [k, v] : m) std::cout << k[0];"], "options": ["afp", "paf", "pfa", "It depends on the hash"], "answer": 0, "check": true,
               "why": "A `std::map` iterates in sorted key order: apple, fig, pear. Only `unordered_map` has an unspecified order." },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::map<std::string, int> m;", "if (m[\"a\"] == 0) std::cout << m.size();"], "options": ["1", "0", "Undefined behavior", "It throws"], "answer": 0, "check": true,

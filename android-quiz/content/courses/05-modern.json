@@ -113,6 +113,23 @@
           "title": "unique_ptr",
           "steps": [
             { "t": "explain", "text": "`std::unique_ptr` is the **only** owner. It cannot be copied, only moved, and it deletes the object when it is destroyed or reset." },
+            { "t": "trace", "title": "Follow ownership of a heap int.", "check": true,
+              "code": [
+                "int main() {",
+                "    auto a = std::make_unique<int>(5);",
+                "    auto b = std::move(a);",
+                "    std::cout << (a == nullptr) << *b;",
+                "    b.reset();",
+                "    std::cout << (b == nullptr);",
+                "}"
+              ],
+              "frames": [
+                {"line": 2, "say": "`a` owns an int on the heap.", "mem": {"main()": [["a", "", "heap:int"]], "heap": [["int", "5"]]}},
+                {"line": 3, "say": "Moving hands the pointer to `b` and leaves `a` empty. The int itself is not touched.", "mem": {"main()": [["a", "nullptr"], ["b", "", "heap:int"]], "heap": [["int", "5"]]}},
+                {"line": 4, "say": "`a` is null, `b` reaches the same int.", "print": "15"},
+                {"line": 5, "say": "`reset` deletes the int right away.", "mem": {"main()": [["a", "nullptr"], ["b", "nullptr"]]}},
+                {"line": 6, "say": "Nothing is left to free at the end of `main`.", "print": "1"}
+              ] },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["auto a = std::make_unique<int>(1);", "auto b = std::move(a);", "std::cout << (a == nullptr) << *b;"], "options": ["11", "01", "Undefined behavior", "It does not compile"], "answer": 0, "check": true,
               "why": "Moving a `unique_ptr` transfers the ownership and leaves the source null, which the standard guarantees." },
             { "t": "mcq", "kind": "compile", "q": "Does this compile?", "code": ["auto a = std::make_unique<int>(1);", "auto b = a;"], "options": ["No: unique_ptr's copy constructor is deleted", "Yes, both own the int", "Yes, a is moved", "Yes, but it is undefined behavior"], "answer": 0, "check": true,
@@ -133,6 +150,30 @@
           "steps": [
             { "t": "explain", "text": "`std::shared_ptr` counts owners; the last one to go deletes the object. Two objects that own each other keep the count above zero forever: a **leak**." },
             { "t": "explain", "text": "A `std::weak_ptr` watches without owning. Call `lock()` to get a `shared_ptr`, which is empty if the object is gone." },
+            { "t": "trace", "title": "Count the owners of a shared int.", "check": true,
+              "code": [
+                "int main() {",
+                "    auto a = std::make_shared<int>(7);",
+                "    std::weak_ptr<int> w = a;",
+                "    {",
+                "        auto b = a;",
+                "        std::cout << a.use_count();",
+                "    }",
+                "    std::cout << a.use_count();",
+                "    a.reset();",
+                "    std::cout << w.expired();",
+                "}"
+              ],
+              "frames": [
+                {"line": 2, "say": "`make_shared` puts the int and its control block together on the heap. One owner.", "mem": {"main()": [["a", "", "shared:value"]], "shared": [["value", "7"], ["owners", "1"], ["weak", "0"]]}},
+                {"line": 3, "say": "A `weak_ptr` watches without owning: only the weak count goes up.", "mem": {"main()": [["a", "", "shared:value"], ["w", "", "shared:value"]], "shared": [["value", "7"], ["owners", "1"], ["weak", "1"]]}},
+                {"line": 5, "say": "Copying a `shared_ptr` adds an owner.", "mem": {"main()": [["a", "", "shared:value"], ["w", "", "shared:value"], ["b", "", "shared:value"]], "shared": [["value", "7"], ["owners", "2"], ["weak", "1"]]}},
+                {"line": 6, "say": "Two owners now.", "print": "2"},
+                {"line": 7, "say": "`b` dies at the brace and gives up its share.", "mem": {"main()": [["a", "", "shared:value"], ["w", "", "shared:value"]], "shared": [["value", "7"], ["owners", "1"], ["weak", "1"]]}},
+                {"line": 8, "say": "Back to one owner.", "print": "1"},
+                {"line": 9, "say": "The last owner lets go: the int is destroyed. The control block stays, because `w` still looks at it.", "mem": {"main()": [["a", "nullptr"], ["w", "", "shared:owners"]], "shared": [["value", "gone"], ["owners", "0"], ["weak", "1"]]}},
+                {"line": 10, "say": "So `w` can tell that the object has expired.", "print": "1"}
+              ] },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["auto p = std::make_shared<int>(1);", "{", "    auto q = p;", "    std::cout << p.use_count();", "}", "std::cout << p.use_count();"], "options": ["21", "22", "11", "12"], "answer": 0, "check": true,
               "why": "`q` is a second owner until the end of the inner block." },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct N {", "    std::shared_ptr<N> next;", "    ~N() { std::cout << 'd'; }", "};", "", "int main() {", "    auto a = std::make_shared<N>();", "    auto b = std::make_shared<N>();", "    a->next = b;", "    b->next = a;", "    std::cout << '|';", "}"], "options": ["|", "|dd", "dd|", "|d"], "answer": 0, "check": true,

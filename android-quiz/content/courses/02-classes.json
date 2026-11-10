@@ -14,6 +14,29 @@
           "steps": [
             { "t": "explain", "text": "Members are initialized in the order they are **declared in the class**, not the order you list them in the constructor's initializer list." },
             { "t": "explain", "text": "Construction goes **base first, then members, then the constructor body**. Destruction runs in exactly the reverse order." },
+            { "t": "trace", "title": "Watch a derived object being built and destroyed.", "check": true,
+              "code": [
+                "struct M {",
+                "    char c;",
+                "    M(char c) : c(c) { std::cout << c; }",
+                "    ~M() { std::cout << '~' << c; }",
+                "};",
+                "struct B { M m{'b'}; };",
+                "struct D : B { M m2{'d'}; };",
+                "",
+                "int main() {",
+                "    D obj;",
+                "    std::cout << '|';",
+                "}"
+              ],
+              "frames": [
+                {"line": 10, "say": "To build a `D`, C++ first builds its base part, a `B`.", "mem": {}},
+                {"line": 6, "say": "`B`'s member `m` is constructed and prints `b`.", "mem": {"obj: D": [["B::m", "'b'"]]}, "print": "b"},
+                {"line": 7, "say": "Only then come `D`'s own members: `m2` prints `d`.", "mem": {"obj: D": [["B::m", "'b'"], ["m2", "'d'"]]}, "print": "d"},
+                {"line": 11, "say": "The object is complete.", "print": "|"},
+                {"line": 12, "say": "At the closing brace `obj` is destroyed in **reverse**: `D`'s members first.", "mem": {"obj: D": [["B::m", "'b'"]]}, "print": "~d"},
+                {"line": 12, "say": "Then the base part goes.", "mem": {}, "print": "~b"}
+              ] },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct A { A() { std::cout << 'A'; } ~A() { std::cout << 'a'; } };", "struct B { B() { std::cout << 'B'; } ~B() { std::cout << 'b'; } };", "struct C {", "    B b;", "    A a;", "    C() : a(), b() { std::cout << 'C'; }", "    ~C() { std::cout << 'c'; }", "};", "", "int main() { C c; }"], "options": ["BACcab", "ABCcba", "BACcba", "ABCcab"], "answer": 0, "check": true,
               "why": "Members are built in declaration order (`b`, then `a`) whatever the initializer list says, then the body runs. Destruction reverses everything: `c`, then `a`, then `b`." },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct S {", "    int a;", "    int b;", "    S(int x) : b(x), a(b + 1) {}", "};", "", "int main() {", "    S s(5);", "    std::cout << s.b;", "}"], "options": ["5", "6", "0", "Undefined behavior"], "answer": 0, "check": true,

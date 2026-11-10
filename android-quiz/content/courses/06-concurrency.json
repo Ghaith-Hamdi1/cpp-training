@@ -43,6 +43,26 @@
           "steps": [
             { "t": "explain", "text": "A **data race** is two threads touching the same memory at the same time, at least one of them writing, without synchronization. It is undefined behavior, not just a wrong count." },
             { "t": "explain", "text": "`++counter` is a read, an add and a write. Two threads can both read 5 and both write 6." },
+            { "t": "trace", "title": "Watch two threads lose an increment.",
+              "code": [
+                "int counter = 0;",
+                "",
+                "void work() { ++counter; }",
+                "",
+                "int main() {",
+                "    std::thread a(work), b(work);",
+                "    a.join(); b.join();",
+                "    std::cout << counter;",
+                "}"
+              ],
+              "frames": [
+                {"line": 6, "say": "Two threads start; both will run `++counter`.", "mem": {"globals": [["counter", "0"]]}},
+                {"line": 3, "say": "`++counter` is three steps. Thread a **reads** 0 into a register.", "mem": {"thread a()": [["register", "0"]], "globals": [["counter", "0"]]}},
+                {"line": 3, "say": "Before a writes back, thread b also reads 0.", "mem": {"thread a()": [["register", "0"]], "thread b()": [["register", "0"]], "globals": [["counter", "0"]]}},
+                {"line": 3, "say": "a adds 1 and writes 1.", "mem": {"thread a()": [["register", "1"]], "thread b()": [["register", "0"]], "globals": [["counter", "1"]]}},
+                {"line": 3, "say": "b adds 1 to its stale 0 and writes 1 as well. One increment is lost.", "mem": {"thread b()": [["register", "1"]], "globals": [["counter", "1"]]}},
+                {"line": 8, "say": "This run prints 1, not 2. Worse, a data race is undefined behavior. `std::atomic<int>` makes the three steps one.", "mem": {"globals": [["counter", "1"]]}, "print": "1"}
+              ] },
             { "t": "mcq", "kind": "bug", "q": "What is wrong here?", "code": ["int counter = 0;", "std::thread a([&] { for (int i = 0; i < 1000; ++i) ++counter; });", "std::thread b([&] { for (int i = 0; i < 1000; ++i) ++counter; });", "a.join(); b.join();"], "options": ["Both threads write counter without synchronization: a data race", "counter must be static", "join must be called in reverse order", "Nothing, it always ends at 2000"], "answer": 0,
               "why": "Unsynchronized writes from two threads are a data race, which is undefined behavior. Make `counter` a `std::atomic<int>` or lock a mutex around it." },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::atomic<int> c{0};", "std::vector<std::thread> ts;", "for (int i = 0; i < 4; ++i)", "    ts.emplace_back([&] { for (int k = 0; k < 1000; ++k) ++c; });", "for (auto& t : ts) t.join();", "std::cout << c;"], "options": ["4000", "Any number up to 4000", "1000", "Undefined behavior"], "answer": 0, "check": true,

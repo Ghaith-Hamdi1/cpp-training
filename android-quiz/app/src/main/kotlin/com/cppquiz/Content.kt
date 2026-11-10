@@ -16,7 +16,7 @@ data class Node(
 )
 
 /** One step of an authored lesson: an explanation (with optional code) or an item id. */
-data class NodeStep(val info: String? = null, val code: String? = null, val item: String? = null)
+data class NodeStep(val info: String? = null, val code: String? = null, val item: String? = null, val trace: Trace? = null)
 
 /** A course: an ordered list of chapters (its sections). */
 data class Course(val id: String, val title: String, val blurb: String, val chapterIds: List<String>)
@@ -153,7 +153,7 @@ object Content {
                     n.getJSONArray("items").strings(), n.getJSONArray("cards").strings(),
                     steps = if (st == null) emptyList() else (0 until st.length()).map { k ->
                         val o = st.getJSONObject(k)
-                        NodeStep(o.optString("info").ifEmpty { null }, o.optString("code").ifEmpty { null }, o.optString("item").ifEmpty { null })
+                        NodeStep(o.optString("info").ifEmpty { null }, o.optString("code").ifEmpty { null }, o.optString("item").ifEmpty { null }, o.optJSONObject("trace")?.let { Trace.parse(it) })
                     },
                     boss = n.optBoolean("boss"),
                 )
@@ -162,7 +162,7 @@ object Content {
         }.toMutableList().also { list ->
             // The virtual-functions deep dive closes the classes course.
             val n = list.count { it.course == "classes" }
-            list.add(list.indexOfLast { it.course == "classes" } + 1, Chapter("c-virtual", "${n + 1}. Inheritance and virtual", virtualNodes, true, "classes", "Dynamic dispatch, slicing, override pitfalls and the vtable."))
+            list.add(list.indexOfLast { it.course == "classes" } + 1, Chapter("c-virtual", "${n + 1}. Inheritance and virtual", virtualNodes.map { withTraces(it, root.optJSONObject("traces")) }, true, "classes", "Dynamic dispatch, slicing, override pitfalls and the vtable."))
         }
         val cs = root.getJSONArray("courses")
         courses = (0 until cs.length()).map { cs.getJSONObject(it) }.map { o ->
@@ -193,6 +193,13 @@ object Content {
 private fun v(vararg ids: Int) = ids.map { if (it >= 1000) "vb:${it - 1000}" else "v:$it" }
 
 /** The virtual-functions deep dive, built from the hand-written questions and build exercises. */
+/** Puts a lesson's step-throughs after its intro slides, before its questions. */
+private fun withTraces(node: Node, traces: JSONObject?): Node {
+    val list = traces?.optJSONArray(node.id) ?: return node
+    val walks = (0 until list.length()).map { NodeStep(trace = Trace.parse(list.getJSONObject(it))) }
+    return node.copy(steps = node.intro.map { NodeStep(info = it) } + walks + node.items.map { NodeStep(item = it) })
+}
+
 private val virtualNodes = listOf(
     Node(
         "virtual:0", "Virtual: dynamic dispatch",

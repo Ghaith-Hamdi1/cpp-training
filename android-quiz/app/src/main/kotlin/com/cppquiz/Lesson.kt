@@ -111,6 +111,10 @@ sealed interface Step {
     data class Build(val rb: RunB, override val retry: Boolean = false) : Step {
         override val id get() = rb.id
     }
+    data class Walk(val trace: Trace) : Step {
+        override val id get() = ""
+        override val retry get() = false
+    }
     data class PuzzleStep(val p: Puzzle, override val retry: Boolean = false) : Step {
         override val id get() = p.id
     }
@@ -184,6 +188,7 @@ fun LessonRunner(
                 val step = all[i]
                 when (step) {
                     is Step.Info -> InfoStep(step.text, step.code, onContinue = ::next)
+                    is Step.Walk -> TraceStep(step.trace, onContinue = ::next)
                     is Step.Quiz -> QuizStep(step.rq, step.retry, fx, { finishStep(step, it) }, ::next)
                     is Step.Build -> BuildStep(step.rb, step.retry, fx, { finishStep(step, it) }, ::next)
                     is Step.PuzzleStep -> PuzzleView(step.p, fx, { finishStep(step, it) }, ::next)

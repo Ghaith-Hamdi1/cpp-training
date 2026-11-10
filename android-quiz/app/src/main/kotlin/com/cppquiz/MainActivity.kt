@@ -66,7 +66,7 @@ private fun nodeSession(nodeId: String): Session {
     val node = Content.node(nodeId)!!
     val rnd = Random(System.nanoTime())
     val steps = if (node.steps.isNotEmpty()) {
-        node.steps.map { s -> if (s.item != null) stepFor(s.item, rnd) else Step.Info(s.info ?: "", s.code) }
+        node.steps.map { s -> if (s.item != null) stepFor(s.item, rnd) else if (s.trace != null) Step.Walk(s.trace) else Step.Info(s.info ?: "", s.code) }
     } else {
         node.intro.map { Step.Info(it) } + node.items.map { stepFor(it, rnd) }
     }
