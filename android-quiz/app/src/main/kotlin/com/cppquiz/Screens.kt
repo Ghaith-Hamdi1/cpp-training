@@ -1,8 +1,13 @@
 package com.cppquiz
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,11 +30,33 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,38 +64,37 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+// ---------------------------------------------------------------- top bar of the Learn tab
+
 @Composable
-fun StatChip(icon: String, value: String, modifier: Modifier = Modifier) {
+private fun StatChip(icon: ImageVector, tint: Color, value: String, modifier: Modifier = Modifier) {
     Row(
-        modifier.background(C.Card, RoundedCornerShape(18.dp)).padding(vertical = 14.dp),
+        modifier.background(C.Card, RoundedCornerShape(16.dp)).padding(vertical = 13.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(icon, fontSize = 22.sp)
+        Icon(icon, null, tint = tint, modifier = Modifier.size(26.dp))
         Spacer(Modifier.width(8.dp))
-        Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = Color.White, fontFamily = F.mono, fontSize = 21.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -78,50 +104,53 @@ fun TopStats(store: Store) {
         Modifier.fillMaxWidth().background(C.Bar).padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        StatChip("⚡", "${store.xp}", Modifier.weight(1f))
-        StatChip("✅", "${store.completed.size}", Modifier.weight(1f))
-        StatChip("🔥", "${store.liveStreak}", Modifier.weight(1f))
+        StatChip(Icons.Rounded.Bolt, C.Yellow, "${store.xp}", Modifier.weight(1f))
+        StatChip(Icons.Rounded.CheckCircle, C.Green, "${store.completed.size}", Modifier.weight(1f))
+        val streak = store.liveStreak
+        StatChip(Icons.Rounded.LocalFireDepartment, if (streak > 0) C.Flame else C.FlameOff, "$streak", Modifier.weight(1f))
     }
 }
 
+// ---------------------------------------------------------------- the lesson path
+
 private enum class NodeKind { DONE, OPEN, LOCKED, PRACTICE }
+
+private val NODE = 100.dp
 
 @Composable
 private fun PathNode(kind: NodeKind, current: Boolean, onClick: () -> Unit) {
     val face = when (kind) {
         NodeKind.DONE -> C.Purple
-        NodeKind.LOCKED -> Color(0xFF3A3C68)
+        NodeKind.LOCKED -> C.Locked
         else -> C.Card
     }
-    val shape = if (kind == NodeKind.PRACTICE) CircleShape else RoundedCornerShape(26.dp)
-    val ring = Color(0xFF7A63B0)
+    val edge = when (kind) {
+        NodeKind.DONE -> C.PurpleEdge
+        NodeKind.LOCKED -> C.LockedEdge
+        else -> C.CardEdge
+    }
+    val shape = if (kind == NodeKind.PRACTICE) CircleShape else RoundedCornerShape(28.dp)
     Box(
-        Modifier.size(96.dp)
-            .drawBehind {
-                if (current) {
-                    val r = 16.dp.toPx()
-                    drawRoundRect(
-                        ring, Offset(-r, -r), Size(size.width + 2 * r, size.height + 2 * r),
-                        CornerRadius(40.dp.toPx()), style = Stroke(4.dp.toPx()),
-                    )
-                }
+        Modifier.size(NODE).drawBehind {
+            if (current) {
+                val r = 12.dp.toPx()
+                drawRoundRect(
+                    Color(0xFF7D68B8), Offset(-r, -r), Size(size.width + 2 * r, size.height + 2 * r),
+                    CornerRadius(38.dp.toPx()), style = Stroke(4.dp.toPx()),
+                )
             }
-            .background(C.CardDark, shape)
-            .clickable(enabled = kind != NodeKind.LOCKED, onClick = onClick),
+        },
     ) {
-        Box(Modifier.size(96.dp, 90.dp).background(face, shape), contentAlignment = Alignment.Center) {
-            when (kind) {
-                NodeKind.DONE -> Text("✓", color = Color.White, fontSize = 44.sp, fontWeight = FontWeight.Bold)
-                NodeKind.LOCKED -> Text("🔒", fontSize = 34.sp)
-                NodeKind.PRACTICE -> Text("⚡", fontSize = 38.sp)
-                NodeKind.OPEN -> Canvas(Modifier.size(40.dp)) {
-                    val p = Path().apply {
-                        moveTo(size.width * .22f, size.height * .06f)
-                        lineTo(size.width * .94f, size.height * .5f)
-                        lineTo(size.width * .22f, size.height * .94f)
-                        close()
-                    }
-                    drawPath(p, Color.White)
+        Raised(
+            Modifier.size(NODE), face = face, edge = edge, shape = shape, depth = 8.dp,
+            onClick = if (kind == NodeKind.LOCKED) null else onClick,
+        ) {
+            Box(Modifier.fillMaxWidth().height(NODE - 8.dp), contentAlignment = Alignment.Center) {
+                when (kind) {
+                    NodeKind.DONE -> Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(54.dp))
+                    NodeKind.LOCKED -> Icon(Icons.Rounded.Lock, null, tint = C.Faint, modifier = Modifier.size(38.dp))
+                    NodeKind.PRACTICE -> Icon(Icons.Rounded.Bolt, null, tint = Color.White, modifier = Modifier.size(50.dp))
+                    NodeKind.OPEN -> Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(64.dp))
                 }
             }
         }
@@ -136,29 +165,29 @@ private fun ChapterPath(
 ) {
     val nodeCount = chapter.nodes.size + 1
     val step = 150.dp
-    BoxWithConstraints(Modifier.fillMaxWidth().height(step * (nodeCount - 1) + 96.dp + 56.dp)) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(step * (nodeCount - 1) + NODE + 64.dp)) {
         val density = LocalDensity.current
         val wPx = with(density) { maxWidth.toPx() }
-        val nodePx = with(density) { 96.dp.toPx() }
-        val margin = with(density) { 20.dp.toPx() }
+        val nodePx = with(density) { NODE.toPx() }
+        val margin = with(density) { 22.dp.toPx() }
         val stepPx = with(density) { step.toPx() }
-        val topPx = with(density) { 28.dp.toPx() }
+        val topPx = with(density) { 34.dp.toPx() }
         val left = margin + nodePx / 2
         val right = wPx - margin - nodePx / 2
         fun cx(i: Int) = left + (right - left) * nodeFractions[i % nodeFractions.size]
         fun cy(i: Int) = topPx + nodePx / 2 + stepPx * i
 
         Canvas(Modifier.fillMaxSize()) {
-            val gap = 77.dp.toPx()
+            val gap = size.width / 5f
             var y = gap / 2
             while (y < size.height) {
                 var x = gap / 2
-                while (x < size.width) { drawCircle(C.Dot, 6.dp.toPx(), Offset(x, y)); x += gap }
+                while (x < size.width) { drawCircle(C.Dot, 7.dp.toPx(), Offset(x, y)); x += gap }
                 y += gap
             }
             val stroke = Stroke(
-                10.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round,
-                pathEffect = PathEffect.cornerPathEffect(60.dp.toPx()),
+                11.dp.toPx(), cap = StrokeCap.Butt, join = StrokeJoin.Round,
+                pathEffect = PathEffect.cornerPathEffect(56.dp.toPx()),
             )
             for (i in 0 until nodeCount - 1) {
                 val a = Offset(cx(i), cy(i)); val b = Offset(cx(i + 1), cy(i + 1))
@@ -191,7 +220,7 @@ private fun ChapterPath(
 fun LearnScreen(store: Store, onNode: (String) -> Unit, onPracticeChapter: (Chapter) -> Unit, onPlacement: () -> Unit) {
     var sheet by remember { mutableStateOf<Chapter?>(null) }
     val firstOpen = Content.readyNodes.firstOrNull { it.id !in store.completed }?.id
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().background(C.Bg)) {
         LazyColumn(Modifier.fillMaxSize()) {
             if (!store.placementDone && store.completed.isEmpty()) {
                 item(key = "placement") { PlacementBanner(onStart = onPlacement, onDismiss = { store.setPlacementDone() }) }
@@ -206,38 +235,32 @@ fun LearnScreen(store: Store, onNode: (String) -> Unit, onPracticeChapter: (Chap
                     ChapterPath(ch, store, firstOpen, onNode, onPractice = { sheet = ch })
                 }
             }
-            items(Content.chapters.filter { !it.ready }, key = { "l-" + it.id }) { ch ->
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                    Box(Modifier.fillMaxWidth().background(C.CardDark, RoundedCornerShape(26.dp)).padding(2.dp)) {
-                        Column(
-                            Modifier.fillMaxWidth().background(Color(0xFF1B1D38), RoundedCornerShape(24.dp)).padding(20.dp),
-                        ) {
-                            Text("Coming soon", color = C.Dim, fontSize = 14.sp)
-                            Spacer(Modifier.height(6.dp))
-                            Text(ch.title, color = Color(0xFF6A6C95), fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
             item { Spacer(Modifier.height(24.dp)) }
         }
         sheet?.let { ch ->
             val done = ch.nodes.count { it.id in store.completed }
-            Box(Modifier.fillMaxSize().background(Color(0xAA000000)).clickable { sheet = null }) {
+            Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable { sheet = null }) {
                 Column(
                     Modifier.align(Alignment.Center).padding(24.dp).fillMaxWidth()
-                        .background(Color(0xFF1B1D38), RoundedCornerShape(28.dp)).clickable(enabled = false) {}
-                        .padding(22.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                        .background(Color(0xFF1C1F3B), RoundedCornerShape(28.dp))
+                        .border(2.dp, C.Card, RoundedCornerShape(28.dp))
+                        .clickable(enabled = false) {}
+                        .padding(24.dp),
                 ) {
-                    Text("PRACTICE OPTIONAL", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    Text(ch.title.substringAfter(". "), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("PRACTICE OPTIONAL", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Icon(Icons.Rounded.Bolt, null, tint = C.Yellow, modifier = Modifier.size(32.dp))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(ch.title.substringAfter(". "), color = Color.White, fontFamily = F.mono, fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
+                    Spacer(Modifier.height(18.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("CHAPTER", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text("$done/${ch.nodes.size}", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text("$done/${ch.nodes.size}", color = Color.White, fontFamily = F.mono, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
+                    Spacer(Modifier.height(10.dp))
                     ProgressPill(done / ch.nodes.size.toFloat(), track = C.Bar)
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(22.dp))
                     Chunky("Start practicing", onClick = { sheet = null; onPracticeChapter(ch) })
                 }
             }
@@ -247,223 +270,14 @@ fun LearnScreen(store: Store, onNode: (String) -> Unit, onPracticeChapter: (Chap
 
 @Composable
 private fun ChapterHeader(course: String, title: String, progress: Float) {
-    Box(Modifier.fillMaxWidth().background(C.Bg).padding(horizontal = 14.dp, vertical = 10.dp)) {
-        Box(Modifier.fillMaxWidth().background(C.CardDark, RoundedCornerShape(30.dp)).padding(bottom = 10.dp)) {
-            Column(
-                Modifier.fillMaxWidth().background(C.Card, RoundedCornerShape(30.dp)).padding(20.dp),
-            ) {
-                Text(course, color = C.Dim, fontSize = 20.sp)
-                Spacer(Modifier.height(4.dp))
-                Text(title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+    Box(Modifier.fillMaxWidth().background(C.Bg).padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 6.dp)) {
+        Raised(Modifier.fillMaxWidth(), shape = RoundedCornerShape(30.dp), depth = 9.dp) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 22.dp)) {
+                Text(course, color = C.Dim, fontSize = 18.sp)
+                Spacer(Modifier.height(6.dp))
+                Text(title, color = Color.White, fontFamily = F.mono, fontSize = 23.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp)
                 Spacer(Modifier.height(18.dp))
-                ProgressPill(progress, height = 12.dp)
-            }
-        }
-    }
-}
-
-@Composable
-fun PracticeScreen(
-    store: Store, onStartMistakes: () -> Unit, onStartNode: (String) -> Unit, onStartCards: () -> Unit,
-    onInterview: () -> Unit,
-) {
-    val n = store.missed.size
-    val due = store.dueCards().size
-    val done = Content.readyNodes.filter { it.id in store.completed }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Column(
-            Modifier.fillMaxWidth().background(Color(0xFFE9DDFF)).padding(20.dp),
-        ) {
-            Text(
-                "DAILY REVIEW", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.background(C.Bar, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                if (n > 0) "Fix your $n missed question${if (n == 1) "" else "s"}" else "Mixed review",
-                color = Color(0xFF232846), fontSize = 26.sp, fontWeight = FontWeight.Bold,
-            )
-            Text("⚡ ${if (n > 0) minOf(n, 10) else 10} questions", color = Color(0xFF232846), fontSize = 16.sp)
-            Spacer(Modifier.height(16.dp))
-            Chunky("Start now", onClick = onStartMistakes)
-        }
-        Spacer(Modifier.height(20.dp))
-        Column(
-            Modifier.padding(horizontal = 20.dp).fillMaxWidth().background(C.Card, RoundedCornerShape(24.dp)).padding(18.dp),
-        ) {
-            Text("RECAP CARDS", color = C.Dim, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                if (due > 0) "$due card${if (due == 1) "" else "s"} due today" else "No cards due",
-                color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold,
-            )
-            Text(
-                if (store.cards.isEmpty()) "Finish a lesson and its cheat-sheet cards come back here 1, 3, 7, 14 and 30 days later."
-                else "${store.cards.size} cards in your review boxes.",
-                color = C.Dim, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp),
-            )
-            if (due > 0) {
-                Spacer(Modifier.height(14.dp))
-                Chunky("Review cards", onClick = onStartCards)
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-        Column(
-            Modifier.padding(horizontal = 20.dp).fillMaxWidth().background(C.Card, RoundedCornerShape(24.dp)).padding(18.dp),
-        ) {
-            Text("INTERVIEW MODE", color = C.Dim, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            Text("10 random questions, out loud", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text(
-                "Read the question, answer aloud as in an interview, then check the cheat-sheet answer and grade yourself.",
-                color = C.Dim, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 4.dp),
-            )
-            Spacer(Modifier.height(14.dp))
-            Chunky("Start interview", onClick = onInterview)
-        }
-        Spacer(Modifier.height(20.dp))
-        Text("Practice past topics", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp))
-        Spacer(Modifier.height(12.dp))
-        if (done.isEmpty()) {
-            Text("Finish a lesson to unlock it here.", color = C.Dim, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 20.dp))
-        } else {
-            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(done, key = { it.id }) { node ->
-                    Column(
-                        Modifier.width(170.dp).height(150.dp).background(C.Card, RoundedCornerShape(24.dp))
-                            .clickable { onStartNode(node.id) }.padding(16.dp),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text("⚡ ${node.items.size} questions", color = Color.White, fontSize = 14.sp)
-                        Text(node.title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(24.dp))
-        Text("Your practice progress", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 20.dp))
-        Spacer(Modifier.height(12.dp))
-        Row(
-            Modifier.padding(horizontal = 20.dp).fillMaxWidth().background(C.Card, RoundedCornerShape(18.dp)).padding(18.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("${store.activities}", color = Color(0xFF7FB7FF), fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Text("Activities done", color = Color.White, fontSize = 15.sp)
-            }
-            Column(Modifier.weight(1f)) {
-                Text("${store.answered}", color = Color(0xFFB79CF2), fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Text("Questions answered", color = Color.White, fontSize = 15.sp)
-            }
-        }
-        Spacer(Modifier.height(24.dp))
-    }
-}
-
-@Composable
-fun ProfileScreen(store: Store, onPlacement: () -> Unit) {
-    var armed by remember { mutableStateOf(false) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Spacer(Modifier.height(12.dp))
-        Box(Modifier.size(130.dp).background(Color(0xFFC2185B), CircleShape), contentAlignment = Alignment.Center) {
-            Text("C++", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.height(12.dp))
-        Text("C++ learner", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(24.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ProfileStat("🔥", "${store.liveStreak}", "DAYS STREAK", Modifier.weight(1f))
-            ProfileStat("⚡", "${store.xp}", "XP", Modifier.weight(1f))
-            ProfileStat("✅", "${store.completed.size}/${Content.readyNodes.size}", "LESSONS", Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(24.dp))
-        Column(Modifier.fillMaxWidth().background(C.Card, RoundedCornerShape(18.dp)).padding(16.dp)) {
-            Text("DAILY GOAL", color = C.Dim, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text("Lessons to finish each day", color = Color.White, fontSize = 18.sp, modifier = Modifier.padding(top = 4.dp))
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (g in 1..3) {
-                    Box(
-                        Modifier.weight(1f)
-                            .background(if (store.goal == g) C.Purple else C.Option, RoundedCornerShape(14.dp))
-                            .clickable { store.chooseGoal(g) }.padding(vertical = 12.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { Text("$g", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
-                }
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-        ReminderCard()
-        Spacer(Modifier.height(12.dp))
-        Text(
-            "Take the placement check", color = Color(0xFFB79CF2), fontSize = 16.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.clickable(onClick = onPlacement).padding(vertical = 14.dp),
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            if (armed) "Tap again to erase all progress" else "Reset progress",
-            color = if (armed) C.Red else C.Dim, fontSize = 16.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.clickable { if (armed) { store.reset(); armed = false } else armed = true }.padding(12.dp),
-        )
-        Spacer(Modifier.height(20.dp))
-        About()
-        Spacer(Modifier.height(24.dp))
-    }
-}
-
-/** Credit for the CppQuiz.org puzzles, as the CC BY-SA 4.0 licence requires. */
-@Composable
-private fun About() {
-    val uri = LocalUriHandler.current
-    val lic = Content.puzzleLicense
-    @Composable
-    fun Link(label: String, url: String) {
-        Text(
-            label, color = Color(0xFFB79CF2), fontSize = 15.sp, textDecoration = TextDecoration.Underline,
-            modifier = Modifier.clickable { uri.openUri(url) }.padding(vertical = 6.dp),
-        )
-    }
-    Column(Modifier.fillMaxWidth().background(C.Card, RoundedCornerShape(18.dp)).padding(16.dp)) {
-        Text("ABOUT AND LICENCES", color = C.Dim, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            lic.credit + " They are licensed under " + lic.name + ". " + lic.changes,
-            color = Color.White, fontSize = 15.sp, lineHeight = 22.sp,
-        )
-        Link("cppquiz.org", "https://cppquiz.org")
-        Link(lic.name + " licence", lic.url)
-        Link("Source of the questions", lic.source)
-    }
-}
-
-@Composable
-private fun ProfileStat(icon: String, value: String, label: String, modifier: Modifier) {
-    Column(
-        modifier.background(C.Card, RoundedCornerShape(18.dp)).padding(vertical = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(icon, fontSize = 30.sp)
-        Text(value, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-fun BottomNav(tab: Int, onTab: (Int) -> Unit) {
-    val items = listOf("🎓" to "Learn", "⚡" to "Practice", "👤" to "Profile")
-    Row(Modifier.fillMaxWidth().background(C.Bar).padding(vertical = 8.dp)) {
-        items.forEachIndexed { i, (icon, label) ->
-            Column(
-                Modifier.weight(1f).clickable { onTab(i) }.padding(vertical = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(icon, fontSize = 26.sp, color = if (i == tab) Color.White else C.Dim)
-                Text(
-                    label, fontSize = 14.sp, color = if (i == tab) Color.White else C.Dim,
-                    fontWeight = if (i == tab) FontWeight.Bold else FontWeight.Normal,
-                )
+                ProgressPill(progress, height = 10.dp)
             }
         }
     }
@@ -475,29 +289,303 @@ private fun DailyGoalCard(store: Store) {
     val goal = store.goal
     val done = minOf(store.doneToday, goal)
     val met = done >= goal
+    Raised(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), shape = RoundedCornerShape(24.dp)) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(62.dp), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val w = 7.dp.toPx()
+                    val tl = Offset(w / 2, w / 2)
+                    val sz = Size(size.width - w, size.height - w)
+                    drawArc(C.Track, 0f, 360f, false, tl, sz, style = Stroke(w))
+                    if (done > 0) drawArc(if (met) C.Green else C.Lavender, -90f, 360f * done / goal, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
+                }
+                if (met) Icon(Icons.Rounded.Check, null, tint = C.Green, modifier = Modifier.size(30.dp))
+                else Text("$done/$goal", color = Color.White, fontFamily = F.mono, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Daily goal", color = Color.White, fontFamily = F.mono, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    if (met) "Goal met. Your streak is safe today."
+                    else "Finish ${goal - done} more lesson${if (goal - done == 1) "" else "s"} to keep your streak",
+                    color = C.Dim, fontSize = 15.sp, lineHeight = 21.sp,
+                )
+            }
+            Icon(
+                Icons.Rounded.LocalFireDepartment, null, tint = if (store.liveStreak > 0) C.Flame else C.FlameOff,
+                modifier = Modifier.size(26.dp),
+            )
+            Text("${store.liveStreak}", color = Color.White, fontFamily = F.mono, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Practice tab
+
+@Composable
+fun PracticeScreen(
+    store: Store, onStartMistakes: () -> Unit, onStartNode: (String) -> Unit, onStartCards: () -> Unit,
+    onInterview: () -> Unit,
+) {
+    val n = store.missed.size
+    val due = store.dueCards().size
+    val done = Content.readyNodes.filter { it.id in store.completed }
+    Column(Modifier.fillMaxSize().background(C.Bg).verticalScroll(rememberScrollState())) {
+        // Daily review header on a light lavender band, like the reference app.
+        Box(
+            Modifier.fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color(0xFFEDE3FF), Color(0xFFDCCBFF))))
+                .padding(20.dp),
+        ) {
+            Column(Modifier.fillMaxWidth()) {
+                Text(
+                    "DAILY REVIEW", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp,
+                    modifier = Modifier.background(C.Bar, RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 7.dp),
+                )
+                Spacer(Modifier.height(14.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            if (n > 0) "Fix $n missed question${if (n == 1) "" else "s"}" else "Mixed review",
+                            color = C.Ink, fontFamily = F.mono, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.Bolt, null, tint = C.Ink, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("${if (n > 0) minOf(n, 10) else 10} questions", color = C.Ink, fontSize = 16.sp)
+                        }
+                    }
+                    Mascot(92.dp, Mood.NEUTRAL)
+                }
+                Spacer(Modifier.height(16.dp))
+                Chunky("Start now", onClick = onStartMistakes)
+            }
+        }
+        Spacer(Modifier.height(22.dp))
+        Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ModeCard(
+                Icons.Rounded.Style, C.Cyan, "Recap cards",
+                if (due > 0) "$due due today" else "None due", Modifier.weight(1f),
+                onClick = if (due > 0) onStartCards else null,
+            )
+            ModeCard(Icons.Rounded.RecordVoiceOver, C.Lavender, "Interview", "10 out loud", Modifier.weight(1f), onClick = onInterview)
+        }
+        Spacer(Modifier.height(26.dp))
+        SectionTitle("Practice past topics", Modifier.padding(horizontal = 20.dp))
+        Spacer(Modifier.height(12.dp))
+        if (done.isEmpty()) {
+            Text("Finish a lesson to unlock it here.", color = C.Dim, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 20.dp))
+        } else {
+            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(done, key = { it.id }) { node ->
+                    Raised(Modifier.width(172.dp), shape = RoundedCornerShape(24.dp), onClick = { onStartNode(node.id) }) {
+                        Column(Modifier.fillMaxWidth().height(150.dp).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Outlined.Bolt, null, tint = C.Yellow, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("${node.items.size} questions", color = Color.White, fontSize = 14.sp)
+                            }
+                            Text(node.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, lineHeight = 23.sp)
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(26.dp))
+        SectionTitle("Your practice progress", Modifier.padding(horizontal = 20.dp))
+        Spacer(Modifier.height(12.dp))
+        Row(
+            Modifier.padding(horizontal = 20.dp).fillMaxWidth().border(2.dp, C.Card, RoundedCornerShape(18.dp)).padding(vertical = 18.dp),
+        ) {
+            ProgressNumber("${store.activities}", "Activities done", Color(0xFF7FB7FF), Modifier.weight(1f))
+            Box(Modifier.width(2.dp).height(60.dp).background(C.Card))
+            ProgressNumber("${store.answered}", "Questions answered", C.Lavender, Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(28.dp))
+    }
+}
+
+@Composable
+private fun ModeCard(icon: ImageVector, tint: Color, title: String, sub: String, modifier: Modifier, onClick: (() -> Unit)?) {
+    Raised(modifier, shape = RoundedCornerShape(22.dp), onClick = onClick) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(30.dp))
+            Spacer(Modifier.height(12.dp))
+            Text(title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+            Text(sub, color = C.Dim, fontSize = 14.sp)
+        }
+    }
+}
+
+@Composable
+private fun ProgressNumber(value: String, label: String, color: Color, modifier: Modifier) {
+    Column(modifier.padding(horizontal = 18.dp)) {
+        Text(value, color = color, fontFamily = F.mono, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = Color.White, fontSize = 15.sp)
+    }
+}
+
+// ---------------------------------------------------------------- Profile tab
+
+@Composable
+fun ProfileScreen(store: Store, onPlacement: () -> Unit) {
+    var armed by remember { mutableStateOf(false) }
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxSize().background(C.Bg)) {
+        Row(Modifier.fillMaxWidth().background(C.Bar).padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Profile", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Icon(
+                Icons.Rounded.Settings, "Settings", tint = Color.White,
+                modifier = Modifier.size(28.dp).clickable { scope.launch { scroll.animateScrollTo(scroll.maxValue) } },
+            )
+        }
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.height(6.dp))
+            Box(contentAlignment = Alignment.BottomCenter) {
+                Box(Modifier.padding(bottom = 12.dp).size(124.dp).background(Color(0xFFC2185B), CircleShape), contentAlignment = Alignment.Center) {
+                    Text("C", color = Color.White, fontFamily = F.mono, fontSize = 60.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(
+                    "LVL ${store.xp / 100 + 1}", color = C.Ink, fontFamily = F.mono, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.background(Color.White, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp),
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Text("C++ learner", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(22.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val streak = store.liveStreak
+                ProfileStat(Icons.Rounded.LocalFireDepartment, if (streak > 0) C.Flame else C.FlameOff, "$streak", "DAYS STREAK", Modifier.weight(1f))
+                ProfileStat(Icons.Rounded.Bolt, C.Yellow, "${store.xp}", "XP", Modifier.weight(1f))
+                ProfileStat(Icons.Rounded.School, C.Lavender, "${store.completed.size}/${Content.readyNodes.size}", "LESSONS", Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(28.dp))
+            SectionTitle("Settings", Modifier.fillMaxWidth())
+            Spacer(Modifier.height(12.dp))
+            Raised(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Overline("Daily goal")
+                    Text("Lessons to finish each day", color = Color.White, fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        for (g in 1..3) {
+                            val on = store.goal == g
+                            Raised(
+                                Modifier.weight(1f), face = if (on) C.Purple else C.Option, edge = if (on) C.PurpleEdge else C.CardEdge,
+                                shape = RoundedCornerShape(14.dp), depth = 4.dp, onClick = { store.chooseGoal(g) },
+                            ) {
+                                Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+                                    Text("$g", color = Color.White, fontFamily = F.mono, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            ReminderCard()
+            Spacer(Modifier.height(14.dp))
+            Raised(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    SettingsRow(Icons.Rounded.Flag, "Take the placement check", onPlacement)
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(C.CardEdge))
+                    SettingsRow(
+                        Icons.Rounded.Refresh, if (armed) "Tap again to erase all progress" else "Reset progress",
+                        onClick = { if (armed) { store.reset(); armed = false } else armed = true },
+                        color = if (armed) C.Red else Color.White,
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            About()
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun SettingsRow(icon: ImageVector, label: String, onClick: () -> Unit, color: Color = Color.White) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)
-            .background(C.Card, RoundedCornerShape(24.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                val w = 8.dp.toPx()
-                val tl = Offset(w / 2, w / 2)
-                val sz = Size(size.width - w, size.height - w)
-                drawArc(C.CardDark, 0f, 360f, false, tl, sz, style = Stroke(w))
-                if (done > 0) drawArc(if (met) C.Green else Color(0xFFB79CF2), -90f, 360f * done / goal, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
-            }
-            Text(if (met) "\u2713" else "$done/$goal", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        }
-        Spacer(Modifier.width(16.dp))
-        Column {
-            Text("Daily goal", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Icon(icon, null, tint = C.Lavender, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(14.dp))
+        Text(label, color = color, fontSize = 17.sp, modifier = Modifier.weight(1f))
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = C.Dim)
+    }
+}
+
+/** Credit for the CppQuiz.org puzzles (CC BY-SA 4.0) and the fonts (SIL Open Font License). */
+@Composable
+private fun About() {
+    val uri = LocalUriHandler.current
+    val lic = Content.puzzleLicense
+    @Composable
+    fun Link(label: String, url: String) {
+        Text(
+            label, color = C.Lavender, fontSize = 15.sp, textDecoration = TextDecoration.Underline,
+            modifier = Modifier.clickable { uri.openUri(url) }.padding(vertical = 6.dp),
+        )
+    }
+    Raised(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            Overline("About and licences")
+            Spacer(Modifier.height(8.dp))
             Text(
-                if (met) "Goal met. Streak: ${store.liveStreak} day${if (store.liveStreak == 1) "" else "s"}"
-                else "Finish ${goal - done} more lesson${if (goal - done == 1) "" else "s"} today to keep your streak",
-                color = C.Dim, fontSize = 15.sp, lineHeight = 21.sp,
+                lic.credit + " They are licensed under " + lic.name + ". " + lic.changes,
+                color = Color.White, fontSize = 15.sp, lineHeight = 22.sp,
             )
+            Link("cppquiz.org", "https://cppquiz.org")
+            Link(lic.name + " licence", lic.url)
+            Link("Source of the questions", lic.source)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Fonts: Inter and JetBrains Mono, both under the SIL Open Font License 1.1.",
+                color = C.Dim, fontSize = 14.sp, lineHeight = 20.sp,
+            )
+            Link("SIL Open Font License", "https://openfontlicense.org")
+        }
+    }
+}
+
+@Composable
+private fun ProfileStat(icon: ImageVector, tint: Color, value: String, label: String, modifier: Modifier) {
+    Raised(modifier, shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(34.dp))
+            Spacer(Modifier.height(6.dp))
+            Text(value, color = Color.White, fontFamily = F.mono, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- bottom navigation
+
+@Composable
+fun BottomNav(tab: Int, onTab: (Int) -> Unit) {
+    val items = listOf(
+        Triple(Icons.Rounded.School, Icons.Outlined.School, "Learn"),
+        Triple(Icons.Rounded.Bolt, Icons.Outlined.Bolt, "Practice"),
+        Triple(Icons.Rounded.AccountCircle, Icons.Outlined.AccountCircle, "Profile"),
+    )
+    Row(Modifier.fillMaxWidth().background(C.Bar).padding(top = 10.dp, bottom = 8.dp)) {
+        items.forEachIndexed { i, (on, off, label) ->
+            val sel = i == tab
+            Column(
+                Modifier.weight(1f).clickable { onTab(i) }.padding(vertical = 2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(if (sel) on else off, label, tint = if (sel) Color.White else C.Dim, modifier = Modifier.size(30.dp))
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    label, fontSize = 14.sp, color = if (sel) Color.White else C.Dim,
+                    fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                )
+            }
         }
     }
 }
@@ -512,38 +600,57 @@ private fun ReminderCard() {
         on = granted
         Reminder.save(ctx, granted, hour)
     }
-    Column(Modifier.fillMaxWidth().background(C.Card, RoundedCornerShape(18.dp)).padding(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("DAILY REMINDER", color = C.Dim, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text("A nudge until you meet the goal", color = Color.White, fontSize = 18.sp, modifier = Modifier.padding(top = 4.dp))
+    Raised(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Overline("Daily reminder")
+                    Text("A nudge until you meet the goal", color = Color.White, fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
+                }
+                Switch(
+                    checked = on,
+                    onCheckedChange = { want ->
+                        if (!want) {
+                            on = false; Reminder.save(ctx, false, hour)
+                        } else if (Reminder.canNotify(ctx)) {
+                            on = true; Reminder.save(ctx, true, hour)
+                        } else if (Build.VERSION.SDK_INT >= 33) {
+                            ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedTrackColor = C.Purple, checkedThumbColor = Color.White,
+                        uncheckedTrackColor = C.Bar, uncheckedThumbColor = C.Dim, uncheckedBorderColor = C.CardEdge,
+                    ),
+                )
             }
-            Switch(
-                checked = on,
-                onCheckedChange = { want ->
-                    if (!want) {
-                        on = false; Reminder.save(ctx, false, hour)
-                    } else if (Reminder.canNotify(ctx)) {
-                        on = true; Reminder.save(ctx, true, hour)
-                    } else if (Build.VERSION.SDK_INT >= 33) {
-                        ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+            if (on) {
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (h in listOf(8, 12, 18, 20)) {
+                        val sel = hour == h
+                        Raised(
+                            Modifier.weight(1f), face = if (sel) C.Purple else C.Option, edge = if (sel) C.PurpleEdge else C.CardEdge,
+                            shape = RoundedCornerShape(12.dp), depth = 4.dp, onClick = { hour = h; Reminder.save(ctx, true, h) },
+                        ) {
+                            Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+                                Text("%02d:00".format(h), color = Color.White, fontFamily = F.mono, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
                     }
-                },
-                colors = SwitchDefaults.colors(checkedTrackColor = C.Purple),
-            )
-        }
-        if (on) {
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (h in listOf(8, 12, 18, 20)) {
-                    Box(
-                        Modifier.weight(1f)
-                            .background(if (hour == h) C.Purple else C.Option, RoundedCornerShape(12.dp))
-                            .clickable { hour = h; Reminder.save(ctx, true, h) }.padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { Text("%02d:00".format(h), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
                 }
             }
         }
     }
 }
+
+/** A row of three equal stat cards, used by result screens. */
+@Composable
+fun StatRow(vararg stats: Triple<ImageVector, Color, Pair<String, String>>) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        stats.forEach { (icon, tint, vl) ->
+            ProfileStat(icon, tint, vl.first, vl.second, Modifier.weight(1f))
+        }
+    }
+}
+

@@ -1,12 +1,13 @@
 package com.cppquiz
 
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,14 +17,29 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.TrackChanges
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,8 +52,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -143,13 +164,7 @@ fun LessonRunner(
     val step = all[idx]
     Box(Modifier.fillMaxSize().background(C.Bg)) {
         Column(Modifier.fillMaxSize()) {
-            Row(
-                Modifier.fillMaxWidth().background(C.Bar).padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("✕", color = C.Dim, fontSize = 26.sp, modifier = Modifier.clickable { confirmQuit = true }.padding(end = 14.dp))
-                Box(Modifier.weight(1f)) { ProgressPill(idx / all.size.toFloat()) }
-            }
+            LessonTopBar(idx / all.size.toFloat(), onClose = { confirmQuit = true })
             when (step) {
                 is Step.Info -> InfoStep(step.text, onContinue = ::next)
                 is Step.Quiz -> QuizStep(
@@ -188,60 +203,158 @@ fun LessonRunner(
     }
 }
 
+// ---------------------------------------------------------------- shared lesson chrome
+
+/** Top bar of a lesson: close, progress. */
+@Composable
+fun LessonTopBar(fraction: Float, onClose: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(C.Bar).padding(start = 10.dp, end = 20.dp, top = 14.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Rounded.Close, "Quit", tint = C.Dim,
+            modifier = Modifier.size(40.dp).clickable(onClick = onClose).padding(4.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Box(Modifier.weight(1f)) { ProgressPill(fraction, height = 14.dp) }
+    }
+}
+
 @Composable
 private fun InfoStep(text: String, onContinue: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(32.dp))
-            Mascot(if (text.length > 160) 110.dp else 180.dp)
-            Spacer(Modifier.height(32.dp))
-            Text(md(text), color = Color.White, fontSize = 20.sp, lineHeight = 30.sp, modifier = Modifier.fillMaxWidth())
+    Column(Modifier.fillMaxSize().background(C.Bg)) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.height(36.dp))
+            Mascot(if (text.length > 160) 130.dp else 180.dp)
+            Spacer(Modifier.height(34.dp))
+            Text(md(text), color = Color.White, fontSize = 20.sp, lineHeight = 31.sp, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(16.dp))
         }
-        Chunky("Continue", onClick = onContinue)
+        Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) { Chunky("Continue", onClick = onContinue) }
     }
 }
 
 @Composable
 private fun RetryTag(retry: Boolean) {
     if (retry) {
-        Text(
-            "TRY AGAIN · you missed this one", color = Color(0xFFFFD166), fontSize = 13.sp,
-            fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 6.dp),
-        )
-    }
-}
-
-@Composable
-private fun FeedbackCard(ok: Boolean, text: String) {
-    Column(
-        Modifier.fillMaxWidth()
-            .background(C.Bar, RoundedCornerShape(20.dp))
-            .border(2.dp, if (ok) C.Green else C.Red, RoundedCornerShape(20.dp))
-            .padding(16.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Mascot(56.dp, if (ok) Mood.HAPPY else Mood.SAD)
-            Spacer(Modifier.size(14.dp))
-            Text(
-                if (ok) "Well done!" else "Not quite",
-                color = if (ok) C.Green else C.Red, fontSize = 24.sp, fontWeight = FontWeight.Bold,
-            )
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
+            Icon(Icons.Rounded.Refresh, null, tint = C.Yellow, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("TRY AGAIN · you missed this one", color = C.Yellow, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
         }
-        Spacer(Modifier.height(10.dp))
-        Text(md(text), color = Color.White, fontSize = 16.sp, lineHeight = 24.sp)
     }
 }
 
 @Composable
-private fun BottomAction(submitted: Boolean, ok: Boolean, canSubmit: Boolean, onSubmit: () -> Unit, onContinue: () -> Unit) {
-    Box(Modifier.fillMaxWidth().background(C.Bar).padding(16.dp)) {
-        if (!submitted) {
-            Chunky("Submit", enabled = canSubmit, onClick = onSubmit)
-        } else {
-            Chunky(
-                "Continue", onClick = onContinue,
-                face = if (ok) C.Purple else C.Red, edge = if (ok) C.PurpleDark else Color(0xFF9E3037),
-            )
+private fun Kicker(text: String) {
+    Text(text, color = C.Dim, fontSize = 14.sp)
+}
+
+@Composable
+private fun HintLink(text: String, onClick: () -> Unit) {
+    Row(
+        Modifier.clickable(onClick = onClick).padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Lightbulb, null, tint = C.Lavender, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(text, color = C.Lavender, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+private enum class Mark { NONE, SELECTED, RIGHT, WRONG }
+
+@Composable
+private fun OptionCard(text: AnnotatedString, mono: Boolean, mark: Mark, faded: Boolean, onClick: (() -> Unit)?) {
+    val border = when (mark) {
+        Mark.SELECTED -> C.Cyan
+        Mark.RIGHT -> C.Green
+        Mark.WRONG -> C.Red
+        Mark.NONE -> Color.Transparent
+    }
+    val click = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+    Box(
+        Modifier.padding(vertical = 6.dp).fillMaxWidth().alpha(if (faded) 0.3f else 1f)
+            .background(if (mark == Mark.SELECTED) C.Card else C.Option, RoundedCornerShape(18.dp))
+            .border(3.dp, border, RoundedCornerShape(18.dp))
+            .then(click)
+            .padding(horizontal = 22.dp, vertical = 20.dp),
+    ) {
+        Text(text, color = Color.White, fontSize = if (mono) 18.sp else 19.sp, lineHeight = 26.sp, fontFamily = if (mono) F.mono else null)
+    }
+}
+
+@Composable
+private fun SubmitBar(enabled: Boolean, onSubmit: () -> Unit) {
+    Box(Modifier.fillMaxWidth().background(C.Bar).padding(horizontal = 20.dp, vertical = 16.dp)) {
+        Chunky("Submit", enabled = enabled, onClick = onSubmit)
+    }
+}
+
+@Composable
+private fun SpeechBubble(content: @Composable () -> Unit) {
+    Box(
+        Modifier.background(C.Bubble, RoundedCornerShape(16.dp))
+            .border(1.5.dp, C.BubbleLine, RoundedCornerShape(16.dp))
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+    ) { content() }
+}
+
+private val cheers = listOf("Let's keep it going.", "That's the idea.", "Exactly right.", "You've got it.", "Nicely reasoned.")
+
+/**
+ * The answer sheet: the robot with two speech bubbles, the explanation (scrolling inside the sheet when long)
+ * and Continue. Its height is reported so the question above can scroll clear of it.
+ */
+@Composable
+private fun FeedbackSheet(
+    ok: Boolean, seed: String, modifier: Modifier, onHeight: (Int) -> Unit, onContinue: () -> Unit,
+    body: @Composable () -> Unit,
+) {
+    Column(
+        modifier.fillMaxWidth()
+            .onSizeChanged { onHeight(it.height) }
+            .background(C.Bar, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+            .clickable(enabled = false) {}
+            .padding(horizontal = 18.dp).padding(bottom = 16.dp),
+    ) {
+        SheetHandle()
+        Row(verticalAlignment = Alignment.Bottom) {
+            Mascot(86.dp, if (ok) Mood.HAPPY else Mood.SAD)
+            Spacer(Modifier.width(12.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SpeechBubble {
+                    Text(
+                        if (ok) "Well done!" else "Not quite",
+                        color = if (ok) C.Green else C.Red, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                    )
+                }
+                SpeechBubble {
+                    Text(
+                        if (ok) cheers[(seed.hashCode() and 0x7fffffff) % cheers.size] else "The right answer is marked in green.",
+                        color = Color.White, fontSize = 16.sp,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Column(Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState())) { body() }
+        Spacer(Modifier.height(14.dp))
+        Chunky("Continue", onClick = onContinue)
+    }
+}
+
+/** Scrolls the question to its end once the sheet is up, so the marked answers sit just above it. */
+@Composable
+private fun ScrollClearOfSheet(submitted: Boolean, sheetPx: Int, scroll: ScrollState) {
+    LaunchedEffect(submitted, sheetPx) {
+        if (submitted && sheetPx > 0) {
+            delay(60)
+            scroll.animateScrollTo(scroll.maxValue)
         }
     }
 }
@@ -253,55 +366,44 @@ private fun QuizStep(
 ) {
     val ok = selected == rq.correct
     val scroll = rememberScrollState()
-    LaunchedEffect(submitted) {
-        if (submitted) {
-            delay(80)
-            scroll.animateScrollTo(scroll.maxValue)
-        }
-    }
-    Column(Modifier.fillMaxSize()) {
-        Column(
-            Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 16.dp),
-        ) {
-            RetryTag(retry)
-            Text(rq.q.type.label + " · " + rq.q.topic, color = C.Dim, fontSize = 14.sp)
-            Spacer(Modifier.height(6.dp))
-            Text(md(rq.q.prompt), color = Color.White, fontSize = 20.sp, lineHeight = 28.sp)
-            rq.q.code?.let { Spacer(Modifier.height(14.dp)); CodeBlock(it) }
-            Spacer(Modifier.height(14.dp))
-            rq.options.forEachIndexed { i, t ->
-                val border = when {
-                    submitted && i == rq.correct -> C.Green
-                    submitted && i == selected -> C.Red
-                    !submitted && i == selected -> C.Cyan
-                    else -> Color.Transparent
-                }
-                Box(
-                    Modifier.padding(vertical = 5.dp).fillMaxWidth().alpha(if (i in removed) 0.3f else 1f)
-                        .background(if (i == selected && !submitted) C.Card else C.Option, RoundedCornerShape(16.dp))
-                        .border(2.dp, border, RoundedCornerShape(16.dp))
-                        .clickable(enabled = i !in removed) { onSelect(i) }
-                        .padding(horizontal = 18.dp, vertical = 18.dp),
-                ) {
-                    Text(
-                        md(t), color = Color.White, fontSize = 17.sp, lineHeight = 24.sp,
-                        fontFamily = if (rq.q.type == QType.OUTPUT) FontFamily.Monospace else null,
+    var sheetPx by remember { mutableIntStateOf(0) }
+    val sheetDp = with(LocalDensity.current) { sheetPx.toDp() }
+    ScrollClearOfSheet(submitted, sheetPx, scroll)
+    Box(Modifier.fillMaxSize().background(C.Bg)) {
+        Column(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 20.dp)
+                    .padding(top = 20.dp, bottom = if (submitted) sheetDp + 12.dp else 12.dp),
+            ) {
+                RetryTag(retry)
+                Kicker(rq.q.type.label + " · " + rq.q.topic)
+                Spacer(Modifier.height(8.dp))
+                Text(md(rq.q.prompt), color = Color.White, fontSize = 21.sp, lineHeight = 30.sp)
+                rq.q.code?.let { Spacer(Modifier.height(16.dp)); CodeBlock(it) }
+                Spacer(Modifier.height(14.dp))
+                rq.options.forEachIndexed { i, t ->
+                    val mark = when {
+                        submitted && i == rq.correct -> Mark.RIGHT
+                        submitted && i == selected -> Mark.WRONG
+                        !submitted && i == selected -> Mark.SELECTED
+                        else -> Mark.NONE
+                    }
+                    OptionCard(
+                        md(t), rq.q.type == QType.OUTPUT, mark, faded = i in removed,
+                        onClick = if (!submitted && i !in removed) ({ onSelect(i) }) else null,
                     )
                 }
+                if (!submitted && removed.isEmpty() && rq.options.size >= 3 && rq.q.type != QType.TRUE_FALSE) {
+                    HintLink("Hint: remove two wrong answers", onHint)
+                }
             }
-            if (!submitted && removed.isEmpty() && rq.options.size >= 3 && rq.q.type != QType.TRUE_FALSE) {
-                Text(
-                    "Use a hint: remove two wrong answers", color = Color(0xFFB79CF2), fontSize = 16.sp,
-                    modifier = Modifier.clickable(onClick = onHint).padding(vertical = 10.dp),
-                )
-            }
-            if (submitted) {
-                Spacer(Modifier.height(14.dp))
-                FeedbackCard(ok, rq.q.explanation)
-                Spacer(Modifier.height(8.dp))
+            if (!submitted) SubmitBar(selected >= 0, onSubmit)
+        }
+        if (submitted) {
+            FeedbackSheet(ok, rq.id, Modifier.align(Alignment.BottomCenter), { sheetPx = it }, onContinue) {
+                Text(md(rq.q.explanation), color = Color.White, fontSize = 16.sp, lineHeight = 24.sp)
             }
         }
-        BottomAction(submitted, ok, selected >= 0, onSubmit, onContinue)
     }
 }
 
@@ -313,74 +415,108 @@ private fun BuildStep(
     onSubmit: () -> Unit, onContinue: () -> Unit,
 ) {
     val scroll = rememberScrollState()
-    LaunchedEffect(submitted) {
-        if (submitted) {
-            delay(80)
-            scroll.animateScrollTo(scroll.maxValue)
-        }
-    }
-    val built = picked.joinToString(" ") { rb.tiles[it] }.replace(" ;", ";")
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 16.dp)) {
-            RetryTag(retry)
-            Text("Build the code · " + rb.b.topic, color = C.Dim, fontSize = 14.sp)
-            Spacer(Modifier.height(6.dp))
-            Text(md(rb.b.prompt), color = Color.White, fontSize = 20.sp, lineHeight = 28.sp)
-            Spacer(Modifier.height(16.dp))
-            Column(
-                Modifier.fillMaxWidth().background(C.Code, RoundedCornerShape(12.dp))
-                    .border(2.dp, if (!submitted) Color.Transparent else if (ok) C.Green else C.Red, RoundedCornerShape(12.dp)),
-            ) {
+    var sheetPx by remember { mutableIntStateOf(0) }
+    val sheetDp = with(LocalDensity.current) { sheetPx.toDp() }
+    ScrollClearOfSheet(submitted, sheetPx, scroll)
+    Box(Modifier.fillMaxSize().background(C.Bg)) {
+        Column(Modifier.fillMaxSize()) {
+            Column(Modifier.weight(1f).verticalScroll(scroll).padding(bottom = if (submitted) sheetDp + 12.dp else 0.dp)) {
+                Column(Modifier.padding(horizontal = 20.dp).padding(top = 20.dp)) {
+                    RetryTag(retry)
+                    Kicker("Build the code · " + rb.b.topic)
+                    Spacer(Modifier.height(8.dp))
+                    Text(md(rb.b.prompt), color = Color.White, fontSize = 21.sp, lineHeight = 30.sp)
+                    Spacer(Modifier.height(14.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Info, null, tint = C.Dim, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Tap the snippets below", color = C.Dim, fontSize = 16.sp)
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                // Full-width editor with a file tab, as in the reference app.
                 Text(
-                    "main.cpp", color = C.Dim, fontSize = 13.sp,
-                    modifier = Modifier.fillMaxWidth().background(C.Bar, RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
+                    "main.cpp", color = C.Dim, fontSize = 14.sp,
+                    modifier = Modifier.fillMaxWidth().background(C.CodeTab).padding(horizontal = 20.dp, vertical = 10.dp),
                 )
-                Text(
-                    if (built.isEmpty()) "Tap the tiles below" else built,
-                    color = if (built.isEmpty()) Color(0xFF6A6C95) else Color(0xFFE6E6F0),
-                    fontFamily = FontFamily.Monospace, fontSize = 18.sp, lineHeight = 26.sp,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 90.dp).padding(14.dp),
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Text("↶", color = C.Dim, fontSize = 28.sp, modifier = Modifier.clickable(onClick = onUndo).padding(horizontal = 14.dp, vertical = 4.dp))
-                Text("⌫", color = C.Dim, fontSize = 28.sp, modifier = Modifier.clickable(onClick = onClear).padding(horizontal = 14.dp, vertical = 4.dp))
-            }
-            Spacer(Modifier.height(8.dp))
-            FlowRow(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                rb.tiles.forEachIndexed { i, t ->
-                    val used = i in picked
-                    Text(
-                        t, fontFamily = FontFamily.Monospace, fontSize = 17.sp,
-                        color = if (used) Color(0xFF6A6C95) else Color.White,
-                        modifier = Modifier
-                            .background(if (used) Color(0xFF2C2F55) else C.Card, RoundedCornerShape(12.dp))
-                            .border(2.dp, if (hinted && !used && !submitted && t == rb.b.answer.first()) C.Cyan else Color.Transparent, RoundedCornerShape(12.dp))
-                            .clickable(enabled = !used && !submitted) { onPick(i) }
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                    )
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = 140.dp).background(C.Code)
+                        .border(2.dp, if (!submitted) Color.Transparent else if (ok) C.Green else C.Red)
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                ) {
+                    if (picked.isEmpty()) {
+                        Box(Modifier.width(3.dp).height(24.dp).background(C.Lavender))
+                    } else {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            picked.forEach { i ->
+                                Text(
+                                    rb.tiles[i], fontFamily = F.mono, fontSize = 17.sp, color = Color(0xFFE6E6F2),
+                                    modifier = Modifier.background(C.CodeSpan, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ToolIcon(Icons.AutoMirrored.Rounded.Undo, "Undo", enabled = !submitted && picked.isNotEmpty(), onClick = onUndo)
+                    ToolIcon(Icons.AutoMirrored.Outlined.Backspace, "Clear", enabled = !submitted && picked.isNotEmpty(), onClick = onClear)
+                    if (!submitted && !hinted) ToolIcon(Icons.Outlined.Lightbulb, "Hint", enabled = true, onClick = onHint)
+                    Spacer(Modifier.weight(1f))
+                    val can = !submitted && picked.isNotEmpty()
+                    Raised(
+                        Modifier.size(62.dp), face = if (can) C.Purple else Color(0xFF423F79), edge = if (can) C.PurpleEdge else Color(0xFF383566),
+                        shape = RoundedCornerShape(16.dp), depth = 5.dp, onClick = if (can) onSubmit else null,
+                    ) {
+                        Box(Modifier.fillMaxWidth().height(57.dp), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Check, "Check", tint = if (can) Color.White else Color(0xFF8C8AB5), modifier = Modifier.size(34.dp))
+                        }
+                    }
                 }
             }
-            if (!submitted && !hinted) {
-                Text(
-                    "Use a hint: mark the first tile", color = Color(0xFFB79CF2), fontSize = 16.sp,
-                    modifier = Modifier.clickable(onClick = onHint).padding(vertical = 14.dp),
-                )
-            }
-            if (submitted) {
-                Spacer(Modifier.height(18.dp))
-                val shown = if (ok) rb.b.explanation else "Correct code: `${rb.b.answer.joinToString(" ").replace(" ;", ";")}`\n\n${rb.b.explanation}"
-                FeedbackCard(ok, shown)
-                Spacer(Modifier.height(8.dp))
+            if (!submitted) {
+                // The snippet tray; a used snippet leaves an empty slot behind.
+                FlowRow(
+                    Modifier.fillMaxWidth().background(C.Bar).padding(horizontal = 16.dp, vertical = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    rb.tiles.forEachIndexed { i, t ->
+                        val used = i in picked
+                        val hintMe = hinted && !used && t == rb.b.answer.first()
+                        if (used) {
+                            Text(
+                                t, fontFamily = F.mono, fontSize = 18.sp, color = Color.Transparent,
+                                modifier = Modifier.padding(bottom = 4.dp).background(Color(0xFF2B2E57), RoundedCornerShape(12.dp))
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                            )
+                        } else {
+                            Raised(
+                                Modifier.border(if (hintMe) 2.dp else 0.dp, if (hintMe) C.Cyan else Color.Transparent, RoundedCornerShape(12.dp)),
+                                face = C.Option, edge = C.CardEdge, shape = RoundedCornerShape(12.dp), depth = 4.dp,
+                                onClick = { onPick(i) }, wrap = true,
+                            ) {
+                                Text(t, fontFamily = F.mono, fontSize = 18.sp, color = Color.White, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+                            }
+                        }
+                    }
+                }
             }
         }
-        BottomAction(submitted, ok, picked.isNotEmpty(), onSubmit, onContinue)
+        if (submitted) {
+            FeedbackSheet(ok, rb.id, Modifier.align(Alignment.BottomCenter), { sheetPx = it }, onContinue) {
+                val shown = if (ok) rb.b.explanation else "Correct code: `${rb.b.answer.joinToString(" ").replace(" ;", ";")}`\n\n${rb.b.explanation}"
+                Text(md(shown), color = Color.White, fontSize = 16.sp, lineHeight = 24.sp)
+            }
+        }
     }
+}
+
+@Composable
+private fun ToolIcon(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    Icon(
+        icon, label, tint = if (enabled) Color.White else C.Faint,
+        modifier = Modifier.size(48.dp).clickable(enabled = enabled, onClick = onClick).padding(10.dp),
+    )
 }
 
 val PUZZLE_RESULTS = listOf(
@@ -416,7 +552,7 @@ fun MarkdownBlock(src: String) {
             } else {
                 part.trim().split(Regex("""\n\s*\n""")).filter { it.isNotBlank() }.forEach { para ->
                     val text = para.lines().joinToString("\n") { line ->
-                        line.replace(Regex("^>\\s?"), "").replace(Regex("^\\s*[-*] "), "\u2022 ")
+                        line.replace(Regex("^>\\s?"), "").replace(Regex("^\\s*[-*] "), "• ")
                     }.let { cleanInline(link.replace(it, "$1")) }
                     Text(md(text), color = Color.White, fontSize = 16.sp, lineHeight = 24.sp)
                     Spacer(Modifier.height(10.dp))
@@ -433,106 +569,92 @@ private fun PuzzleView(
     onSubmit: () -> Unit, onContinue: () -> Unit,
 ) {
     val scroll = rememberScrollState()
-    LaunchedEffect(submitted) {
-        if (submitted) {
-            delay(80)
-            scroll.animateScrollTo(scroll.maxValue)
-        }
-    }
+    var sheetPx by remember { mutableIntStateOf(0) }
+    val sheetDp = with(LocalDensity.current) { sheetPx.toDp() }
+    ScrollClearOfSheet(submitted, sheetPx, scroll)
     val prints = cat == 0
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Text("Boss puzzle \u00b7 difficulty ${p.difficulty} of 3", color = Color(0xFFFFD166), fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            Text("According to the C++ standard, what happens when this program runs?", color = Color.White, fontSize = 20.sp, lineHeight = 28.sp)
-            Spacer(Modifier.height(14.dp))
-            CodeBlock(p.code)
-            Spacer(Modifier.height(14.dp))
-            PUZZLE_RESULTS.forEachIndexed { i, (code, label) ->
-                val border = when {
-                    submitted && code == p.result -> C.Green
-                    submitted && i == cat -> C.Red
-                    !submitted && i == cat -> C.Cyan
-                    else -> Color.Transparent
+    Box(Modifier.fillMaxSize().background(C.Bg)) {
+        Column(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = 20.dp)
+                    .padding(top = 20.dp, bottom = if (submitted) sheetDp + 12.dp else 12.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.EmojiEvents, null, tint = C.Yellow, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("BOSS PUZZLE · DIFFICULTY ${p.difficulty}/3", color = C.Yellow, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
                 }
-                Box(
-                    Modifier.padding(vertical = 5.dp).fillMaxWidth()
-                        .background(if (i == cat && !submitted) C.Card else C.Option, RoundedCornerShape(16.dp))
-                        .border(2.dp, border, RoundedCornerShape(16.dp))
-                        .clickable { onCat(i) }
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
-                ) { Text(label, color = Color.White, fontSize = 17.sp) }
-            }
-            if (prints && !submitted) {
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = text, onValueChange = onText, singleLine = true,
-                    label = { Text("Type the exact output") },
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
-                    textStyle = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, fontSize = 18.sp),
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                        focusedBorderColor = C.Cyan, unfocusedBorderColor = C.Dim,
-                        focusedLabelColor = C.Cyan, unfocusedLabelColor = C.Dim, cursorColor = C.Cyan,
-                    ),
-                )
-            }
-            if (!submitted) {
-                Spacer(Modifier.height(8.dp))
-                if (hint) {
-                    Text("Hint: " + p.hint, color = Color(0xFFFFD166), fontSize = 15.sp, lineHeight = 22.sp)
-                } else {
-                    Text("Show a hint", color = Color(0xFFB79CF2), fontSize = 16.sp, modifier = Modifier.clickable(onClick = onHint).padding(vertical = 8.dp))
-                }
-            } else {
+                Text("According to the C++ standard, what happens when this program runs?", color = Color.White, fontSize = 21.sp, lineHeight = 30.sp)
+                Spacer(Modifier.height(16.dp))
+                CodeBlock(p.code, fileName = "main.cpp")
                 Spacer(Modifier.height(14.dp))
-                Column(
-                    Modifier.fillMaxWidth()
-                        .background(C.Bar, RoundedCornerShape(20.dp))
-                        .border(2.dp, if (ok) C.Green else C.Red, RoundedCornerShape(20.dp))
-                        .padding(16.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Mascot(56.dp, if (ok) Mood.HAPPY else Mood.SAD)
-                        Spacer(Modifier.size(14.dp))
-                        Text(
-                            if (ok) "Well done!" else "Not quite",
-                            color = if (ok) C.Green else C.Red, fontSize = 24.sp, fontWeight = FontWeight.Bold,
-                        )
+                PUZZLE_RESULTS.forEachIndexed { i, (code, label) ->
+                    val mark = when {
+                        submitted && code == p.result -> Mark.RIGHT
+                        submitted && i == cat -> Mark.WRONG
+                        !submitted && i == cat -> Mark.SELECTED
+                        else -> Mark.NONE
                     }
-                    Spacer(Modifier.height(10.dp))
-                    val answer = if (p.result == "OK") "It prints `" + (p.answer.ifEmpty { "(nothing)" }) + "`." else PUZZLE_RESULTS.first { it.first == p.result }.second + "."
-                    Text(md("**Answer:** $answer"), color = Color.White, fontSize = 17.sp)
-                    Spacer(Modifier.height(10.dp))
-                    MarkdownBlock(p.explanation)
-                    Text("Puzzle from CppQuiz.org, CC BY-SA 4.0", color = C.Dim, fontSize = 12.sp)
+                    OptionCard(AnnotatedString(label), false, mark, faded = false, onClick = if (!submitted) ({ onCat(i) }) else null)
                 }
-                Spacer(Modifier.height(8.dp))
+                if (prints && !submitted) {
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = text, onValueChange = onText, singleLine = true,
+                        label = { Text("Type the exact output") },
+                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
+                        textStyle = TextStyle(fontFamily = F.mono, fontSize = 18.sp, color = Color.White),
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                            focusedBorderColor = C.Cyan, unfocusedBorderColor = C.Card,
+                            focusedLabelColor = C.Cyan, unfocusedLabelColor = C.Dim, cursorColor = C.Cyan,
+                            focusedContainerColor = C.Option, unfocusedContainerColor = C.Option,
+                        ),
+                    )
+                }
+                if (!submitted) {
+                    if (hint) {
+                        Spacer(Modifier.height(12.dp))
+                        SpeechBubble { Text("Hint: " + p.hint, color = Color.White, fontSize = 15.sp, lineHeight = 22.sp) }
+                    } else {
+                        HintLink("Show a hint", onHint)
+                    }
+                }
+            }
+            if (!submitted) SubmitBar(cat >= 0 && (cat != 0 || text.isNotBlank()), onSubmit)
+        }
+        if (submitted) {
+            FeedbackSheet(ok, p.id, Modifier.align(Alignment.BottomCenter), { sheetPx = it }, onContinue) {
+                val answer = if (p.result == "OK") "It prints `" + (p.answer.ifEmpty { "(nothing)" }) + "`." else PUZZLE_RESULTS.first { it.first == p.result }.second + "."
+                Text(md("**Answer:** $answer"), color = Color.White, fontSize = 17.sp)
+                Spacer(Modifier.height(10.dp))
+                MarkdownBlock(p.explanation)
+                Text("Puzzle from CppQuiz.org, CC BY-SA 4.0", color = C.Dim, fontSize = 12.sp)
             }
         }
-        BottomAction(submitted, ok, cat >= 0 && (cat != 0 || text.isNotBlank()), onSubmit, onContinue)
     }
 }
 
 @Composable
 private fun QuitSheet(onCancel: () -> Unit, onQuit: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color(0xAA000000)).clickable(onClick = onCancel)) {
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = onCancel)) {
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .background(C.Bg, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .clickable(enabled = false) {}
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = 20.dp).padding(bottom = 20.dp),
         ) {
-            Text("Are you sure you want to quit?", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-            Text("You will lose your progress from this lesson.", color = C.Dim, fontSize = 17.sp)
+            SheetHandle()
+            Text("Are you sure you want to quit?", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, lineHeight = 30.sp)
+            Spacer(Modifier.height(8.dp))
+            Text("You'll lose your progress from this lesson.", color = C.Dim, fontSize = 17.sp)
+            Spacer(Modifier.height(22.dp))
             Chunky("Quit lesson", onClick = onQuit)
-            Text(
-                "Cancel", color = Color(0xFFB79CF2), fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onCancel).padding(12.dp),
-                textAlign = TextAlign.Center,
-            )
+            Spacer(Modifier.height(12.dp))
+            SecondaryButton("Keep learning", onClick = onCancel)
         }
     }
 }
@@ -547,26 +669,35 @@ fun LessonResult(results: List<Pair<String, Boolean>>, onContinue: () -> Unit) {
             Modifier.weight(1f).verticalScroll(rememberScrollState()).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(if (deeper.isEmpty()) 60.dp else 12.dp))
-            Mascot(if (deeper.isEmpty()) 170.dp else 110.dp, Mood.HAPPY)
-            Spacer(Modifier.height(16.dp))
-            Text("Lesson complete!", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(20.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ResultStat("XP", "+${correct * 10}", "⚡", Modifier.weight(1f))
-                ResultStat("Correct", "$correct/${results.size}", "✅", Modifier.weight(1f))
-                ResultStat("Accuracy", "$pct%", "🎯", Modifier.weight(1f))
-            }
+            Spacer(Modifier.height(if (deeper.isEmpty()) 56.dp else 16.dp))
+            Mascot(if (deeper.isEmpty()) 170.dp else 120.dp, Mood.HAPPY)
+            Spacer(Modifier.height(18.dp))
+            Text("Lesson complete!", color = Color.White, fontFamily = F.mono, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            Text("You earned ${correct * 10} XP", color = C.Dim, fontSize = 17.sp)
+            Spacer(Modifier.height(22.dp))
+            StatRow(
+                Triple(Icons.Rounded.Bolt, C.Yellow, "+${correct * 10}" to "XP"),
+                Triple(Icons.Rounded.CheckCircle, C.Green, "$correct/${results.size}" to "CORRECT"),
+                Triple(Icons.Rounded.TrackChanges, C.Cyan, "$pct%" to "ACCURACY"),
+            )
             if (deeper.isNotEmpty()) {
                 Spacer(Modifier.height(20.dp))
-                Column(Modifier.fillMaxWidth().background(C.Bar, RoundedCornerShape(20.dp)).padding(16.dp)) {
-                    Text("GO DEEPER", color = C.Dim, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    Text("Sections to read again", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    deeper.forEach { d ->
-                        Spacer(Modifier.height(12.dp))
-                        Text(d.title, color = Color(0xFFB79CF2), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                        d.rows.forEach { r ->
-                            Text(r, color = Color.White, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 3.dp))
+                Raised(Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = C.Lavender, modifier = Modifier.size(24.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Overline("Go deeper")
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text("Sections to read again", color = Color.White, fontFamily = F.mono, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        deeper.forEach { d ->
+                            Spacer(Modifier.height(14.dp))
+                            Text(d.title, color = C.Lavender, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                            d.rows.forEach { r ->
+                                Text(r, color = Color.White, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp))
+                            }
                         }
                     }
                 }
@@ -581,21 +712,22 @@ fun LessonResult(results: List<Pair<String, Boolean>>, onContinue: () -> Unit) {
 fun ChapterComplete(title: String, bonus: Int, next: String?, onContinue: () -> Unit) {
     Column(Modifier.fillMaxSize().background(C.Bg).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.weight(1f))
-        Text("🎉  🏆  🎉", fontSize = 40.sp)
-        Spacer(Modifier.height(12.dp))
-        Mascot(170.dp, Mood.HAPPY)
-        Spacer(Modifier.height(20.dp))
-        Text("Chapter complete!", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Box(Modifier.size(132.dp).background(C.Bar, CircleShape).border(3.dp, C.Card, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.EmojiEvents, null, tint = C.Yellow, modifier = Modifier.size(84.dp))
+        }
+        Spacer(Modifier.height(18.dp))
+        Mascot(110.dp, Mood.HAPPY)
+        Spacer(Modifier.height(18.dp))
+        Text("Chapter complete!", color = Color.White, fontFamily = F.mono, fontSize = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
-        Text(title, color = C.Dim, fontSize = 20.sp, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(24.dp))
-        Row(
-            Modifier.background(C.Card, RoundedCornerShape(18.dp)).padding(horizontal = 24.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("⚡", fontSize = 28.sp)
-            Spacer(Modifier.size(10.dp))
-            Text("+$bonus XP bonus", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = C.Dim, fontSize = 18.sp, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(22.dp))
+        Raised(shape = RoundedCornerShape(18.dp), wrap = true) {
+            Row(Modifier.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Bolt, null, tint = C.Yellow, modifier = Modifier.size(30.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("+$bonus XP bonus", color = Color.White, fontFamily = F.mono, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            }
         }
         if (next != null) {
             Spacer(Modifier.height(16.dp))
@@ -603,17 +735,5 @@ fun ChapterComplete(title: String, bonus: Int, next: String?, onContinue: () -> 
         }
         Spacer(Modifier.weight(1f))
         Chunky("Continue", onClick = onContinue)
-    }
-}
-
-@Composable
-private fun ResultStat(label: String, value: String, icon: String, modifier: Modifier) {
-    Column(
-        modifier.background(C.Card, RoundedCornerShape(18.dp)).padding(vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(icon, fontSize = 26.sp)
-        Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text(label, color = C.Dim, fontSize = 13.sp)
     }
 }

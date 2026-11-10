@@ -12,6 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -55,20 +61,25 @@ class PlacementRow(val chapter: Chapter, val correct: Int, val asked: Int, val s
 
 @Composable
 fun PlacementBanner(onStart: () -> Unit, onDismiss: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)
-            .background(C.Card, RoundedCornerShape(24.dp)).padding(18.dp),
-    ) {
-        Text("Already know some C++?", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Text(
-            "Take a 20-question check and skip the chapters you already know.",
-            color = C.Dim, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
-        )
-        Chunky("Take the check", onClick = onStart)
-        Text(
-            "Not now", color = Color(0xFFB79CF2), fontSize = 16.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onDismiss).padding(top = 12.dp),
-        )
+    Raised(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), shape = RoundedCornerShape(24.dp)) {
+        Column(Modifier.fillMaxWidth().padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Already know some C++?", color = Color.White, fontFamily = F.mono, fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
+                    Text(
+                        "Take a 20-question check and skip the chapters you know.",
+                        color = C.Dim, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+                Mascot(76.dp)
+            }
+            Spacer(Modifier.height(16.dp))
+            Chunky("Take the check", onClick = onStart)
+            Text(
+                "Not now", color = C.Lavender, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onDismiss).padding(top = 14.dp, bottom = 2.dp),
+            )
+        }
     }
 }
 
@@ -80,24 +91,28 @@ fun PlacementResult(rows: List<PlacementRow>, onContinue: () -> Unit) {
             Spacer(Modifier.height(24.dp))
             Mascot(120.dp, Mood.HAPPY)
             Spacer(Modifier.height(16.dp))
-            Text("Check complete!", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text("Check complete!", color = Color.White, fontFamily = F.mono, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Text(
                 if (skipped == 0) "You will start from chapter 1." else "You skip $skipped chapter${if (skipped == 1) "" else "s"}.",
                 color = C.Dim, fontSize = 17.sp, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp),
             )
             rows.forEach { r ->
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 5.dp).background(C.Card, RoundedCornerShape(16.dp)).padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(r.chapter.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            if (r.skipped) "Skipped: you know this" else "Start here when you reach it",
-                            color = if (r.skipped) C.Green else C.Dim, fontSize = 14.sp,
+                Raised(Modifier.fillMaxWidth().padding(vertical = 5.dp), shape = RoundedCornerShape(18.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            if (r.skipped) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
+                            tint = if (r.skipped) C.Green else C.Faint, modifier = Modifier.size(26.dp),
                         )
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(r.chapter.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                if (r.skipped) "Skipped: you know this" else "Start here when you reach it",
+                                color = if (r.skipped) C.Green else C.Dim, fontSize = 14.sp,
+                            )
+                        }
+                        Text("${r.correct}/${r.asked}", color = Color.White, fontFamily = F.mono, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     }
-                    Text("${r.correct}/${r.asked}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(8.dp))

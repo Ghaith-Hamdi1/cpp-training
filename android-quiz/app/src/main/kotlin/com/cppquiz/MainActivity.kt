@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -28,8 +31,10 @@ class MainActivity : ComponentActivity() {
         val store = Store(applicationContext)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
-                Surface(Modifier.fillMaxSize(), color = C.Bg) {
-                    Box(Modifier.safeDrawingPadding().background(C.Bg)) { App(store) }
+                ProvideTextStyle(TextStyle(fontFamily = F.sans, color = Color.White)) {
+                    Surface(Modifier.fillMaxSize(), color = C.Bg) {
+                        Box(Modifier.safeDrawingPadding().background(C.Bg)) { App(store) }
+                    }
                 }
             }
         }

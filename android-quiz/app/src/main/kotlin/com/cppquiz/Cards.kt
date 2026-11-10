@@ -1,7 +1,7 @@
 package com.cppquiz
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,33 +50,39 @@ fun CardReview(
     }
     val card = deck[idx]
     Column(Modifier.fillMaxSize().background(C.Bg)) {
-        Row(
-            Modifier.fillMaxWidth().background(C.Bar).padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("✕", color = C.Dim, fontSize = 26.sp, modifier = Modifier.clickable(onClick = onClose).padding(end = 14.dp))
-            Box(Modifier.weight(1f)) { ProgressPill(idx / deck.size.toFloat()) }
-        }
+        LessonTopBar(idx / deck.size.toFloat(), onClose)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp)) {
             Text("$label ${idx + 1} of ${deck.size}", color = C.Dim, fontSize = 14.sp)
             Spacer(Modifier.height(10.dp))
-            Text(md(card.question), color = Color.White, fontSize = 22.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(20.dp))
+            Raised(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) {
+                Text(
+                    md(card.question), color = Color.White, fontSize = 21.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(20.dp),
+                )
+            }
+            Spacer(Modifier.height(18.dp))
             if (revealed) {
-                Column(Modifier.fillMaxWidth().background(C.Bar, RoundedCornerShape(20.dp)).padding(16.dp)) {
+                Box(
+                    Modifier.fillMaxWidth().background(C.Bubble, RoundedCornerShape(18.dp))
+                        .border(1.5.dp, C.BubbleLine, RoundedCornerShape(18.dp)).padding(18.dp),
+                ) {
                     Text(md(card.answer), color = Color.White, fontSize = 17.sp, lineHeight = 26.sp)
                 }
             } else {
-                Text(waitText, color = C.Dim, fontSize = 16.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Mascot(64.dp)
+                    Spacer(Modifier.padding(6.dp))
+                    Text(waitText, color = C.Dim, fontSize = 16.sp, lineHeight = 22.sp)
+                }
             }
         }
-        Box(Modifier.fillMaxWidth().background(C.Bar).padding(16.dp)) {
+        Box(Modifier.fillMaxWidth().background(C.Bar).padding(horizontal = 20.dp, vertical = 16.dp)) {
             if (!revealed) {
                 Chunky("Show answer", onClick = { revealed = true })
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.weight(1f)) {
-                        Chunky("Again", face = C.Red, edge = Color(0xFF9E3037), onClick = {
+                        Chunky("Again", face = C.Red, edge = Color(0xFFAD3A42), onClick = {
                             onGrade(card, false); again++; idx++; revealed = false
                         })
                     }
@@ -95,12 +101,9 @@ private fun CardsDone(title: String, text: String, onClose: () -> Unit) {
         Spacer(Modifier.weight(1f))
         Mascot(170.dp, Mood.HAPPY)
         Spacer(Modifier.height(20.dp))
-        Text(title, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = Color.White, fontFamily = F.mono, fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
-        Text(
-            text,
-            color = C.Dim, fontSize = 17.sp, textAlign = TextAlign.Center,
-        )
+        Text(text, color = C.Dim, fontSize = 17.sp, textAlign = TextAlign.Center, lineHeight = 24.sp)
         Spacer(Modifier.weight(1f))
         Chunky("Continue", onClick = onClose)
     }
