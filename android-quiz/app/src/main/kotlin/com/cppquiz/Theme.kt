@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,8 +39,121 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+/**
+ * The whole UI is drawn at this fraction of the platform density, so text, buttons and cards land at the
+ * proportions of the reference app (measured on a 480 dpi phone).
+ */
+const val UI_SCALE = 0.86f
+
+/** Ligatures off for code: JetBrains Mono would draw `<<` as one glyph. */
+const val NO_LIGA = "liga 0, calt 0"
+
+/** The current text style with code ligatures switched off. */
+val noLiga: TextStyle
+    @Composable get() = LocalTextStyle.current.merge(TextStyle(fontFeatureSettings = NO_LIGA))
+
+/** Syntax colours for C++ code blocks. */
+object Syn {
+    val Plain = Color(0xFFE6E6F2)
+    val Keyword = Color(0xFFC792EA)
+    val Type = Color(0xFFFFCB6B)
+    val Function = Color(0xFF82AAFF)
+    val String = Color(0xFFC3E88D)
+    val Number = Color(0xFFF78C6C)
+    val Comment = Color(0xFF7A7DA8)
+    val Preproc = Color(0xFF89DDFF)
+}
+
+private val KEYWORDS = setOf(
+    "alignas", "alignof", "auto", "bool", "break", "case", "catch", "char", "class", "concept", "const", "consteval",
+    "constexpr", "constinit", "const_cast", "continue", "decltype", "default", "delete", "do", "double", "dynamic_cast",
+    "else", "enum", "explicit", "export", "extern", "false", "final", "float", "for", "friend", "goto", "if", "inline",
+    "int", "long", "mutable", "namespace", "new", "noexcept", "nullptr", "operator", "override", "private", "protected",
+    "public", "reinterpret_cast", "requires", "return", "short", "signed", "sizeof", "static", "static_assert",
+    "static_cast", "struct", "switch", "template", "this", "thread_local", "throw", "true", "try", "typedef", "typeid",
+    "typename", "union", "unsigned", "using", "virtual", "void", "volatile", "while", "size_t", "co_await", "co_return",
+)
+
+private val TOKEN = Regex("""//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])+'|#\s*\w+|\b\d[\d.']*[a-zA-Z]*\b|[A-Za-z_]\w*""")
+
+/** Colours C++ source: keywords, types, calls, strings, numbers, comments and preprocessor lines. */
+fun highlightCpp(code: String): AnnotatedString = buildAnnotatedString {
+    var last = 0
+    for (m in TOKEN.findAll(code)) {
+        append(code.substring(last, m.range.first))
+        val t = m.value
+        val color = when {
+            t.startsWith("//") || t.startsWith("/*") -> Syn.Comment
+            t.startsWith("\"") || t.startsWith("'") -> Syn.String
+            t.startsWith("#") -> Syn.Preproc
+            t[0].isDigit() -> Syn.Number
+            t in KEYWORDS -> Syn.Keyword
+            code.getOrNull(m.range.last + 1) == '(' -> Syn.Function
+            t == "std" || t[0].isUpperCase() -> Syn.Type
+            else -> null
+        }
+        if (color != null) withStyle(SpanStyle(color = color)) { append(t) } else append(t)
+        last = m.range.last + 1
+    }
+    append(code.substring(last))
+}
+
+private val BLOCK_HINT = Regex("""<<|>>|\{|\}|->""")
+
+/** Code that reads as a statement or a fragment of a program gets its own block instead of an inline chip. */
+fun isBlockCode(s: String): Boolean = s.length >= 26 || BLOCK_HINT.containsMatchIn(s) || (';' in s && s.length > 8)
+
+/**
+ * Splits text into prose and code blocks. In a [prompt], a single block inside a sentence is replaced by
+ * "this code" and shown under the sentence ("What does this code print?").
+ */
+fun splitRich(text: String, prompt: Boolean): List<Pair<Boolean, String>> {
+    val segs = text.split('`')
+    if (segs.size % 2 == 0) return listOf(false to text)
+    val parts = mutableListOf<Pair<Boolean, String>>()
+    val sb = StringBuilder()
+    segs.forEachIndexed { i, seg ->
+        when {
+            i % 2 == 0 -> sb.append(seg)
+            isBlockCode(seg) -> {
+                if (sb.isNotBlank()) parts += false to sb.toString()
+                sb.clear()
+                parts += true to seg
+            }
+            else -> sb.append('`').append(seg).append('`')
+        }
+    }
+    if (sb.isNotBlank()) parts += false to sb.toString()
+    if (prompt && parts.size == 3 && !parts[0].first && parts[1].first && !parts[2].first) {
+        val before = parts[0].second.trimEnd()
+        val after = parts[2].second.trim()
+        val joined = if (after.matches(Regex("""^[?.:!,;]*$"""))) before + after else "$before this code $after"
+        return listOf(false to joined, parts[1])
+    }
+    return parts
+}
+
+/** Text with **bold** and `code`, where statement-like code becomes a highlighted block. */
+@Composable
+fun RichText(
+    text: String, fontSize: TextUnit, lineHeight: TextUnit, color: Color = Color.White,
+    fontWeight: FontWeight? = null, prompt: Boolean = false,
+) {
+    val parts = splitRich(text, prompt)
+    if (parts.size == 1 && !parts[0].first) {
+        Text(md(text), color = color, fontSize = fontSize, lineHeight = lineHeight, fontWeight = fontWeight)
+        return
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        parts.forEach { (code, s) ->
+            if (code) CodeBlock(s.trim()) else Text(md(s.trim()), color = color, fontSize = fontSize, lineHeight = lineHeight, fontWeight = fontWeight)
+        }
+    }
+}
 
 /** Colours sampled from the reference app's screens. */
 object C {
@@ -97,7 +213,7 @@ fun md(s: String): AnnotatedString = buildAnnotatedString {
             s[i] == '`' -> {
                 val e = s.indexOf('`', i + 1)
                 if (e > 0) {
-                    withStyle(SpanStyle(fontFamily = F.mono, background = C.CodeSpan)) { append(s.substring(i + 1, e)) }
+                    withStyle(SpanStyle(fontFamily = F.mono, fontFeatureSettings = NO_LIGA, background = C.CodeSpan)) { append(s.substring(i + 1, e)) }
                     i = e + 1
                 } else { append(s[i]); i++ }
             }
@@ -143,8 +259,8 @@ fun Chunky(
         shape = RoundedCornerShape(16.dp), depth = 5.dp,
         onClick = if (enabled) onClick else null,
     ) {
-        Box(Modifier.fillMaxWidth().height(58.dp), contentAlignment = Alignment.Center) {
-            Text(text, color = if (enabled) textColor else Color(0xFF8C8AB5), fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) {
+            Text(text, color = if (enabled) textColor else Color(0xFF8C8AB5), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -154,9 +270,9 @@ fun Chunky(
 fun SecondaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Raised(modifier.fillMaxWidth(), face = C.Bar, edge = C.Card, shape = RoundedCornerShape(16.dp), depth = 4.dp, onClick = onClick) {
         Box(
-            Modifier.fillMaxWidth().height(58.dp).border(2.dp, C.Card, RoundedCornerShape(16.dp)),
+            Modifier.fillMaxWidth().height(52.dp).border(2.dp, C.Card, RoundedCornerShape(16.dp)),
             contentAlignment = Alignment.Center,
-        ) { Text(text, color = C.Lavender, fontSize = 20.sp, fontWeight = FontWeight.SemiBold) }
+        ) { Text(text, color = C.Lavender, fontSize = 19.sp, fontWeight = FontWeight.SemiBold) }
     }
 }
 
@@ -169,7 +285,7 @@ fun Overline(text: String, color: Color = C.Dim) {
 /** Section title in the monospace display face. */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier = modifier, color = Color.White, fontFamily = F.mono, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+    Text(text, modifier = modifier, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 21.sp, fontWeight = FontWeight.Bold)
 }
 
 enum class Mood { NEUTRAL, HAPPY, SAD }
@@ -263,8 +379,8 @@ fun CodeBlock(code: String, fileName: String? = null) {
             val fontScale = LocalDensity.current.fontScale
             // A JetBrains Mono character is 0.6 em wide.
             val fit = maxWidth.value / (longest * 0.6f * fontScale)
-            val size = fit.coerceIn(9f, 14f)
-            Text(code, fontFamily = F.mono, fontSize = size.sp, lineHeight = (size * 1.45f).sp, color = Color(0xFFE6E6F2))
+            val size = fit.coerceIn(10f, 15f)
+            Text(highlightCpp(code), fontFamily = F.mono, style = noLiga, fontSize = size.sp, lineHeight = (size * 1.45f).sp, color = Syn.Plain)
         }
     }
 }

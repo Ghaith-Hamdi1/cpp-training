@@ -16,6 +16,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,9 +34,12 @@ class MainActivity : ComponentActivity() {
         val store = Store(applicationContext)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
-                ProvideTextStyle(TextStyle(fontFamily = F.sans, color = Color.White)) {
-                    Surface(Modifier.fillMaxSize(), color = C.Bg) {
-                        Box(Modifier.safeDrawingPadding().background(C.Bg)) { App(store) }
+                val d = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(d.density * UI_SCALE, d.fontScale)) {
+                    ProvideTextStyle(TextStyle(fontFamily = F.sans, color = Color.White)) {
+                        Surface(Modifier.fillMaxSize(), color = C.Bg) {
+                            Box(Modifier.safeDrawingPadding().background(C.Bg)) { App(store) }
+                        }
                     }
                 }
             }

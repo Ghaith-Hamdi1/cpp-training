@@ -94,7 +94,7 @@ private fun StatChip(icon: ImageVector, tint: Color, value: String, modifier: Mo
     ) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(26.dp))
         Spacer(Modifier.width(8.dp))
-        Text(value, color = Color.White, fontFamily = F.mono, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 21.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -252,11 +252,11 @@ fun LearnScreen(store: Store, onNode: (String) -> Unit, onPracticeChapter: (Chap
                         Icon(Icons.Rounded.Bolt, null, tint = C.Yellow, modifier = Modifier.size(32.dp))
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text(ch.title.substringAfter(". "), color = Color.White, fontFamily = F.mono, fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
+                    Text(ch.title.substringAfter(". "), color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp)
                     Spacer(Modifier.height(18.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("CHAPTER", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                        Text("$done/${ch.nodes.size}", color = Color.White, fontFamily = F.mono, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text("$done/${ch.nodes.size}", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.height(10.dp))
                     ProgressPill(done / ch.nodes.size.toFloat(), track = C.Bar)
@@ -275,7 +275,7 @@ private fun ChapterHeader(course: String, title: String, progress: Float) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 22.dp)) {
                 Text(course, color = C.Dim, fontSize = 18.sp)
                 Spacer(Modifier.height(6.dp))
-                Text(title, color = Color.White, fontFamily = F.mono, fontSize = 23.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp)
+                Text(title, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 23.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp)
                 Spacer(Modifier.height(18.dp))
                 ProgressPill(progress, height = 10.dp)
             }
@@ -300,11 +300,11 @@ private fun DailyGoalCard(store: Store) {
                     if (done > 0) drawArc(if (met) C.Green else C.Lavender, -90f, 360f * done / goal, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
                 }
                 if (met) Icon(Icons.Rounded.Check, null, tint = C.Green, modifier = Modifier.size(30.dp))
-                else Text("$done/$goal", color = Color.White, fontFamily = F.mono, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                else Text("$done/$goal", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text("Daily goal", color = Color.White, fontFamily = F.mono, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("Daily goal", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                 Text(
                     if (met) "Goal met. Your streak is safe today."
                     else "Finish ${goal - done} more lesson${if (goal - done == 1) "" else "s"} to keep your streak",
@@ -315,7 +315,7 @@ private fun DailyGoalCard(store: Store) {
                 Icons.Rounded.LocalFireDepartment, null, tint = if (store.liveStreak > 0) C.Flame else C.FlameOff,
                 modifier = Modifier.size(26.dp),
             )
-            Text("${store.liveStreak}", color = Color.White, fontFamily = F.mono, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("${store.liveStreak}", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -347,7 +347,7 @@ fun PracticeScreen(
                     Column(Modifier.weight(1f)) {
                         Text(
                             if (n > 0) "Fix $n missed question${if (n == 1) "" else "s"}" else "Mixed review",
-                            color = C.Ink, fontFamily = F.mono, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp,
+                            color = C.Ink, fontFamily = F.mono, style = noLiga, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp,
                         )
                         Spacer(Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -421,7 +421,7 @@ private fun ModeCard(icon: ImageVector, tint: Color, title: String, sub: String,
 @Composable
 private fun ProgressNumber(value: String, label: String, color: Color, modifier: Modifier) {
     Column(modifier.padding(horizontal = 18.dp)) {
-        Text(value, color = color, fontFamily = F.mono, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = color, fontFamily = F.mono, style = noLiga, fontSize = 28.sp, fontWeight = FontWeight.Bold)
         Text(label, color = Color.White, fontSize = 15.sp)
     }
 }
@@ -445,10 +445,10 @@ fun ProfileScreen(store: Store, onPlacement: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             Box(contentAlignment = Alignment.BottomCenter) {
                 Box(Modifier.padding(bottom = 12.dp).size(124.dp).background(Color(0xFFC2185B), CircleShape), contentAlignment = Alignment.Center) {
-                    Text("C", color = Color.White, fontFamily = F.mono, fontSize = 60.sp, fontWeight = FontWeight.Bold)
+                    Text("C", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 60.sp, fontWeight = FontWeight.Bold)
                 }
                 Text(
-                    "LVL ${store.xp / 100 + 1}", color = C.Ink, fontFamily = F.mono, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    "LVL ${store.xp / 100 + 1}", color = C.Ink, fontFamily = F.mono, style = noLiga, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.background(Color.White, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp),
                 )
             }
@@ -477,7 +477,7 @@ fun ProfileScreen(store: Store, onPlacement: () -> Unit) {
                                 shape = RoundedCornerShape(14.dp), depth = 4.dp, onClick = { store.chooseGoal(g) },
                             ) {
                                 Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-                                    Text("$g", color = Color.White, fontFamily = F.mono, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                    Text("$g", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -557,7 +557,7 @@ private fun ProfileStat(icon: ImageVector, tint: Color, value: String, label: St
         Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, null, tint = tint, modifier = Modifier.size(34.dp))
             Spacer(Modifier.height(6.dp))
-            Text(value, color = Color.White, fontFamily = F.mono, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(value, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
         }
     }
@@ -634,7 +634,7 @@ private fun ReminderCard() {
                             shape = RoundedCornerShape(12.dp), depth = 4.dp, onClick = { hour = h; Reminder.save(ctx, true, h) },
                         ) {
                             Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-                                Text("%02d:00".format(h), color = Color.White, fontFamily = F.mono, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text("%02d:00".format(h), color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }

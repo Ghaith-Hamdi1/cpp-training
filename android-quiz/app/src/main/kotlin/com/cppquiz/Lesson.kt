@@ -229,9 +229,9 @@ private fun InfoStep(text: String, onContinue: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(36.dp))
-            Mascot(if (text.length > 160) 130.dp else 180.dp)
-            Spacer(Modifier.height(34.dp))
-            Text(md(text), color = Color.White, fontSize = 20.sp, lineHeight = 31.sp, modifier = Modifier.fillMaxWidth())
+            Mascot(if (text.length > 160) 110.dp else 150.dp)
+            Spacer(Modifier.height(28.dp))
+            RichText(text, 18.sp, 28.sp)
             Spacer(Modifier.height(16.dp))
         }
         Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) { Chunky("Continue", onClick = onContinue) }
@@ -282,9 +282,9 @@ private fun OptionCard(text: AnnotatedString, mono: Boolean, mark: Mark, faded: 
             .background(if (mark == Mark.SELECTED) C.Card else C.Option, RoundedCornerShape(18.dp))
             .border(3.dp, border, RoundedCornerShape(18.dp))
             .then(click)
-            .padding(horizontal = 22.dp, vertical = 20.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        Text(text, color = Color.White, fontSize = if (mono) 18.sp else 19.sp, lineHeight = 26.sp, fontFamily = if (mono) F.mono else null)
+        Text(text, color = Color.White, fontSize = if (mono) 17.sp else 18.sp, lineHeight = 25.sp, fontFamily = if (mono) F.mono else null)
     }
 }
 
@@ -330,7 +330,7 @@ private fun FeedbackSheet(
                 SpeechBubble {
                     Text(
                         if (ok) "Well done!" else "Not quite",
-                        color = if (ok) C.Green else C.Red, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                        color = if (ok) C.Green else C.Red, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                     )
                 }
                 SpeechBubble {
@@ -378,7 +378,7 @@ private fun QuizStep(
                 RetryTag(retry)
                 Kicker(rq.q.type.label + " · " + rq.q.topic)
                 Spacer(Modifier.height(8.dp))
-                Text(md(rq.q.prompt), color = Color.White, fontSize = 21.sp, lineHeight = 30.sp)
+                RichText(rq.q.prompt, 19.sp, 27.sp, prompt = true)
                 rq.q.code?.let { Spacer(Modifier.height(16.dp)); CodeBlock(it) }
                 Spacer(Modifier.height(14.dp))
                 rq.options.forEachIndexed { i, t ->
@@ -401,7 +401,7 @@ private fun QuizStep(
         }
         if (submitted) {
             FeedbackSheet(ok, rq.id, Modifier.align(Alignment.BottomCenter), { sheetPx = it }, onContinue) {
-                Text(md(rq.q.explanation), color = Color.White, fontSize = 16.sp, lineHeight = 24.sp)
+                RichText(rq.q.explanation, 17.sp, 25.sp)
             }
         }
     }
@@ -425,7 +425,7 @@ private fun BuildStep(
                     RetryTag(retry)
                     Kicker("Build the code · " + rb.b.topic)
                     Spacer(Modifier.height(8.dp))
-                    Text(md(rb.b.prompt), color = Color.White, fontSize = 21.sp, lineHeight = 30.sp)
+                    RichText(rb.b.prompt, 19.sp, 27.sp, prompt = true)
                     Spacer(Modifier.height(14.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.Info, null, tint = C.Dim, modifier = Modifier.size(22.dp))
@@ -450,7 +450,7 @@ private fun BuildStep(
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             picked.forEach { i ->
                                 Text(
-                                    rb.tiles[i], fontFamily = F.mono, fontSize = 17.sp, color = Color(0xFFE6E6F2),
+                                    rb.tiles[i], fontFamily = F.mono, style = noLiga, fontSize = 17.sp, color = Color(0xFFE6E6F2),
                                     modifier = Modifier.background(C.CodeSpan, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 4.dp),
                                 )
                             }
@@ -485,7 +485,7 @@ private fun BuildStep(
                         val hintMe = hinted && !used && t == rb.b.answer.first()
                         if (used) {
                             Text(
-                                t, fontFamily = F.mono, fontSize = 18.sp, color = Color.Transparent,
+                                t, fontFamily = F.mono, style = noLiga, fontSize = 18.sp, color = Color.Transparent,
                                 modifier = Modifier.padding(bottom = 4.dp).background(Color(0xFF2B2E57), RoundedCornerShape(12.dp))
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                             )
@@ -495,7 +495,7 @@ private fun BuildStep(
                                 face = C.Option, edge = C.CardEdge, shape = RoundedCornerShape(12.dp), depth = 4.dp,
                                 onClick = { onPick(i) }, wrap = true,
                             ) {
-                                Text(t, fontFamily = F.mono, fontSize = 18.sp, color = Color.White, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+                                Text(t, fontFamily = F.mono, style = noLiga, fontSize = 18.sp, color = Color.White, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
                             }
                         }
                     }
@@ -505,7 +505,7 @@ private fun BuildStep(
         if (submitted) {
             FeedbackSheet(ok, rb.id, Modifier.align(Alignment.BottomCenter), { sheetPx = it }, onContinue) {
                 val shown = if (ok) rb.b.explanation else "Correct code: `${rb.b.answer.joinToString(" ").replace(" ;", ";")}`\n\n${rb.b.explanation}"
-                Text(md(shown), color = Color.White, fontSize = 16.sp, lineHeight = 24.sp)
+                RichText(shown, 17.sp, 25.sp)
             }
         }
     }
@@ -554,7 +554,7 @@ fun MarkdownBlock(src: String) {
                     val text = para.lines().joinToString("\n") { line ->
                         line.replace(Regex("^>\\s?"), "").replace(Regex("^\\s*[-*] "), "• ")
                     }.let { cleanInline(link.replace(it, "$1")) }
-                    Text(md(text), color = Color.White, fontSize = 16.sp, lineHeight = 24.sp)
+                    RichText(text, 17.sp, 25.sp)
                     Spacer(Modifier.height(10.dp))
                 }
             }
@@ -585,7 +585,7 @@ private fun PuzzleView(
                     Text("BOSS PUZZLE · DIFFICULTY ${p.difficulty}/3", color = C.Yellow, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("According to the C++ standard, what happens when this program runs?", color = Color.White, fontSize = 21.sp, lineHeight = 30.sp)
+                Text("According to the C++ standard, what happens when this program runs?", color = Color.White, fontSize = 19.sp, lineHeight = 27.sp)
                 Spacer(Modifier.height(16.dp))
                 CodeBlock(p.code, fileName = "main.cpp")
                 Spacer(Modifier.height(14.dp))
@@ -604,7 +604,7 @@ private fun PuzzleView(
                         value = text, onValueChange = onText, singleLine = true,
                         label = { Text("Type the exact output") },
                         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
-                        textStyle = TextStyle(fontFamily = F.mono, fontSize = 18.sp, color = Color.White),
+                        textStyle = TextStyle(fontFamily = F.mono, fontFeatureSettings = NO_LIGA, fontSize = 18.sp, color = Color.White),
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -672,7 +672,7 @@ fun LessonResult(results: List<Pair<String, Boolean>>, onContinue: () -> Unit) {
             Spacer(Modifier.height(if (deeper.isEmpty()) 56.dp else 16.dp))
             Mascot(if (deeper.isEmpty()) 170.dp else 120.dp, Mood.HAPPY)
             Spacer(Modifier.height(18.dp))
-            Text("Lesson complete!", color = Color.White, fontFamily = F.mono, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+            Text("Lesson complete!", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 27.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             Text("You earned ${correct * 10} XP", color = C.Dim, fontSize = 17.sp)
             Spacer(Modifier.height(22.dp))
@@ -691,7 +691,7 @@ fun LessonResult(results: List<Pair<String, Boolean>>, onContinue: () -> Unit) {
                             Overline("Go deeper")
                         }
                         Spacer(Modifier.height(6.dp))
-                        Text("Sections to read again", color = Color.White, fontFamily = F.mono, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text("Sections to read again", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                         deeper.forEach { d ->
                             Spacer(Modifier.height(14.dp))
                             Text(d.title, color = C.Lavender, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -718,7 +718,7 @@ fun ChapterComplete(title: String, bonus: Int, next: String?, onContinue: () -> 
         Spacer(Modifier.height(18.dp))
         Mascot(110.dp, Mood.HAPPY)
         Spacer(Modifier.height(18.dp))
-        Text("Chapter complete!", color = Color.White, fontFamily = F.mono, fontSize = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text("Chapter complete!", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         Text(title, color = C.Dim, fontSize = 18.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(22.dp))
@@ -726,7 +726,7 @@ fun ChapterComplete(title: String, bonus: Int, next: String?, onContinue: () -> 
             Row(Modifier.padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Bolt, null, tint = C.Yellow, modifier = Modifier.size(30.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("+$bonus XP bonus", color = Color.White, fontFamily = F.mono, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("+$bonus XP bonus", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             }
         }
         if (next != null) {

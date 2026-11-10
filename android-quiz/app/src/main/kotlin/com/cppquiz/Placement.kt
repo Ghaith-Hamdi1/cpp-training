@@ -65,7 +65,7 @@ fun PlacementBanner(onStart: () -> Unit, onDismiss: () -> Unit) {
         Column(Modifier.fillMaxWidth().padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Already know some C++?", color = Color.White, fontFamily = F.mono, fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
+                    Text("Already know some C++?", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
                     Text(
                         "Take a 20-question check and skip the chapters you know.",
                         color = C.Dim, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 6.dp),
@@ -91,7 +91,7 @@ fun PlacementResult(rows: List<PlacementRow>, onContinue: () -> Unit) {
             Spacer(Modifier.height(24.dp))
             Mascot(120.dp, Mood.HAPPY)
             Spacer(Modifier.height(16.dp))
-            Text("Check complete!", color = Color.White, fontFamily = F.mono, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text("Check complete!", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Text(
                 if (skipped == 0) "You will start from chapter 1." else "You skip $skipped chapter${if (skipped == 1) "" else "s"}.",
                 color = C.Dim, fontSize = 17.sp, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp),
@@ -111,7 +111,7 @@ fun PlacementResult(rows: List<PlacementRow>, onContinue: () -> Unit) {
                                 color = if (r.skipped) C.Green else C.Dim, fontSize = 14.sp,
                             )
                         }
-                        Text("${r.correct}/${r.asked}", color = Color.White, fontFamily = F.mono, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text("${r.correct}/${r.asked}", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

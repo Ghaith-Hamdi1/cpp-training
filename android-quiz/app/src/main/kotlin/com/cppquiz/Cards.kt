@@ -55,10 +55,7 @@ fun CardReview(
             Text("$label ${idx + 1} of ${deck.size}", color = C.Dim, fontSize = 14.sp)
             Spacer(Modifier.height(10.dp))
             Raised(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) {
-                Text(
-                    md(card.question), color = Color.White, fontSize = 21.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(20.dp),
-                )
+                Box(Modifier.padding(20.dp)) { RichText(card.question, 19.sp, 27.sp, fontWeight = FontWeight.SemiBold) }
             }
             Spacer(Modifier.height(18.dp))
             if (revealed) {
@@ -66,7 +63,7 @@ fun CardReview(
                     Modifier.fillMaxWidth().background(C.Bubble, RoundedCornerShape(18.dp))
                         .border(1.5.dp, C.BubbleLine, RoundedCornerShape(18.dp)).padding(18.dp),
                 ) {
-                    Text(md(card.answer), color = Color.White, fontSize = 17.sp, lineHeight = 26.sp)
+                    RichText(card.answer, 17.sp, 25.sp)
                 }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -101,7 +98,7 @@ private fun CardsDone(title: String, text: String, onClose: () -> Unit) {
         Spacer(Modifier.weight(1f))
         Mascot(170.dp, Mood.HAPPY)
         Spacer(Modifier.height(20.dp))
-        Text(title, color = Color.White, fontFamily = F.mono, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 27.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(12.dp))
         Text(text, color = C.Dim, fontSize = 17.sp, textAlign = TextAlign.Center, lineHeight = 24.sp)
         Spacer(Modifier.weight(1f))
