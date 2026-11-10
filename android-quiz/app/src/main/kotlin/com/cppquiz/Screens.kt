@@ -32,6 +32,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.School
@@ -87,27 +90,28 @@ import kotlin.math.roundToInt
 // ---------------------------------------------------------------- top bar of the Learn tab
 
 @Composable
-private fun StatChip(icon: ImageVector, tint: Color, value: String, modifier: Modifier = Modifier) {
+private fun StatChip(icon: ImageVector, tint: Color, value: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     Row(
-        modifier.background(C.Card, RoundedCornerShape(16.dp)).padding(vertical = 13.dp),
+        modifier.background(C.Bg.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 11.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(26.dp))
+        Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(8.dp))
-        Text(value, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 19.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
-fun TopStats(store: Store) {
+fun TopStats(store: Store, onStreak: () -> Unit = {}) {
     Row(
-        Modifier.fillMaxWidth().background(C.Bar).padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxWidth().background(C.Bar).padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         StatChip(Icons.Rounded.Bolt, C.Yellow, "${store.xp}", Modifier.weight(1f))
         StatChip(Icons.Rounded.CheckCircle, C.Green, "${store.completed.size}", Modifier.weight(1f))
         val streak = store.liveStreak
-        StatChip(Icons.Rounded.LocalFireDepartment, if (streak > 0) C.Flame else C.FlameOff, "$streak", Modifier.weight(1f))
+        StatChip(Icons.Rounded.LocalFireDepartment, if (streak > 0) C.Streak else C.FlameOff, "$streak", Modifier.weight(1f), onClick = onStreak)
     }
 }
 
@@ -325,7 +329,6 @@ private fun DailyGoalCard(store: Store) {
 @Composable
 fun PracticeScreen(
     store: Store, onStartMistakes: () -> Unit, onStartNode: (String) -> Unit, onStartCards: () -> Unit,
-    onInterview: () -> Unit,
 ) {
     val n = store.missed.size
     val due = store.dueCards().size
@@ -369,7 +372,6 @@ fun PracticeScreen(
                 if (due > 0) "$due due today" else "None due", Modifier.weight(1f),
                 onClick = if (due > 0) onStartCards else null,
             )
-            ModeCard(Icons.Rounded.RecordVoiceOver, C.Lavender, "Interview", "10 out loud", Modifier.weight(1f), onClick = onInterview)
         }
         Spacer(Modifier.height(26.dp))
         SectionTitle("Practice past topics", Modifier.padding(horizontal = 20.dp))
@@ -485,6 +487,8 @@ fun ProfileScreen(store: Store, onPlacement: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(14.dp))
+            SoundCard()
+            Spacer(Modifier.height(14.dp))
             ReminderCard()
             Spacer(Modifier.height(14.dp))
             Raised(Modifier.fillMaxWidth()) {
@@ -498,6 +502,8 @@ fun ProfileScreen(store: Store, onPlacement: () -> Unit) {
                     )
                 }
             }
+            Spacer(Modifier.height(14.dp))
+            ReportsCard()
             Spacer(Modifier.height(14.dp))
             About()
             Spacer(Modifier.height(24.dp))
@@ -654,3 +660,116 @@ fun StatRow(vararg stats: Triple<ImageVector, Color, Pair<String, String>>) {
     }
 }
 
+
+@Composable
+private fun SwitchRow(icon: ImageVector, label: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = C.Lavender, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(14.dp))
+        Text(label, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Switch(
+            checked = on, onCheckedChange = onChange,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = C.Purple, checkedThumbColor = Color.White,
+                uncheckedTrackColor = C.Bar, uncheckedThumbColor = C.Dim, uncheckedBorderColor = C.CardEdge,
+            ),
+        )
+    }
+}
+
+/** Sound effects and vibration switches. */
+@Composable
+private fun SoundCard() {
+    val fx = LocalFx.current ?: return
+    Raised(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+            SwitchRow(Icons.AutoMirrored.Rounded.VolumeUp, "Sound effects", fx.soundOn) { fx.setSound(it) }
+            SwitchRow(Icons.Rounded.Vibration, "Vibration", fx.hapticsOn) { fx.setHaptics(it) }
+        }
+    }
+}
+
+/** Exercises reported from a lesson's flag button, so they can be fixed. */
+@Composable
+private fun ReportsCard() {
+    val ctx = LocalContext.current
+    var list by remember { mutableStateOf(Reports.all(ctx)) }
+    Raised(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            Overline("Reported exercises")
+            Spacer(Modifier.height(6.dp))
+            if (list.isEmpty()) {
+                Text("None yet. Use the flag in a lesson when a question looks wrong.", color = C.Dim, fontSize = 15.sp, lineHeight = 21.sp)
+            } else {
+                list.forEach { (id, why) ->
+                    Text("$id \u00b7 $why", color = Color.White, fontSize = 14.sp, fontFamily = F.mono, style = noLiga, modifier = Modifier.padding(vertical = 3.dp))
+                }
+                Text(
+                    "Clear the list", color = C.Lavender, fontSize = 15.sp,
+                    modifier = Modifier.clickable { Reports.clear(ctx); list = emptyList() }.padding(top = 8.dp),
+                )
+            }
+        }
+    }
+}
+
+/** The streak calendar: this month, streak days filled, today ringed, and three stat tiles. */
+@Composable
+fun ActivitySheet(store: Store, onClose: () -> Unit) {
+    val cal = java.util.Calendar.getInstance()
+    val today = cal.get(java.util.Calendar.DAY_OF_MONTH)
+    val monthName = java.text.SimpleDateFormat("MMMM yyyy", java.util.Locale.getDefault()).format(cal.time)
+    cal.set(java.util.Calendar.DAY_OF_MONTH, 1)
+    val firstIdx = (cal.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7
+    val daysInMonth = cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH)
+    val streak = store.liveStreak
+    val metToday = store.doneToday >= store.goal
+    val lastStreakDay = if (metToday) today else today - 1
+    Box(Modifier.fillMaxSize().background(Color(0x99000000)).clickable(onClick = onClose), contentAlignment = Alignment.BottomCenter) {
+        Column(
+            Modifier.fillMaxWidth().background(C.Bar, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                .clickable(enabled = false) {}.padding(horizontal = 16.dp).padding(bottom = 18.dp),
+        ) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Close, "Close", tint = C.Dim, modifier = Modifier.size(36.dp).clickable(onClick = onClose).padding(6.dp))
+                Text("Activity", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(36.dp))
+            }
+            Text(monthName, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth()) {
+                listOf("M", "T", "W", "T", "F", "S", "S").forEach {
+                    Text(it, color = C.Dim, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            val cells = firstIdx + daysInMonth
+            for (row in 0 until (cells + 6) / 7) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                    for (col in 0..6) {
+                        val day = row * 7 + col - firstIdx + 1
+                        Box(Modifier.weight(1f).height(38.dp), contentAlignment = Alignment.Center) {
+                            if (day in 1..daysInMonth) {
+                                val inStreak = streak > 0 && day <= lastStreakDay && day > lastStreakDay - streak
+                                Box(
+                                    Modifier.size(34.dp)
+                                        .background(if (inStreak) C.Streak else Color.Transparent, CircleShape)
+                                        .border(if (day == today) 2.dp else 0.dp, if (day == today) C.Lavender else Color.Transparent, CircleShape),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text("$day", color = if (day > today) C.Faint else Color.White, fontSize = 14.sp, fontWeight = if (day == today) FontWeight.Bold else FontWeight.Normal)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ProfileStat(Icons.Rounded.LocalFireDepartment, C.Streak, "$streak", "DAY STREAK", Modifier.weight(1f))
+                ProfileStat(Icons.Rounded.Bolt, C.Yellow, "${store.doneToday}/${store.goal}", "LESSONS TODAY", Modifier.weight(1f))
+                ProfileStat(Icons.Rounded.School, C.Lavender, "${store.xp}", "TOTAL XP", Modifier.weight(1f))
+            }
+        }
+    }
+}

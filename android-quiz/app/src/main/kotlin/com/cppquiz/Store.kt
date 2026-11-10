@@ -32,6 +32,19 @@ class Store(context: Context) {
     /** The streak as shown: it is over once a whole day has passed without meeting the goal. */
     val liveStreak: Int get() = if (lastDay >= today() - 1) streak else 0
 
+    /** This week, Monday first: which days belong to the current streak, and today's index. */
+    fun week(): Pair<List<Boolean>, Int> {
+        val t = today()
+        val dow = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK)
+        val idx = (dow + 5) % 7
+        val s = liveStreak
+        val end = if (lastDay >= t - 1) lastDay else -1L
+        return List(7) { i ->
+            val day = t - idx + i
+            end >= 0 && day <= end && day > end - s
+        } to idx
+    }
+
     fun chooseGoal(g: Int) {
         goal = g
         p.edit().putInt("goal", g).apply()

@@ -1,6 +1,12 @@
 package com.cppquiz
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -157,33 +163,38 @@ fun RichText(
 
 /** Colours sampled from the reference app's screens. */
 object C {
-    val Bg = Color(0xFF242849)
-    val Bar = Color(0xFF333660)
-    val Card = Color(0xFF4A4C85)
+    val Bg = Color(0xFF252746)
+    val Bar = Color(0xFF333661)
+    val Card = Color(0xFF4A4D85)
     val CardEdge = Color(0xFF383A6B)
-    val Option = Color(0xFF424474)
+    val Option = Color(0xFF3F4273)
     val Locked = Color(0xFF393B69)
     val LockedEdge = Color(0xFF2D2F57)
-    val Purple = Color(0xFF8B5CE0)
-    val PurpleEdge = Color(0xFF6A3FC3)
-    val Lavender = Color(0xFFB79CF2)
-    val Path = Color(0xFF6F42C1)
-    val Green = Color(0xFF6BCB77)
+    val Purple = Color(0xFF8D60E2)
+    val PurpleEdge = Color(0xFF6338B4)
+    val Lavender = Color(0xFFB89CED)
+    val Path = Color(0xFF6E3EC8)
+    val Green = Color(0xFF97E58D)
     val Cyan = Color(0xFF2EC5F2)
-    val Red = Color(0xFFE5535B)
+    val Red = Color(0xFFF6A0AC)
     val Yellow = Color(0xFFF5C33B)
     val Flame = Color(0xFFFF8A3D)
     val FlameOff = Color(0xFF8A8DC0)
-    val Dot = Color(0xFF1B1E37)
+    val Dot = Color(0xFF191B33)
     val Dim = Color(0xFFA9AACB)
     val Faint = Color(0xFF6E70A0)
-    val Code = Color(0xFF171A2E)
-    val CodeTab = Color(0xFF2C2F55)
+    val Code = Color(0xFF1D1F32)
+    val CodeTab = Color(0xFF333661)
     val CodeSpan = Color(0xFF353863)
-    val Track = Color(0xFF2E3160)
-    val Bubble = Color(0xFF2B2E55)
-    val BubbleLine = Color(0xFF55578A)
+    val Track = Color(0xFF3F4273)
+    val Bubble = Color(0xFF333661)
+    val BubbleLine = Color(0xFF4A4D85)
     val Ink = Color(0xFF1E2140)
+    val Blank = Color(0xFF383B66)
+    val Disabled = Color(0xFF453E7B)
+    val Streak = Color(0xFF3890FA)
+    val RedStrong = Color(0xFFE5535B)
+    val GreenStrong = Color(0xFF6BCB77)
 }
 
 /**
@@ -234,10 +245,16 @@ fun Raised(
     wrap: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val click = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
-    Box(modifier.background(edge, shape).then(click)) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val sink by animateDpAsState(if (pressed && onClick != null) depth else 0.dp, tween(70), label = "press")
+    val fx = LocalFx.current
+    val click = if (onClick != null) {
+        Modifier.clickable(interactionSource = source, indication = null) { fx?.play(Sfx.TAP); onClick() }
+    } else Modifier
+    Box(modifier.padding(top = sink).background(edge, shape).then(click)) {
         val fill = if (wrap) Modifier else Modifier.fillMaxWidth()
-        Box(fill.padding(bottom = depth).background(face, shape), content = content)
+        Box(fill.padding(bottom = depth - sink).background(face, shape), content = content)
     }
 }
 
@@ -254,13 +271,13 @@ fun Chunky(
 ) {
     Raised(
         modifier.fillMaxWidth(),
-        face = if (enabled) face else Color(0xFF423F79),
-        edge = if (enabled) edge else Color(0xFF383566),
+        face = if (enabled) face else C.Disabled,
+        edge = if (enabled) edge else C.Disabled,
         shape = RoundedCornerShape(16.dp), depth = 5.dp,
         onClick = if (enabled) onClick else null,
     ) {
         Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) {
-            Text(text, color = if (enabled) textColor else Color(0xFF8C8AB5), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+            Text(text, color = if (enabled) textColor else Color(0xFF8E88B8), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

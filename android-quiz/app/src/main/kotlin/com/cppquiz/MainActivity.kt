@@ -32,10 +32,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Content.load(applicationContext)
         val store = Store(applicationContext)
+        val fx = Fx(applicationContext)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 val d = LocalDensity.current
-                CompositionLocalProvider(LocalDensity provides Density(d.density * UI_SCALE, d.fontScale)) {
+                CompositionLocalProvider(LocalDensity provides Density(d.density * UI_SCALE, d.fontScale), LocalFx provides fx) {
                     ProvideTextStyle(TextStyle(fontFamily = F.sans, color = Color.White)) {
                         Surface(Modifier.fillMaxSize(), color = C.Bg) {
                             Box(Modifier.safeDrawingPadding().background(C.Bg)) { App(store) }
@@ -79,32 +80,22 @@ private fun reviewSession(store: Store, scope: List<String>, fallback: List<Stri
 private fun App(store: Store) {
     var tab by remember { mutableIntStateOf(0) }
     var session by remember { mutableStateOf<Session?>(null) }
-    var result by remember { mutableStateOf<List<Pair<String, Boolean>>?>(null) }
+    var result by remember { mutableStateOf<LessonSummary?>(null) }
     var chapterDone by remember { mutableStateOf<Chapter?>(null) }
     var showChapter by remember { mutableStateOf<Chapter?>(null) }
     var deck by remember { mutableStateOf<List<RecapCard>?>(null) }
-    var interview by remember { mutableStateOf<List<RecapCard>?>(null) }
+    var activity by remember { mutableStateOf(false) }
     var placementRows by remember { mutableStateOf<List<PlacementRow>?>(null) }
 
     val s = session
     val r = result
     val sc = showChapter
     val dk = deck
-    val iv = interview
     val pr = placementRows
     when {
         pr != null -> {
             BackHandler { placementRows = null }
             PlacementResult(pr) { placementRows = null; tab = 0 }
-        }
-        iv != null -> {
-            BackHandler { interview = null }
-            CardReview(
-                iv, onGrade = { _, _ -> }, onClose = { interview = null },
-                label = "Interview question", doneTitle = "Interview done!",
-                waitText = "Say your answer out loud first, then reveal.",
-                doneText = { t, a -> "$t questions, $a marked Again. Say them out loud once more before the real thing." },
-            )
         }
         dk != null -> {
             BackHandler { deck = null }
@@ -118,7 +109,7 @@ private fun App(store: Store) {
         }
         r != null -> {
             BackHandler { result = null }
-            LessonResult(r) {
+            LessonComplete(r) {
                 result = null
                 chapterDone?.let { showChapter = it; chapterDone = null }
             }
@@ -146,15 +137,17 @@ private fun App(store: Store) {
                         session = null
                         placementRows = rows
                     } else {
+                        val before = store.liveStreak
                         chapterDone = store.finish(s.nodeId, res, recovered)
                         session = null
-                        result = res
+                        val (week, todayIdx) = store.week()
+                        result = LessonSummary(res, store.goal, store.doneToday, before, store.liveStreak, week, todayIdx)
                     }
                 },
             )
         }
-        else -> Column(Modifier.fillMaxSize()) {
-            if (tab == 0) TopStats(store)
+        else -> Box(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize()) {
+            if (tab == 0) TopStats(store, onStreak = { activity = true })
             Box(Modifier.weight(1f)) {
                 when (tab) {
                     0 -> LearnScreen(
@@ -173,12 +166,13 @@ private fun App(store: Store) {
                         },
                         onStartNode = { session = nodeSession(it) },
                         onStartCards = { deck = store.dueCards().mapNotNull { Content.card(it) }.shuffled() },
-                        onInterview = { interview = Content.allCards().shuffled().take(10) },
                     )
                     else -> ProfileScreen(store, onPlacement = { tab = 0; session = placementSession() })
                 }
             }
             BottomNav(tab) { tab = it }
+        }
+        if (activity) { BackHandler { activity = false }; ActivitySheet(store) { activity = false } }
         }
     }
 }
