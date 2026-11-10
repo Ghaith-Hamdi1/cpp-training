@@ -1,0 +1,181 @@
+{
+  "id": "modern",
+  "title": "Modern C++",
+  "blurb": "Value categories, move semantics, forwarding, smart pointers and vocabulary types.",
+  "sections": [
+    {
+      "id": "m-move",
+      "title": "Move semantics",
+      "desc": "What std::move really does, when a move silently becomes a copy, and how to write moves.",
+      "lessons": [
+        {
+          "id": "m-vc",
+          "title": "Lvalues, rvalues and std::move",
+          "steps": [
+            { "t": "explain", "text": "`std::move(x)` **moves nothing**. It is a cast that says \"you may steal from x\". The move happens only if a move constructor or move assignment receives the result." },
+            { "t": "explain", "text": "Anything with a **name** is an lvalue, even a parameter declared `T&&`. To pass it on as an rvalue you must `std::move` it again." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["void f(const std::string&) { std::cout << \"copy \"; }", "void f(std::string&&)      { std::cout << \"move \"; }", "", "int main() {", "    std::string s = \"x\";", "    f(s);", "    f(std::move(s));", "    f(s + \"y\");", "    f(\"lit\");", "}"], "options": ["copy move move move ", "copy move move copy ", "copy move copy copy ", "copy copy move move "], "answer": 0, "check": true,
+              "why": "`s + \"y\"` is a temporary, and `\"lit\"` is converted into a temporary `std::string`. Temporaries prefer the `&&` overload." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["void g(std::string&)  { std::cout << 'L'; }", "void g(std::string&&) { std::cout << 'R'; }", "", "void f(std::string&& s) {", "    g(s);", "    g(std::move(s));", "}", "", "int main() { f(std::string(\"x\")); }"], "options": ["LR", "RR", "RL", "LL"], "answer": 0, "check": true,
+              "why": "Inside `f`, `s` has a name, so it is an lvalue although its type is `std::string&&`. Only `std::move(s)` turns it back into an rvalue." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T() {}", "    T(const T&) { std::cout << \"copy\"; }", "    T(T&&)      { std::cout << \"move\"; }", "};", "", "int main() {", "    const T a;", "    T b = std::move(a);", "}"], "options": ["copy", "move", "It does not compile", "nothing"], "answer": 0, "check": true,
+              "why": "`std::move(a)` is a `const T&&`. It cannot bind to `T&&`, so overload resolution falls back to the copy constructor. Moving from const objects silently copies." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a = 5;", "int b = std::move(a);", "std::cout << a << b;"], "options": ["55", "05", "Undefined behavior", "It does not compile"], "answer": 0, "check": true,
+              "why": "Moving an `int` is just a copy: there is nothing to steal. Moves only beat copies for types that own resources." },
+            { "t": "mcq", "kind": "compile", "q": "Which line does **not** compile?", "code": ["int x = 1;", "const int& a = 5;         // (1)", "int&& b = 5;              // (2)", "int&& c = x;              // (3)", "int&& d = std::move(x);   // (4)"], "options": ["(3)", "(1)", "(2)", "(4)"], "answer": 0,
+              "why": "An rvalue reference binds only to rvalues. `x` is an lvalue; `std::move(x)` is an rvalue. A `const&` binds to anything." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int x = 0;", "std::cout << std::is_same_v<decltype(x), int>", "          << std::is_same_v<decltype((x)), int&>;"], "options": ["11", "10", "01", "00"], "answer": 0, "check": true,
+              "why": "`decltype(x)` gives the declared type. With extra parentheses, `(x)` is an lvalue expression, and `decltype` of an lvalue expression adds `&`." },
+            { "t": "tf", "q": "In `int&& r = 5;`, the expression `r` is an rvalue.", "answer": false,
+              "why": "`r` is a named variable, so the expression `r` is an lvalue. Its type is `int&&`; its value category is lvalue." }
+          ]
+        },
+        {
+          "id": "m-write",
+          "title": "Writing move operations",
+          "steps": [
+            { "t": "explain", "text": "A move constructor **steals** the source's resources and leaves the source empty but safe to destroy. Mark it `noexcept`, or `std::vector` copies instead of moving when it grows." },
+            { "t": "explain", "text": "Declaring a destructor or a copy operation **removes the implicit moves**: the class silently copies when you ask for a move." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T() {}", "    T(const T&) { std::cout << 'C'; }", "    T(T&&)      { std::cout << 'M'; }", "};", "", "int main() {", "    std::vector<T> v;", "    v.reserve(1);", "    v.emplace_back();", "    v.emplace_back();", "}"], "options": ["C", "M", "CM", "nothing"], "answer": 0, "check": true,
+              "why": "The second `emplace_back` reallocates. The existing element is transferred with `std::move_if_noexcept`: the move constructor is not `noexcept` and a copy exists, so the vector copies to keep its strong guarantee." },
+            { "t": "mcq", "kind": "output", "q": "And now, with `noexcept` on the move constructor?", "code": ["struct T {", "    T() {}", "    T(const T&) { std::cout << 'C'; }", "    T(T&&) noexcept { std::cout << 'M'; }", "};", "", "int main() {", "    std::vector<T> v;", "    v.reserve(1);", "    v.emplace_back();", "    v.emplace_back();", "}"], "options": ["M", "C", "MM", "nothing"], "answer": 0, "check": true,
+              "why": "A move that cannot throw is safe to use during reallocation, so the vector moves the old element." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct Inner {", "    Inner() {}", "    Inner(const Inner&) { std::cout << 'C'; }", "    Inner(Inner&&) noexcept { std::cout << 'M'; }", "};", "struct A { Inner i; };", "struct B { Inner i; ~B() {} };", "", "int main() {", "    A a1; A a2 = std::move(a1);", "    B b1; B b2 = std::move(b1);", "}"], "options": ["MC", "MM", "CC", "CM"], "answer": 0, "check": true,
+              "why": "`A` gets an implicit move constructor. `B` declares a destructor, which suppresses the implicit moves, so `std::move(b1)` uses the copy constructor." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a = 1;", "int b = std::exchange(a, 5);", "std::cout << a << b;"], "options": ["51", "15", "55", "11"], "answer": 0, "check": true,
+              "why": "`std::exchange(obj, value)` stores the new value and returns the old one, the usual way to write a move: `data(std::exchange(o.data, nullptr))`." },
+            { "t": "mcq", "kind": "bug", "q": "What goes wrong with this move constructor?", "code": ["Buffer(Buffer&& o) noexcept", "    : data(o.data), n(o.n) {}", "", "~Buffer() { delete[] data; }"], "options": ["o keeps its pointer, so both destructors delete the same array", "It must not be noexcept", "It leaks o's array", "Nothing, the source is never used again"], "answer": 0,
+              "why": "The moved-from object is still destroyed. Reset its pointer: `data(std::exchange(o.data, nullptr))`." },
+            { "t": "tf", "q": "A defaulted move constructor is noexcept when every member's move constructor is noexcept.", "answer": true,
+              "why": "Defaulted special members are `noexcept` exactly when the operations they call are. That is one more reason to prefer the rule of zero." },
+            { "t": "build", "q": "Write a **noexcept** move constructor for `Buffer` that takes the pointer `data` and leaves the source empty.", "answer": ["Buffer(Buffer&& o)", "noexcept", ": data(std::exchange(o.data, nullptr))", "{}"], "extra": [": data(o.data)", "const"],
+              "why": "`std::exchange` hands over the pointer and sets the source's to `nullptr` in one step, so the source's destructor deletes nothing." }
+          ]
+        },
+        {
+          "id": "m-sinks",
+          "title": "Passing and returning",
+          "steps": [
+            { "t": "explain", "text": "To keep a copy of an argument, take it **by value** and `std::move` it into place: a caller with a temporary pays one move, a caller with an lvalue one copy plus one move." },
+            { "t": "explain", "text": "Return locals **by name**. `return std::move(local);` turns off copy elision and is never faster." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T() {}", "    T(const T&) { std::cout << 'C'; }", "    T(T&&) noexcept { std::cout << 'M'; }", "};", "struct Holder {", "    T t;", "    Holder(T x) : t(std::move(x)) {}", "};", "", "int main() {", "    T a;", "    Holder h1(a);", "    Holder h2(T{});", "}"], "options": ["CMM", "CMMM", "CCM", "MM"], "answer": 0, "check": true,
+              "why": "`h1`: `a` is copied into the parameter, then moved into the member. `h2`: the temporary initializes the parameter directly (elided), then one move." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T() {}", "    T(const T&) { std::cout << 'C'; }", "    T(T&&) noexcept { std::cout << 'M'; }", "};", "", "int main() {", "    std::vector<T> v;", "    v.reserve(4);", "    T a;", "    v.push_back(a);", "    v.push_back(std::move(a));", "    v.emplace_back();", "}"], "options": ["CM", "CMM", "CMMM", "CC"], "answer": 0, "check": true,
+              "why": "`emplace_back()` constructs the element in place with the default constructor, which prints nothing." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T() {}", "    T(const T&) { std::cout << 'C'; }", "    T(T&&) noexcept { std::cout << 'M'; }", "};", "", "T byName()  { T t; return t; }", "T byMove()  { T t; return std::move(t); }", "", "int main() {", "    T a = byName();", "    T b = byMove();", "}"], "options": ["M", "MM", "nothing", "CM"], "answer": 0, "check": true,
+              "why": "`return t;` is elided (named return value optimization). `return std::move(t);` returns an expression, not a name, so elision is impossible and a move is made." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T() {}", "    T(const T&) { std::cout << 'C'; }", "    T(T&&) noexcept { std::cout << 'M'; }", "};", "", "void store(std::vector<T>& v, const T& t) {", "    v.push_back(std::move(t));", "}", "", "int main() {", "    std::vector<T> v;", "    v.reserve(1);", "    T t;", "    store(v, t);", "}"], "options": ["C", "M", "It does not compile", "nothing"], "answer": 0, "check": true,
+              "why": "`t` is a `const T&`, so `std::move(t)` is a `const T&&` and the copy constructor is chosen. The `std::move` here is a no-op that misleads readers." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["void take(std::unique_ptr<int> p) { std::cout << *p; }", "", "int main() {", "    auto p = std::make_unique<int>(7);", "    take(std::move(p));", "    std::cout << (p ? \" still\" : \" gone\");", "}"], "options": ["7 gone", "7 still", "It does not compile", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "Taking a `unique_ptr` by value takes the ownership: `p` is moved into the parameter, which deletes the int when `take` returns. A moved-from `unique_ptr` is guaranteed to be null." },
+            { "t": "tf", "q": "`return std::move(local);` can be slower than `return local;`.", "answer": true,
+              "why": "It blocks named return value optimization, so the best case becomes a move instead of no operation at all. Compilers warn with -Wpessimizing-move." }
+          ]
+        },
+        { "id": "m-move-boss", "title": "Challenge: moves", "boss": [265, 281, 226] }
+      ]
+    },
+    {
+      "id": "m-fwd",
+      "title": "Forwarding and deduction",
+      "desc": "Forwarding references, reference collapsing and std::forward.",
+      "lessons": [
+        {
+          "id": "m-forward",
+          "title": "Perfect forwarding",
+          "steps": [
+            { "t": "explain", "text": "In `template <class T> void f(T&& x)`, `T&&` is a **forwarding reference**. An lvalue argument deduces `T` as `U&`, and `U& &&` collapses to `U&`; an rvalue deduces plain `U`." },
+            { "t": "explain", "text": "`std::forward<T>(x)` gives back the category the caller used: an rvalue if they passed an rvalue, an lvalue otherwise." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["template <class T>", "void f(T&&) { std::cout << std::is_lvalue_reference_v<T>; }", "", "int main() {", "    int x = 0;", "    const int c = 0;", "    f(x); f(c); f(1); f(std::move(x));", "}"], "options": ["1100", "1000", "0011", "1111"], "answer": 0, "check": true,
+              "why": "Lvalues deduce `T` as a reference type (`int&`, `const int&`); rvalues deduce `T` as plain `int`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["void g(const std::string&) { std::cout << \"copy \"; }", "void g(std::string&&)      { std::cout << \"move \"; }", "", "template <class T> void wrap(T&& a) { g(std::forward<T>(a)); }", "template <class T> void bad(T&& a)  { g(a); }", "", "int main() {", "    std::string s;", "    wrap(s);", "    wrap(std::string());", "    bad(std::string());", "}"], "options": ["copy move copy ", "copy move move ", "move move copy ", "copy copy copy "], "answer": 0, "check": true,
+              "why": "Without `std::forward`, the named parameter `a` is always an lvalue, so the temporary passed to `bad` is copied." },
+            { "t": "mcq", "kind": "compile", "q": "What happens?", "code": ["template <class T> void f(T&&) {}", "", "int main() { f({1, 2}); }"], "options": ["It does not compile: T cannot be deduced from a braced list", "T is deduced as std::initializer_list<int>", "T is deduced as int", "It compiles but is undefined behavior"], "answer": 0, "check": true,
+              "why": "A braced-init-list has no type, so template argument deduction fails. `auto x = {1, 2};` is the special case that deduces `initializer_list`." },
+            { "t": "mcq", "kind": "compile", "q": "Does this compile?", "code": ["template <class T> void h(std::vector<T>&&) {}", "", "int main() {", "    std::vector<int> v;", "    h(v);", "}"], "options": ["No: std::vector<T>&& is a plain rvalue reference", "Yes, T is deduced as int&", "Yes, v is moved", "No: T cannot be deduced"], "answer": 0, "check": true,
+              "why": "Only a bare `T&&` with `T` deduced is a forwarding reference. `std::vector<T>&&` accepts rvalues only." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["using L = int&;", "using R = int&&;", "std::cout << std::is_same_v<L&&, int&>", "          << std::is_same_v<R&, int&>", "          << std::is_same_v<R&&, int&&>;"], "options": ["111", "011", "101", "001"], "answer": 0, "check": true,
+              "why": "Reference collapsing: if either reference is `&`, the result is `&`. Only `&& &&` stays `&&`." },
+            { "t": "tf", "q": "`auto&& x = expr;` is a forwarding reference as well.", "answer": true,
+              "why": "`auto` deduction follows template deduction, so `auto&&` binds to lvalues (becoming `T&`) and to rvalues. Range-for uses it for that reason." }
+          ]
+        },
+        { "id": "m-fwd-boss", "title": "Challenge: deduction", "boss": [112, 116, 242] }
+      ]
+    },
+    {
+      "id": "m-own",
+      "title": "Smart pointers",
+      "desc": "Exclusive and shared ownership, cycles and weak_ptr.",
+      "lessons": [
+        {
+          "id": "m-unique",
+          "title": "unique_ptr",
+          "steps": [
+            { "t": "explain", "text": "`std::unique_ptr` is the **only** owner. It cannot be copied, only moved, and it deletes the object when it is destroyed or reset." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["auto a = std::make_unique<int>(1);", "auto b = std::move(a);", "std::cout << (a == nullptr) << *b;"], "options": ["11", "01", "Undefined behavior", "It does not compile"], "answer": 0, "check": true,
+              "why": "Moving a `unique_ptr` transfers the ownership and leaves the source null, which the standard guarantees." },
+            { "t": "mcq", "kind": "compile", "q": "Does this compile?", "code": ["auto a = std::make_unique<int>(1);", "auto b = a;"], "options": ["No: unique_ptr's copy constructor is deleted", "Yes, both own the int", "Yes, a is moved", "Yes, but it is undefined behavior"], "answer": 0, "check": true,
+              "why": "Two owners would delete the int twice, so copying is forbidden. Write `std::move(a)` to transfer." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    int n;", "    T(int x) : n(x) {}", "    ~T() { std::cout << n; }", "};", "", "int main() {", "    auto p = std::make_unique<T>(1);", "    p = std::make_unique<T>(2);", "    std::cout << '|';", "}"], "options": ["1|2", "|12", "12|", "|2"], "answer": 0, "check": true,
+              "why": "Assigning a new pointer deletes the old object right away. The second object dies when `p` goes out of scope at the end of `main`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    int n;", "    T(int x) : n(x) {}", "    ~T() { std::cout << n; }", "};", "", "int main() {", "    std::vector<std::unique_ptr<T>> v;", "    v.push_back(std::make_unique<T>(4));", "    v.push_back(std::make_unique<T>(5));", "    v.erase(v.begin());", "    std::cout << '|';", "}"], "options": ["4|5", "|45", "45|", "|54"], "answer": 0, "check": true,
+              "why": "Erasing the element destroys its `unique_ptr`, which deletes `T(4)` immediately. The vector destroys the rest at the end." },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong here?", "code": ["Widget* raw = new Widget;", "std::unique_ptr<Widget> a(raw);", "std::unique_ptr<Widget> b(raw);"], "options": ["Both believe they own raw, so it is deleted twice", "b steals the object from a", "Nothing, unique_ptr detects the duplicate", "raw leaks"], "answer": 0,
+              "why": "A `unique_ptr` cannot know another one holds the same pointer. Create objects with `std::make_unique` and never hand one raw pointer to two owners." },
+            { "t": "tf", "q": "With the default deleter, `sizeof(std::unique_ptr<int>)` is the same as `sizeof(int*)`.", "answer": true,
+              "why": "The default deleter is an empty class stored with no space cost, so a `unique_ptr` is as cheap as a raw pointer." }
+          ]
+        },
+        {
+          "id": "m-shared",
+          "title": "shared_ptr and weak_ptr",
+          "steps": [
+            { "t": "explain", "text": "`std::shared_ptr` counts owners; the last one to go deletes the object. Two objects that own each other keep the count above zero forever: a **leak**." },
+            { "t": "explain", "text": "A `std::weak_ptr` watches without owning. Call `lock()` to get a `shared_ptr`, which is empty if the object is gone." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["auto p = std::make_shared<int>(1);", "{", "    auto q = p;", "    std::cout << p.use_count();", "}", "std::cout << p.use_count();"], "options": ["21", "22", "11", "12"], "answer": 0, "check": true,
+              "why": "`q` is a second owner until the end of the inner block." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct N {", "    std::shared_ptr<N> next;", "    ~N() { std::cout << 'd'; }", "};", "", "int main() {", "    auto a = std::make_shared<N>();", "    auto b = std::make_shared<N>();", "    a->next = b;", "    b->next = a;", "    std::cout << '|';", "}"], "options": ["|", "|dd", "dd|", "|d"], "answer": 0, "check": true,
+              "why": "Each node owns the other, so when `a` and `b` go away each count only drops to 1. Neither destructor ever runs: a reference cycle leaks." },
+            { "t": "mcq", "kind": "output", "q": "And with a weak back link?", "code": ["struct N {", "    std::shared_ptr<N> next;", "    std::weak_ptr<N> prev;", "    ~N() { std::cout << 'd'; }", "};", "", "int main() {", "    auto a = std::make_shared<N>();", "    auto b = std::make_shared<N>();", "    a->next = b;", "    b->prev = a;", "    std::cout << '|';", "}"], "options": ["|dd", "|", "|d", "dd|"], "answer": 0, "check": true,
+              "why": "The weak link does not count. When `a`'s last owner goes, `a` dies, and its `next` was `b`'s last owner, so `b` dies too." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::weak_ptr<int> w;", "{", "    auto p = std::make_shared<int>(5);", "    w = p;", "    std::cout << w.expired();", "}", "std::cout << w.expired() << (w.lock() == nullptr);"], "options": ["011", "001", "010", "111"], "answer": 0, "check": true,
+              "why": "While `p` lives, the weak pointer is not expired. Afterwards it is, and `lock()` returns an empty `shared_ptr`." },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong here?", "code": ["T* raw = new T;", "std::shared_ptr<T> a(raw);", "std::shared_ptr<T> b(raw);"], "options": ["Two control blocks, so the object is deleted twice", "b increments a's count", "It does not compile", "Nothing"], "answer": 0,
+              "why": "Each `shared_ptr` built from a raw pointer starts its own count at 1. Copy `a` instead (`auto b = a;`), or use `std::make_shared`." },
+            { "t": "tf", "q": "Copying the same shared_ptr in two threads is safe, but the object it points to is not protected by it.", "answer": true,
+              "why": "The reference count is atomic. Reads and writes of the pointed-to object still need their own synchronization." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m-vocab",
+      "title": "Vocabulary types",
+      "desc": "optional and variant: values that may be missing, or one of several types.",
+      "lessons": [
+        {
+          "id": "m-optvar",
+          "title": "optional and variant",
+          "steps": [
+            { "t": "explain", "text": "`std::optional<T>` holds a `T` or nothing. `std::variant<A, B>` holds exactly one of its alternatives, and knows which one." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::optional<int> o;", "std::cout << o.value_or(7) << o.has_value();", "o = 3;", "std::cout << *o;"], "options": ["703", "700", "7 03", "It does not compile"], "answer": 0, "check": true,
+              "why": "An empty optional gives the fallback from `value_or` and reports `has_value() == false`. Assigning 3 makes it hold a value." },
+            { "t": "mcq", "kind": "output", "q": "In C++20, what does this print?", "code": ["std::variant<bool, std::string> v = \"abc\";", "std::cout << v.index();"], "options": ["1", "0", "It does not compile", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "Before C++20 a `const char*` converted to `bool` and picked index 0, a famous trap. C++20 (P0608) no longer considers narrowing and boolean conversions here, so `std::string` wins." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::variant<int, double> v = 2.5;", "std::cout << std::holds_alternative<double>(v)", "          << (std::get_if<int>(&v) == nullptr);"], "options": ["11", "10", "01", "00"], "answer": 0, "check": true,
+              "why": "`get_if` returns a null pointer when the variant holds another alternative, a check without exceptions." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::variant<int, std::string> v = 1;", "try {", "    std::get<std::string>(v);", "    std::cout << \"ok\";", "} catch (const std::bad_variant_access&) {", "    std::cout << \"bad\";", "}"], "options": ["bad", "ok", "Undefined behavior", "It does not compile"], "answer": 0, "check": true,
+              "why": "`std::get` on the wrong alternative throws `std::bad_variant_access`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["template <class... F> struct overloaded : F... { using F::operator()...; };", "template <class... F> overloaded(F...) -> overloaded<F...>;", "", "int main() {", "    std::variant<int, std::string> v = std::string(\"ab\");", "    std::visit(overloaded{", "        [](int i) { std::cout << \"int\" << i; },", "        [](const std::string& s) { std::cout << \"str\" << s.size(); },", "    }, v);", "}"], "options": ["str2", "int2", "strab", "It does not compile"], "answer": 0, "check": true,
+              "why": "`std::visit` calls the overload matching the held alternative. The `overloaded` helper merges several lambdas into one callable." },
+            { "t": "mcq", "kind": "compile", "q": "Does this compile?", "code": ["int x = 1;", "std::optional<int&> o = x;"], "options": ["No: optional cannot hold a reference", "Yes, o refers to x", "Yes, o holds a copy of x", "Only in C++23"], "answer": 0, "check": true,
+              "why": "`std::optional<T&>` is ill-formed (until C++26). Use `T*`, or `std::optional<std::reference_wrapper<T>>`." },
+            { "t": "tf", "q": "`sizeof(std::optional<int>)` is larger than `sizeof(int)`.", "answer": true,
+              "why": "The optional stores a flag next to the value, so it is typically 8 bytes for a 4-byte `int` once padding is added." }
+          ]
+        }
+      ]
+    }
+  ]
+}

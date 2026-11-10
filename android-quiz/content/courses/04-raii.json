@@ -1,0 +1,698 @@
+{
+  "id": "raii",
+  "title": "RAII and Exceptions",
+  "blurb": "Destructors that clean up, stack unwinding, exception safety and noexcept.",
+  "sections": [
+    {
+      "id": "r-exc",
+      "title": "Exceptions",
+      "desc": "How a throw travels, which handler wins, and what gets destroyed on the way.",
+      "lessons": [
+        {
+          "id": "r-unwind",
+          "title": "Throwing, unwinding, catching",
+          "steps": [
+            {
+              "t": "explain",
+              "text": "When an exception is thrown, the stack **unwinds**: every fully constructed local object between the throw and the handler is destroyed, innermost first, before the handler's body runs."
+            },
+            {
+              "t": "explain",
+              "text": "Handlers are tried **in the order written**; the first that matches wins. Catch by `const&`: catching by value copies and slices."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What does this print?",
+              "code": [
+                "struct G {",
+                "    char c;",
+                "    G(char x) : c(x) {}",
+                "    ~G() { std::cout << c; }",
+                "};",
+                "",
+                "void inner() { G g('i'); throw 1; }",
+                "void outer() { G g('o'); inner(); }",
+                "",
+                "int main() {",
+                "    try { outer(); }",
+                "    catch (int) { std::cout << '!'; }",
+                "}"
+              ],
+              "options": [
+                "io!",
+                "oi!",
+                "!io",
+                "!oi"
+              ],
+              "answer": 0,
+              "check": true,
+              "why": "Unwinding destroys the innermost frame first (`i`), then `outer`'s local (`o`), and only then runs the handler."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What does this print?",
+              "code": [
+                "struct A { A() { std::cout << 'a'; } ~A() { std::cout << 'A'; } };",
+                "struct B { B() { std::cout << 'b'; throw 1; } ~B() { std::cout << 'B'; } };",
+                "struct C { A a; B b; C() { std::cout << 'c'; } ~C() { std::cout << 'C'; } };",
+                "",
+                "int main() {",
+                "    try { C c; } catch (int) { std::cout << '!'; }",
+                "}"
+              ],
+              "options": [
+                "abA!",
+                "abBA!",
+                "abcCBA!",
+                "ab!"
+              ],
+              "answer": 0,
+              "check": true,
+              "why": "`b`'s constructor throws, so `b` was never fully built and `B`'s destructor does not run; neither does `C`'s. The already built member `a` is destroyed."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What does this print?",
+              "code": [
+                "try {",
+                "    try { throw std::runtime_error(\"x\"); }",
+                "    catch (const std::exception& e) {",
+                "        std::cout << 'A';",
+                "        throw;",
+                "    }",
+                "} catch (const std::runtime_error&) {",
+                "    std::cout << 'B';",
+                "} catch (...) {",
+                "    std::cout << 'C';",
+                "}"
+              ],
+              "options": [
+                "AB",
+                "AC",
+                "A",
+                "ABC"
+              ],
+              "answer": 0,
+              "check": true,
+              "why": "`throw;` rethrows the original object, still a `runtime_error`, even though it was caught as `std::exception&`."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What does this print?",
+              "code": [
+                "try {",
+                "    try { throw std::runtime_error(\"x\"); }",
+                "    catch (std::exception e) {",
+                "        std::cout << 'A';",
+                "        throw e;",
+                "    }",
+                "} catch (const std::runtime_error&) {",
+                "    std::cout << 'B';",
+                "} catch (...) {",
+                "    std::cout << 'C';",
+                "}"
+              ],
+              "options": [
+                "AC",
+                "AB",
+                "A",
+                "It does not compile"
+              ],
+              "answer": 0,
+              "check": true,
+              "why": "Catching by value sliced the exception into a plain `std::exception`, and `throw e;` throws that copy, which no longer matches `runtime_error`."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What does this print?",
+              "code": [
+                "int f() {",
+                "    try { throw 1; }",
+                "    catch (int) { return 2; }",
+                "    return 3;",
+                "}",
+                "",
+                "int main() { std::cout << f(); }"
+              ],
+              "options": [
+                "2",
+                "3",
+                "1",
+                "Undefined behavior"
+              ],
+              "answer": 0,
+              "check": true,
+              "why": "The handler handles the exception completely; returning from it is an ordinary return."
+            },
+            {
+              "t": "tf",
+              "q": "An exception thrown by `new T` inside `std::make_unique<T>()` can leak the memory.",
+              "answer": false,
+              "why": "If `T`'s constructor throws, `new` itself frees the memory, and `make_unique` owns the result as soon as it exists. The leak risk was in `f(std::unique_ptr<T>(new T), g())` before C++17's evaluation-order rules."
+            },
+            {
+              "t": "mcq",
+              "kind": "concept",
+              "q": "Why should a destructor never let an exception escape?",
+              "options": [
+                "If it throws during stack unwinding, std::terminate ends the program",
+                "Destructors cannot contain try blocks",
+                "The exception is silently swallowed",
+                "It makes the class non-copyable"
+              ],
+              "answer": 0,
+              "why": "Destructors run during unwinding; a second exception in flight calls `std::terminate`. They are also `noexcept` by default, so even outside unwinding a throw terminates."
+            }
+          ]
+        },
+        {
+          "id": "r-exsafety",
+          "title": "Exception Safety in Practice",
+          "steps": [
+            {
+              "t": "explain",
+              "text": "Code is exception safe at one of three levels: **basic** (no leaks, objects still valid), **strong** (all or nothing) and **nothrow** (never throws)."
+            },
+            {
+              "t": "explain",
+              "text": "The usual route to the strong guarantee: do the risky work on a **copy or a temporary**, then **swap** it in with an operation that cannot throw."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What is the output?",
+              "code": [
+                "try {",
+                "    throw std::runtime_error(\"x\");",
+                "} catch (const std::exception&) {",
+                "    std::cout << \"base \";",
+                "} catch (const std::runtime_error&) {",
+                "    std::cout << \"derived \";",
+                "}"
+              ],
+              "options": [
+                "base ",
+                "derived ",
+                "base derived ",
+                "It does not compile"
+              ],
+              "answer": 0,
+              "check": true,
+              "why": "Handlers are tried in the order written and the first compatible one runs. `runtime_error` derives from `exception`, so the second handler is unreachable (compilers usually warn). Put the most derived handler first."
+            },
+            {
+              "t": "mcq",
+              "kind": "bug",
+              "q": "What goes wrong if `new` throws inside this assignment operator?",
+              "code": [
+                "Buf& operator=(const Buf& o) {",
+                "    delete[] data_;",
+                "    data_ = new int[o.n_];",
+                "    n_ = o.n_;",
+                "    std::copy(o.data_,",
+                "              o.data_ + n_, data_);",
+                "    return *this;",
+                "}"
+              ],
+              "options": [
+                "data_ still points at the deleted array, so the object is broken",
+                "The old data is restored automatically",
+                "The program is guaranteed to terminate",
+                "n_ is reset to zero automatically"
+              ],
+              "answer": 0,
+              "why": "The old array was released before the new one existed. Allocate and copy first, then release the old data, or use copy-and-swap, to get the strong guarantee."
+            },
+            {
+              "t": "mcq",
+              "kind": "concept",
+              "q": "What does the copy-and-swap idiom give you?",
+              "options": [
+                "The strong guarantee, because the only step that can throw happens on the copy before anything changes",
+                "The nothrow guarantee for every operation",
+                "Faster assignment than copying in place",
+                "Automatic move semantics"
+              ],
+              "answer": 0,
+              "why": "If copying the argument throws, `*this` has not been touched yet. The final swap does not throw, so the assignment either fully succeeds or changes nothing."
+            },
+            {
+              "t": "build",
+              "q": "Write the `catch` clause that catches any `std::exception` **by const reference**.",
+              "answer": [
+                "catch",
+                "(const std::exception&",
+                "e)"
+              ],
+              "extra": [
+                "(std::exception",
+                "(...)",
+                "&&"
+              ],
+              "why": "Catching by `const&` avoids slicing and a copy, so virtual calls such as `what()` reach the real exception type."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What is the output?",
+              "code": [
+                "try {",
+                "    try { throw 1; }",
+                "    catch (int) {",
+                "        std::cout << \"inner \";",
+                "        throw;",
+                "    }",
+                "} catch (int) {",
+                "    std::cout << \"outer \";",
+                "}"
+              ],
+              "options": [
+                "inner outer ",
+                "inner ",
+                "outer ",
+                "outer inner "
+              ],
+              "answer": 0,
+              "check": true,
+              "why": "`throw;` with no operand rethrows the exception currently being handled, so the outer handler gets the original `int`."
+            },
+            {
+              "t": "mcq",
+              "kind": "concept",
+              "q": "What happens if an exception is thrown and no handler catches it?",
+              "options": [
+                "std::terminate is called and the program aborts",
+                "main returns 1 and the program ends normally",
+                "The exception is silently ignored",
+                "The next function call in main handles it"
+              ],
+              "answer": 0,
+              "why": "With no matching handler, `std::terminate` runs. It is implementation-defined whether the stack is unwound first, so destructors may not run."
+            },
+            {
+              "t": "mcq",
+              "kind": "bug",
+              "q": "What can go wrong here?",
+              "code": [
+                "std::mutex m;",
+                "",
+                "void f() {",
+                "    m.lock();",
+                "    work();  // may throw",
+                "    m.unlock();",
+                "}"
+              ],
+              "options": [
+                "If work() throws, the mutex stays locked and later callers block forever",
+                "unlock must be called before lock",
+                "A mutex cannot be a global variable",
+                "work() cannot be called while locked"
+              ],
+              "answer": 0,
+              "why": "Use `std::lock_guard<std::mutex> lock(m);` so the unlock happens in a destructor on every path, including an exception."
+            },
+            {
+              "t": "mcq",
+              "kind": "concept",
+              "q": "Which operation must not throw for copy-and-swap to give the strong guarantee?",
+              "options": [
+                "swap",
+                "The copy constructor",
+                "operator new",
+                "The destructor of the copy's source"
+              ],
+              "answer": 0,
+              "why": "The swap is the commit step. Anything that can throw has to happen before it, on the copy. That is why swap functions are marked `noexcept`."
+            },
+            {
+              "t": "tf",
+              "q": "A destructor should never let an exception escape.",
+              "answer": true,
+              "why": "Destructors are `noexcept` by default. If one throws while the stack is already unwinding, the program calls `std::terminate`."
+            }
+          ]
+        },
+        {
+          "id": "r-exc-boss",
+          "title": "Challenge: exceptions",
+          "boss": [
+            239,
+            33,
+            15,
+            323
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r-res",
+      "title": "Owning resources",
+      "desc": "RAII wrappers and the noexcept promise.",
+      "lessons": [
+        {
+          "id": "r-raiiwrap",
+          "title": "Writing RAII Wrappers",
+          "steps": [
+            {
+              "t": "explain",
+              "text": "An RAII wrapper **acquires the resource in its constructor and releases it in its destructor**. Destructors run on every way out of a scope, including an exception, so the resource cannot leak."
+            },
+            {
+              "t": "explain",
+              "text": "Make the wrapper **non-copyable** (or give it real copy semantics) and **movable**. A copy that shares a raw handle would release the same resource twice."
+            },
+            {
+              "t": "mcq",
+              "kind": "bug",
+              "q": "What is the main problem with this class?",
+              "code": [
+                "class File {",
+                "    FILE* f_;",
+                "public:",
+                "    File(const char* p)",
+                "        : f_(fopen(p, \"r\")) {}",
+                "    ~File() { fclose(f_); }",
+                "};"
+              ],
+              "options": [
+                "It can be copied, so two objects would fclose the same handle",
+                "fclose cannot be called from a destructor",
+                "The constructor has to be private",
+                "fopen allocates its result on the stack"
+              ],
+              "answer": 0,
+              "why": "The compiler-generated copy copies the pointer, so both objects close the same `FILE*`. Delete the copy operations (and add moves if needed), or hold the handle in a `std::unique_ptr` with a custom deleter."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What is the output?",
+              "code": [
+                "struct G {",
+                "    char n;",
+                "    G(char c) : n(c) {",
+                "        std::cout << '+' << n;",
+                "    }",
+                "    ~G() { std::cout << '-' << n; }",
+                "};",
+                "",
+                "int main() {",
+                "    G a('A');",
+                "    G b('B');",
+                "}"
+              ],
+              "options": [
+                "+A+B-B-A",
+                "+A+B-A-B",
+                "+B+A-A-B",
+                "+A-A+B-B"
+              ],
+              "answer": 0,
+              "check": true,
+              "why": "Locals are destroyed in the reverse order of construction, so `b` goes before `a`. This is why a guard declared later can safely rely on one declared earlier."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What is the output?",
+              "code": [
+                "struct G {",
+                "    char n;",
+                "    G(char c) : n(c) {",
+                "        std::cout << '+' << n;",
+                "    }",
+                "    ~G() { std::cout << '-' << n; }",
+                "};",
+                "",
+                "void f() {",
+                "    G g('X');",
+                "    throw 1;",
+                "}",
+                "",
+                "int main() {",
+                "    try { f(); }",
+                "    catch (int) { std::cout << \"caught\"; }",
+                "}"
+              ],
+              "options": [
+                "+X-Xcaught",
+                "+Xcaught-X",
+                "+Xcaught",
+                "caught+X-X"
+              ],
+              "answer": 0,
+              "check": true,
+              "why": "While the exception travels up the stack, `g` is destroyed (stack unwinding). That happens before the handler's body runs, so `-X` comes before `caught`."
+            },
+            {
+              "t": "build",
+              "q": "Make the `File` wrapper **non-copyable** by deleting its copy constructor.",
+              "answer": [
+                "File(const File&)",
+                "= delete",
+                ";"
+              ],
+              "extra": [
+                "= default",
+                "File(File&&)",
+                "explicit"
+              ],
+              "why": "`= delete` removes the copy constructor, so a second owner of the same handle cannot be created by accident. Add a move constructor if the wrapper should be transferable."
+            },
+            {
+              "t": "mcq",
+              "kind": "concept",
+              "q": "How should an RAII class that owns one unique resource handle copying?",
+              "options": [
+                "Delete the copy operations and provide move operations",
+                "Keep the compiler's copy so both objects share the handle",
+                "Copy the handle and let only the first destructor release it",
+                "Make the destructor virtual"
+              ],
+              "answer": 0,
+              "why": "One owner means one release. Deleting the copy and providing a move transfers ownership, which is how `std::unique_ptr` and `std::thread` behave."
+            },
+            {
+              "t": "mcq",
+              "kind": "bug",
+              "q": "What is wrong with this function?",
+              "code": [
+                "void run() {",
+                "    int* p = new int[100];",
+                "    work();  // may throw",
+                "    delete[] p;",
+                "}"
+              ],
+              "options": [
+                "If work() throws, delete[] never runs and the memory leaks",
+                "It must use delete instead of delete[]",
+                "new int[100] is not allowed inside a function",
+                "p has to be declared const"
+              ],
+              "answer": 0,
+              "why": "A manual `new` and `delete` pair breaks on any early exit. Use `std::vector<int>` or `std::unique_ptr<int[]>` so the destructor does the release."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What is the output?",
+              "code": [
+                "struct Closer {",
+                "    void operator()(int* p) const {",
+                "        std::cout << \"close\" << *p << ' ';",
+                "        delete p;",
+                "    }",
+                "};",
+                "",
+                "int main() {",
+                "    std::unique_ptr<int, Closer> a(new int(1));",
+                "    std::unique_ptr<int, Closer> b(new int(2));",
+                "    std::cout << \"work \";",
+                "}"
+              ],
+              "options": [
+                "work close2 close1 ",
+                "work close1 close2 ",
+                "close1 close2 work ",
+                "work "
+              ],
+              "answer": 0,
+              "check": true,
+              "why": "The deleter runs when each `unique_ptr` is destroyed, after `work` is printed. Locals are destroyed in reverse order, so `b` closes first."
+            },
+            {
+              "t": "tf",
+              "q": "A destructor of a local object still runs when the scope is left by an exception.",
+              "answer": true,
+              "why": "That is stack unwinding, and it is the reason RAII works. The one exception is a program that ends in `std::terminate`, where unwinding may not happen."
+            },
+            {
+              "t": "tf",
+              "q": "`std::lock_guard` is an RAII type: it unlocks the mutex in its destructor.",
+              "answer": true,
+              "why": "It locks in the constructor and unlocks in the destructor, so the mutex is released even if the code in between throws."
+            }
+          ]
+        },
+        {
+          "id": "r-noexcepts",
+          "title": "noexcept and Error Handling",
+          "steps": [
+            {
+              "t": "explain",
+              "text": "`noexcept` is a **promise** that a function does not throw. If one does, `std::terminate` is called. Mark **moves, swap and destructors** `noexcept`: containers use that to stay fast and safe."
+            },
+            {
+              "t": "explain",
+              "text": "Throwing costs **nothing on the happy path** but is slow when it happens, so exceptions are for **rare failures**, not for ordinary control flow."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What is the output?",
+              "code": [
+                "void f() noexcept {}",
+                "void g() {}",
+                "",
+                "int main() {",
+                "    std::cout << noexcept(f())",
+                "              << noexcept(g());",
+                "}"
+              ],
+              "options": [
+                "10",
+                "11",
+                "01",
+                "00"
+              ],
+              "answer": 0,
+              "check": true,
+              "why": "The `noexcept(expr)` operator reports at compile time whether the expression is declared non-throwing. `f` is, `g` is not."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What happens when this program runs?",
+              "code": [
+                "void f() noexcept { throw 1; }",
+                "",
+                "int main() {",
+                "    try { f(); }",
+                "    catch (int) {",
+                "        std::cout << \"caught\";",
+                "    }",
+                "}"
+              ],
+              "options": [
+                "std::terminate is called and nothing is printed",
+                "caught",
+                "It does not compile",
+                "caught, then the program terminates"
+              ],
+              "answer": 0,
+              "why": "An exception that leaves a `noexcept` function calls `std::terminate`. The handler in `main` never gets a chance. Compilers usually warn about the throw."
+            },
+            {
+              "t": "mcq",
+              "kind": "concept",
+              "q": "When is `std::move_if_noexcept` useful?",
+              "options": [
+                "It moves only when the move constructor cannot throw, otherwise it copies, so the strong guarantee holds",
+                "It forces a move even if the move may throw",
+                "It makes a function noexcept",
+                "It catches exceptions thrown during a move"
+              ],
+              "answer": 0,
+              "why": "If a move could throw halfway, the source would already be damaged. `vector` growth uses this rule: it moves elements only when the move is `noexcept`, else it copies."
+            },
+            {
+              "t": "build",
+              "q": "Declare a move constructor for `Buf` that is marked **noexcept**.",
+              "answer": [
+                "Buf(Buf&& o)",
+                "noexcept",
+                ";"
+              ],
+              "extra": [
+                "const",
+                "= delete",
+                "virtual"
+              ],
+              "why": "`noexcept` goes after the parameter list. Containers such as `std::vector` only move elements on reallocation when the move constructor is `noexcept`."
+            },
+            {
+              "t": "mcq",
+              "kind": "concept",
+              "q": "Which is the best use of an exception?",
+              "options": [
+                "Reporting that a file the program needs cannot be opened",
+                "Leaving a loop as soon as a value is found",
+                "Returning a second result from a function",
+                "Detecting the end of a file while reading lines"
+              ],
+              "answer": 0,
+              "why": "Exceptions fit rare failures that the caller cannot handle locally. Ordinary outcomes, like \"not found\" or \"end of input\", belong in return values, `std::optional` or `std::expected`."
+            },
+            {
+              "t": "mcq",
+              "kind": "concept",
+              "q": "This swap only exchanges a pointer and an integer. What should be added?",
+              "code": [
+                "void swap(Buf& a, Buf& b) {",
+                "    std::swap(a.data_, b.data_);",
+                "    std::swap(a.n_, b.n_);",
+                "}"
+              ],
+              "options": [
+                "noexcept, so copy-and-swap and containers can rely on it",
+                "virtual",
+                "const after the parameter list",
+                "static"
+              ],
+              "answer": 0,
+              "why": "A swap of pointers and integers cannot fail, so say so with `noexcept`. Generic code checks that promise to choose the faster, safer path."
+            },
+            {
+              "t": "mcq",
+              "kind": "output",
+              "q": "What is the output?",
+              "code": [
+                "try {",
+                "    throw std::logic_error(\"bad state\");",
+                "} catch (const std::exception& e) {",
+                "    std::cout << e.what();",
+                "}"
+              ],
+              "options": [
+                "bad state",
+                "std::exception",
+                "logic_error",
+                "Nothing is printed"
+              ],
+              "answer": 0,
+              "check": true,
+              "why": "Catching by const reference keeps the real type, so the virtual `what()` returns the message passed to the constructor."
+            },
+            {
+              "t": "tf",
+              "q": "Destructors are implicitly noexcept in C++11 and later.",
+              "answer": true,
+              "why": "Unless a member or base class has a potentially-throwing destructor, or you write `noexcept(false)`, a destructor is `noexcept` by default."
+            },
+            {
+              "t": "tf",
+              "q": "A noexcept function is not allowed to call a function that may throw.",
+              "answer": false,
+              "why": "It may, and the compiler accepts it. If the exception then escapes the `noexcept` function, `std::terminate` is called, so the function must handle it inside."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

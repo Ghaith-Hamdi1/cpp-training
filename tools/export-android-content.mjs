@@ -130,6 +130,7 @@ for (const course of authored) {
 const legacyBuilds = JSON.parse(readFileSync(join(repo, 'tools', 'data', 'android-builds.json'), 'utf8'));
 
 for (const ic of imported.courses) {
+  if (authored.some((c) => c.id === ic.id)) continue; // rewritten for the app
   const chapterIds = [];
   const sectionLessons = [...ic.lessons.map((l) => ({ site: l })), ...(ic.extra || []).map((e) => ({ extra: e }))];
   sectionLessons.forEach((entry, si) => {
@@ -205,6 +206,10 @@ for (const ic of imported.courses) {
   }
   courses.push({ id: ic.id, title: ic.title, blurb: ic.blurb, chapters: chapterIds });
 }
+
+// Course order: the learning path, basics first.
+const ORDER = ['fundamentals', 'classes', 'library', 'raii', 'modern', 'concurrency', 'interview', 'further'];
+courses.sort((x, y) => (ORDER.indexOf(x.id) + 1 || 99) - (ORDER.indexOf(y.id) + 1 || 99));
 
 // Lint: long code lines and leftovers the app cannot show.
 for (const q of questions) {

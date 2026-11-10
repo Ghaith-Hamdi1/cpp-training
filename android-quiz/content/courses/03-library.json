@@ -1,0 +1,139 @@
+{
+  "id": "library",
+  "title": "STL and Generic Programming",
+  "blurb": "Lambdas, containers, iterators, algorithms, templates and compile-time C++.",
+  "sections": [
+    {
+      "id": "s-call",
+      "title": "Lambdas and callables",
+      "desc": "Captures, mutable state, generic lambdas and conversions.",
+      "lessons": [
+        {
+          "id": "s-lambda",
+          "title": "Lambdas",
+          "steps": [
+            { "t": "explain", "text": "A lambda is an object of an unnamed class. **By-value captures are copied when the lambda is created**, not when it is called." },
+            { "t": "explain", "text": "`mutable` lets the call operator change the lambda's own copies. Copying the lambda copies that state too." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int x = 1;", "auto f = [x] { return x; };", "x = 5;", "std::cout << f();"], "options": ["1", "5", "0", "It does not compile"], "answer": 0, "check": true,
+              "why": "`x` was copied into the lambda when it was created. Capture by reference (`[&x]`) to see later changes." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["auto c = [n = 0]() mutable { return ++n; };", "c();", "auto d = c;", "std::cout << c() << d();"], "options": ["22", "23", "21", "12"], "answer": 0, "check": true,
+              "why": "`d` is a copy of `c` after the first call, so both hold `n == 1`. Each then increments its own copy to 2." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["auto c = [n = 0]() mutable { return ++n; };", "std::function<int()> f = c;", "f();", "f();", "std::cout << c();"], "options": ["1", "3", "2", "0"], "answer": 0, "check": true,
+              "why": "`std::function` stores a copy of the lambda. Calling it changes that copy; `c`'s own counter is untouched." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["auto add = [](auto a, auto b) { return a + b; };", "std::cout << add(1, 2) << add(std::string(\"a\"), \"b\") << add(1, 2.5);"], "options": ["3ab3.5", "3ab3", "It does not compile", "3ab4"], "answer": 0, "check": true,
+              "why": "A generic lambda's call operator is a template: each call instantiates it for the argument types, so `1 + 2.5` is a `double`." },
+            { "t": "mcq", "kind": "compile", "q": "Does this compile?", "code": ["int x = 1;", "int (*fp)(int) = [x](int a) { return a + x; };"], "options": ["No: only a lambda without captures converts to a function pointer", "Yes", "Yes, but x is copied at every call", "No: lambdas never convert to function pointers"], "answer": 0, "check": true,
+              "why": "A capturing lambda carries state, which a plain function pointer cannot. Without captures the conversion exists." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::vector<std::string> w{\"bb\", \"a\", \"cc\", \"d\"};", "std::stable_sort(w.begin(), w.end(),", "    [](const auto& a, const auto& b) { return a.size() < b.size(); });", "for (const auto& s : w) std::cout << s;"], "options": ["adbbcc", "abbccd", "dacc bb", "adccbb"], "answer": 0, "check": true,
+              "why": "`stable_sort` keeps equal elements in their original order: `a` before `d`, `bb` before `cc`." },
+            { "t": "build", "q": "Write a lambda `twice` that takes an `int` and returns it doubled.", "answer": ["auto twice =", "[](int x)", "{ return x * 2; };"], "extra": ["[&x]", "int twice ="],
+              "why": "`auto twice = [](int x) { return x * 2; };` The type of a lambda has no name, so `auto` is needed." },
+            { "t": "tf", "q": "Two lambdas with identical code have the same type.", "answer": false,
+              "why": "Every lambda expression creates its own unique closure type, even when the code is the same." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s-cont",
+      "title": "Containers and algorithms",
+      "desc": "vector growth, map lookups, iterators, and algorithms that do less than you think.",
+      "lessons": [
+        {
+          "id": "s-containers",
+          "title": "Containers",
+          "steps": [
+            { "t": "explain", "text": "`std::vector` keeps its elements contiguous. When it grows past its capacity it moves to a new buffer, **invalidating every pointer, reference and iterator** into it." },
+            { "t": "explain", "text": "`std::map` is sorted by key; `operator[]` **inserts** a default value when the key is missing. Use `find`, `count` or `contains` to only look." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::map<std::string, int> m{{\"pear\", 1}, {\"apple\", 2}, {\"fig\", 3}};", "for (const auto& [k, v] : m) std::cout << k[0];"], "options": ["afp", "paf", "pfa", "It depends on the hash"], "answer": 0, "check": true,
+              "why": "A `std::map` iterates in sorted key order: apple, fig, pear. Only `unordered_map` has an unspecified order." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::map<std::string, int> m;", "if (m[\"a\"] == 0) std::cout << m.size();"], "options": ["1", "0", "Undefined behavior", "It throws"], "answer": 0, "check": true,
+              "why": "Even reading through `operator[]` inserts the missing key with a value-initialized `int`, so the map grows." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::map<int, int> m{{1, 10}};", "auto [it, ok] = m.insert({1, 20});", "std::cout << ok << it->second;"], "options": ["010", "120", "020", "110"], "answer": 0, "check": true,
+              "why": "`insert` does nothing when the key exists; it reports `false` and an iterator to the existing element. Use `insert_or_assign` to overwrite." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::vector<int> v{1, 2, 3, 2};", "auto it = std::remove(v.begin(), v.end(), 2);", "std::cout << v.size() << ' ' << (it - v.begin());"], "options": ["4 2", "2 2", "4 4", "2 4"], "answer": 0, "check": true,
+              "why": "`std::remove` cannot change a container's size; it shifts the kept elements forward and returns the new logical end. Follow it with `v.erase(it, v.end())`, or use `std::erase(v, 2)`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::set<int> s{3, 1, 3, 2};", "std::cout << s.size() << *s.begin();"], "options": ["31", "43", "33", "41"], "answer": 0, "check": true,
+              "why": "A `std::set` keeps unique keys in sorted order, so the duplicate 3 is dropped and the smallest comes first." },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong with this loop?", "code": ["for (auto it = v.begin(); it != v.end(); ++it)", "    if (*it % 2 == 0)", "        v.erase(it);"], "options": ["erase invalidates it, so ++it is undefined behavior", "It skips the first element", "erase cannot take an iterator", "Nothing"], "answer": 0,
+              "why": "After `erase(it)`, `it` is invalid. Use `it = v.erase(it);` without incrementing, or simply `std::erase_if(v, ...)`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::vector<int> v;", "v.reserve(10);", "v.push_back(1);", "std::cout << v.size() << ' ' << (v.capacity() >= 10);"], "options": ["1 1", "10 1", "11 1", "1 0"], "answer": 0, "check": true,
+              "why": "`reserve` sets aside room without creating elements; only `resize` changes the size." }
+          ]
+        },
+        {
+          "id": "s-algos",
+          "title": "Iterators and algorithms",
+          "steps": [
+            { "t": "explain", "text": "Algorithms work on iterator ranges `[first, last)` and **never change a container's size**. To add elements, write through an inserter like `std::back_inserter`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::vector<double> v{0.5, 0.5, 0.5};", "std::cout << std::accumulate(v.begin(), v.end(), 0);"], "options": ["0", "1.5", "1", "2"], "answer": 0, "check": true,
+              "why": "The accumulator's type comes from the initial value: `0` is an `int`, so every partial sum is truncated back to an `int`. Write `0.0`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::vector<int> v{1, 3, 3, 5};", "std::cout << (std::lower_bound(v.begin(), v.end(), 3) - v.begin())", "          << (std::upper_bound(v.begin(), v.end(), 3) - v.begin());"], "options": ["13", "12", "23", "14"], "answer": 0, "check": true,
+              "why": "`lower_bound` finds the first element not less than 3; `upper_bound` the first greater than 3. Together they bracket all the 3s." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::vector<int> v{1, 1, 2, 1};", "auto e = std::unique(v.begin(), v.end());", "std::cout << (e - v.begin());"], "options": ["3", "2", "4", "1"], "answer": 0, "check": true,
+              "why": "`std::unique` only collapses **adjacent** duplicates: 1, 1, 2, 1 becomes 1, 2, 1. Sort first to remove every duplicate." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::vector<int> v{1, 2, 3}, out;", "std::transform(v.begin(), v.end(), std::back_inserter(out),", "               [](int x) { return x * x; });", "std::cout << out.size() << out.back();"], "options": ["39", "33", "09", "It does not compile"], "answer": 0, "check": true,
+              "why": "`back_inserter` turns each write into a `push_back`, so the output grows as needed." },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong here?", "code": ["std::vector<int> src{1, 2, 3}, dst;", "std::copy(src.begin(), src.end(), dst.begin());"], "options": ["dst is empty, so copy writes past its end", "copy needs a sorted range", "dst.begin() must be const", "Nothing, dst grows automatically"], "answer": 0,
+              "why": "Algorithms never grow containers; writing three elements into an empty vector is out of bounds. Use `std::back_inserter(dst)` or `dst.resize(3)` first." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::vector<int> v{5, 1, 4, 2};", "std::partial_sort(v.begin(), v.begin() + 2, v.end());", "std::cout << v[0] << v[1];"], "options": ["12", "15", "54", "45"], "answer": 0, "check": true,
+              "why": "`partial_sort` puts the smallest N elements, sorted, at the front, which is cheaper than sorting everything when you need a top N." },
+            { "t": "tf", "q": "`std::sort` works on a `std::list`.", "answer": false,
+              "why": "`std::sort` needs random-access iterators, which `std::list` does not have. Use the member function `list::sort()`." }
+          ]
+        },
+        { "id": "s-cont-boss", "title": "Challenge: containers", "boss": [35, 135, 207, 158] }
+      ]
+    },
+    {
+      "id": "s-gen",
+      "title": "Templates and compile time",
+      "desc": "Deduction rules, specialization, variadics, if constexpr and concepts.",
+      "lessons": [
+        {
+          "id": "s-tmpl",
+          "title": "Function and class templates",
+          "steps": [
+            { "t": "explain", "text": "A by-value template parameter `T` drops references and top-level `const`. Each set of template arguments produces a separate function, with its own `static` variables." },
+            { "t": "explain", "text": "When a template and a plain function match equally well, **the non-template wins**." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["template <class T> void f(T) { std::cout << std::is_same_v<T, int>; }", "", "int main() {", "    const int c = 1;", "    int x = 2;", "    int& r = x;", "    f(c); f(r);", "}"], "options": ["11", "00", "01", "10"], "answer": 0, "check": true,
+              "why": "Deduction for a by-value parameter strips the reference and the top-level `const`: both calls deduce `T = int`." },
+            { "t": "mcq", "kind": "compile", "q": "Does this compile?", "code": ["template <class T> T maxOf(T a, T b) { return a < b ? b : a; }", "", "int main() { std::cout << maxOf(3, 2.5); }"], "options": ["No: T is deduced as both int and double", "Yes, it prints 3", "Yes, it prints 2.5", "Yes, T becomes double"], "answer": 0, "check": true,
+              "why": "Each argument deduces `T` on its own and the results conflict. Write `maxOf<double>(3, 2.5)` or use two template parameters." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["template <class T> void f(T) { std::cout << 'T'; }", "void f(int) { std::cout << 'i'; }", "", "int main() {", "    f(1);", "    f(1.0);", "    f<>(1);", "}"], "options": ["iTT", "iiT", "TTT", "iTi"], "answer": 0, "check": true,
+              "why": "For `f(1)` both are exact matches and the non-template is preferred. `f<>(1)` explicitly asks for the template." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["template <class T> int counter() { static int n; return ++n; }", "", "int main() {", "    counter<int>();", "    counter<int>();", "    counter<double>();", "    std::cout << counter<int>() << counter<double>();", "}"], "options": ["32", "54", "33", "22"], "answer": 0, "check": true,
+              "why": "`counter<int>` and `counter<double>` are two different functions, each with its own `static n`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["template <class... Ts> int count(Ts...) { return sizeof...(Ts); }", "template <class... Ts> auto sum(Ts... xs) { return (xs + ...); }", "", "int main() { std::cout << count(1, 'a', \"x\") << sum(1, 2, 3); }"], "options": ["36", "33", "16", "It does not compile"], "answer": 0, "check": true,
+              "why": "`sizeof...` counts the pack; the fold expression `(xs + ...)` expands to `1 + (2 + 3)`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::pair p{1, 2.5};", "std::vector v{1, 2, 3};", "std::cout << std::is_same_v<decltype(p), std::pair<int, double>> << v.size();"], "options": ["13", "03", "11", "It does not compile"], "answer": 0, "check": true,
+              "why": "Class template argument deduction (C++17) works out `pair<int, double>` and `vector<int>` from the initializers." },
+            { "t": "mcq", "kind": "compile", "q": "Why does this not compile?", "code": ["struct S { using type = int; };", "", "template <class T> void g() { T::type x = 0; }", "", "int main() { g<S>(); }"], "options": ["T::type is a dependent name and needs typename", "S::type is private", "x must be static", "Templates cannot declare locals"], "answer": 0, "check": true,
+              "why": "Inside a template the compiler assumes `T::type` names a value unless you write `typename T::type`." }
+          ]
+        },
+        {
+          "id": "s-ct",
+          "title": "Compile-time C++",
+          "steps": [
+            { "t": "explain", "text": "`if constexpr` picks a branch at compile time and **discards** the other in a template, so the other branch may contain code that would not compile for that type." },
+            { "t": "explain", "text": "Concepts constrain templates: when several overloads match, **the more constrained one wins**." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["template <class T> void f(T) {", "    if constexpr (std::is_integral_v<T>) std::cout << 'i';", "    else std::cout << 'o';", "}", "", "int main() { f(1); f('c'); f(1.0); f(true); }"], "options": ["iioi", "ioio", "iooo", "iiii"], "answer": 0, "check": true,
+              "why": "`char` and `bool` are integral types too; only `double` takes the other branch." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::cout << std::is_same_v<int, const int>", "          << std::is_integral_v<const int>", "          << std::is_integral_v<int&>", "          << std::is_same_v<std::remove_cvref_t<const int&>, int>;"], "options": ["0101", "0111", "1101", "0001"], "answer": 0, "check": true,
+              "why": "`const int` is a different type from `int` but still integral. A reference type is not integral; `remove_cvref_t` strips both the reference and the `const`." },
+            { "t": "mcq", "kind": "compile", "q": "Does this compile?", "code": ["consteval int sq(int x) { return x * x; }", "", "int main() {", "    int n = 3;", "    std::cout << sq(n);", "}"], "options": ["No: a consteval function needs a constant argument", "Yes, it prints 9", "Yes, sq runs at run time", "No: consteval cannot return int"], "answer": 0, "check": true,
+              "why": "`consteval` makes every call an immediate function call that must be evaluated at compile time; `n` is not a constant. A `constexpr` function would fall back to run time." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["template <class T> requires std::integral<T>", "void f(T) { std::cout << \"int \"; }", "", "template <class T>", "void f(T) { std::cout << \"any \"; }", "", "int main() { f(1); f(1.5); }"], "options": ["int any ", "any any ", "It does not compile: ambiguous", "int int "], "answer": 0, "check": true,
+              "why": "For `1`, both templates match and the constrained one is more specialized, so it wins. `1.5` fails the constraint." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["constexpr int fib(int n) { return n < 2 ? n : fib(n - 1) + fib(n - 2); }", "", "int main() {", "    static_assert(fib(10) == 55);", "    std::array<int, fib(5)> a{};", "    std::cout << a.size();", "}"], "options": ["5", "55", "It does not compile", "8"], "answer": 0, "check": true,
+              "why": "A `constexpr` function called with constants can be used where a constant expression is required, such as an array bound." },
+            { "t": "tf", "q": "A failed `static_assert` stops the build, even if the code around it is never executed.", "answer": true,
+              "why": "`static_assert` is checked by the compiler. Inside a template it is checked when the template is instantiated." }
+          ]
+        },
+        { "id": "s-gen-boss", "title": "Challenge: templates", "boss": [1, 251, 125, 185] }
+      ]
+    }
+  ]
+}
