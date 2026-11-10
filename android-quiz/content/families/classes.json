@@ -1,0 +1,195 @@
+[
+  {
+    "id": "dispatch", "course": "classes", "topic": "Virtual dispatch", "difficulty": 1,
+    "names": { "Base": ["Animal", "Shape", "Device", "Vehicle"], "Derived": ["Dog", "Circle", "Phone", "Truck"] },
+    "switches": [
+      { "name": "virt", "label": "virtual", "values": [
+        { "v": "", "say": "who() is not virtual, so the static type decides" },
+        { "v": "virtual ", "say": "who() is virtual, so the real object decides" } ] },
+      { "name": "call", "label": "how it is called", "values": [
+        { "v": "{{Base}}& r = d;\n    r.who();", "say": "the call goes through a reference" },
+        { "v": "{{Base}}* p = &d;\n    p->who();", "say": "the call goes through a pointer" },
+        { "v": "{{Base}} b = d;\n    b.who();", "say": "d is copied into a {{Base}} by value: sliced" },
+        { "v": "d.{{Base}}::who();", "say": "the qualified call {{Base}}::who() skips dispatch" } ] }
+    ],
+    "body": [
+      "struct {{Base}} {",
+      "    {{virt}}void who() const { std::cout << \"{{Base}}\"; }",
+      "};",
+      "struct {{Derived}} : {{Base}} {",
+      "    void who() const { std::cout << \"{{Derived}}\"; }",
+      "};"
+    ],
+    "main": ["    {{Derived}} d;", "    {{call}}"],
+    "explain": "Dynamic dispatch needs three things: a virtual function, a pointer or reference, and no qualified name. A copy by value is a real {{Base}}."
+  },
+  {
+    "id": "override-sig", "course": "classes", "topic": "override and signatures", "difficulty": 2,
+    "names": { "Base": ["Base", "Widget", "Node"], "Derived": ["Derived", "Button", "Leaf"] },
+    "switches": [
+      { "name": "bc", "label": "const on the base function", "values": [
+        { "v": "", "say": "the base f() is not const" }, { "v": " const", "say": "the base f() is const" } ] },
+      { "name": "dc", "label": "const on the derived function", "values": [
+        { "v": "", "say": "the derived f() is not const" }, { "v": " const", "say": "the derived f() is const" } ] },
+      { "name": "ov", "label": "override", "values": [
+        { "v": "", "say": "the derived f() has no override keyword" }, { "v": " override", "say": "the derived f() is marked override" } ] }
+    ],
+    "body": [
+      "struct {{Base}} {",
+      "    virtual void f(){{bc}} { std::cout << \"B\"; }",
+      "};",
+      "struct {{Derived}} : {{Base}} {",
+      "    void f(){{dc}}{{ov}} { std::cout << \"D\"; }",
+      "};"
+    ],
+    "main": ["    {{Derived}} d;", "    {{Base}}& r = d;", "    r.f();"],
+    "explain": "const is part of the signature. A derived function overrides only when the signatures match; with a mismatch, override turns the silent bug into a compile error."
+  },
+  {
+    "id": "ctor-virtual", "course": "classes", "topic": "Virtual calls in constructors", "difficulty": 2,
+    "names": { "Base": ["Base", "Engine", "Window"], "Derived": ["Derived", "Turbo", "Dialog"] },
+    "switches": [
+      { "name": "where", "label": "where hello() is called", "values": [
+        { "v": "ctor", "say": "hello() is called from the base constructor" },
+        { "v": "dtor", "say": "hello() is called from the base destructor" },
+        { "v": "after", "say": "hello() is called on the finished object" } ] },
+      { "name": "virt", "label": "virtual", "values": [
+        { "v": "virtual ", "say": "hello() is virtual" }, { "v": "", "say": "hello() is not virtual" } ] }
+    ],
+    "body": [
+      "struct {{Base}} {",
+      "    std::string at = \"{{where}}\";",
+      "    {{Base}}() { if (at == \"ctor\") hello(); }",
+      "    virtual ~{{Base}}() { if (at == \"dtor\") hello(); }",
+      "    {{virt}}void hello() { std::cout << \"{{Base}} \"; }",
+      "};",
+      "struct {{Derived}} : {{Base}} {",
+      "    void hello() { std::cout << \"{{Derived}} \"; }",
+      "};"
+    ],
+    "main": ["    {{Derived}} d;", "    if (d.at == \"after\") d.hello();"],
+    "explain": "While the base constructor or destructor runs, the object is only a {{Base}}, so even a virtual call stops at {{Base}}::hello. Called on the finished object, it reaches the override."
+  },
+  {
+    "id": "member-order", "course": "classes", "topic": "Member initialization order", "difficulty": 2,
+    "names": { "A": ["a", "x", "p"], "B": ["b", "y", "q"] },
+    "switches": [
+      { "name": "decl", "label": "declaration order", "values": [
+        { "v": "M {{A}}{'{{A}}'};\n    M {{B}}{'{{B}}'};", "say": "{{A}} is declared before {{B}}" },
+        { "v": "M {{B}}{'{{B}}'};\n    M {{A}}{'{{A}}'};", "say": "{{B}} is declared before {{A}}" } ] },
+      { "name": "list", "label": "initializer list order", "values": [
+        { "v": ": {{A}}('{{A}}'), {{B}}('{{B}}')", "say": "the list names {{A}} first" },
+        { "v": ": {{B}}('{{B}}'), {{A}}('{{A}}')", "say": "the list names {{B}} first" },
+        { "v": "", "say": "there is no initializer list" } ] }
+    ],
+    "body": [
+      "struct M {",
+      "    char c;",
+      "    M(char x) : c(x) { std::cout << c; }",
+      "    ~M() { std::cout << '~' << c; }",
+      "};",
+      "struct S {",
+      "    {{decl}}",
+      "    S() {{list}} { std::cout << '|'; }",
+      "};"
+    ],
+    "main": ["    S s;"],
+    "explain": "A letter is printed when a member is built, ~letter when it is destroyed. Members are built in declaration order whatever the initializer list says, and destroyed in reverse. The list only chooses the arguments."
+  },
+  {
+    "id": "copy-or-assign", "course": "classes", "topic": "Copy, move or assignment", "difficulty": 2,
+    "names": { "T": ["T", "Buf", "Doc"] },
+    "switches": [
+      { "name": "stmt", "label": "the statement", "values": [
+        { "v": "{{T}} b = a;", "say": "b is initialized from a: construction, despite the =" },
+        { "v": "{{T}} b(a);", "say": "b is direct-initialized from a" },
+        { "v": "{{T}} b;\n    b = a;", "say": "b already exists, so = is assignment" },
+        { "v": "{{T}} b = std::move(a);", "say": "b is initialized from std::move(a)" },
+        { "v": "{{T}} b;\n    b = std::move(a);", "say": "b already exists and gets std::move(a)" },
+        { "v": "const {{T}} c;\n    {{T}} b = std::move(c);", "say": "std::move is applied to a const object" } ] },
+      { "name": "mv", "label": "move operations", "values": [
+        { "v": "    {{T}}({{T}}&&) { std::cout << 'M'; }\n    {{T}}& operator=({{T}}&&) { std::cout << 'm'; return *this; }", "say": "{{T}} has move operations" },
+        { "v": "", "say": "{{T}} declares no move operations, so moves fall back to copies" } ] }
+    ],
+    "body": [
+      "struct {{T}} {",
+      "    {{T}}() {}",
+      "    {{T}}(const {{T}}&) { std::cout << 'C'; }",
+      "    {{T}}& operator=(const {{T}}&) { std::cout << 'A'; return *this; }",
+      "{{mv}}",
+      "};"
+    ],
+    "main": ["    {{T}} a;", "    {{stmt}}"],
+    "explain": "C = copy constructor, A = copy assignment, M = move constructor, m = move assignment. A const rvalue cannot bind to T&&, so it is copied."
+  },
+  {
+    "id": "elision", "course": "classes", "topic": "Copy elision and return", "difficulty": 3,
+    "names": { "T": ["T", "Big", "Blob"] },
+    "switches": [
+      { "name": "ret", "label": "the return statement", "values": [
+        { "v": "return {{T}}();", "say": "the function returns a prvalue" },
+        { "v": "{{T}} t;\n    return t;", "say": "the function returns a local by name" },
+        { "v": "{{T}} t;\n    return std::move(t);", "say": "the function returns std::move(local)" },
+        { "v": "{{T}} x, y;\n    return flag ? x : y;", "say": "the function returns a conditional expression" },
+        { "v": "{{T}} x, y;\n    if (flag) return x;\n    return y;", "say": "the function returns one of two locals by name" } ] }
+    ],
+    "body": [
+      "struct {{T}} {",
+      "    {{T}}() { std::cout << 'D'; }",
+      "    {{T}}(const {{T}}&) { std::cout << 'C'; }",
+      "    {{T}}({{T}}&&) { std::cout << 'M'; }",
+      "};",
+      "bool flag = true;",
+      "{{T}} make() {",
+      "    {{ret}}",
+      "}"
+    ],
+    "main": ["    {{T}} r = make();"],
+    "explain": "D = default construction, C = copy, M = move. A prvalue is never copied. A named local is elided or moved; std::move on return blocks elision; a conditional expression is an lvalue, so it is copied."
+  },
+  {
+    "id": "lifetime-order", "course": "classes", "topic": "Construction and destruction order", "difficulty": 2,
+    "names": { "T": ["T", "Res", "Obj"] },
+    "switches": [
+      { "name": "second", "label": "how b is created", "values": [
+        { "v": "{{T}} b('b');", "say": "b is a local" },
+        { "v": "static {{T}} b('b');", "say": "b is a function-local static" },
+        { "v": "{{T}}* b = new {{T}}('b');", "say": "b is created with new and never deleted" },
+        { "v": "auto b = std::make_unique<{{T}}>('b');", "say": "b is owned by a unique_ptr" } ] },
+      { "name": "scope", "label": "scope of a", "values": [
+        { "v": "{{T}} a('a');", "say": "a lives until the end of main" },
+        { "v": "{ {{T}} a('a'); }", "say": "a lives in an inner block" } ] }
+    ],
+    "body": [
+      "struct {{T}} {",
+      "    char n;",
+      "    {{T}}(char c) : n(c) { std::cout << n; }",
+      "    ~{{T}}() { std::cout << char(n - 32); }",
+      "};"
+    ],
+    "main": ["    {{scope}}", "    {{second}}", "    std::cout << '|';"],
+    "explain": "Lowercase = constructed, uppercase = destroyed. Locals die in reverse order at the end of their block; a static dies after main returns; a leaked new object never dies."
+  },
+  {
+    "id": "slicing-catch", "course": "classes", "topic": "Catching exceptions", "difficulty": 2,
+    "names": { "Base": ["Error", "Fault", "Problem"], "Derived": ["NetDown", "DiskFull", "Timeout"] },
+    "switches": [
+      { "name": "how", "label": "the catch parameter", "values": [
+        { "v": "const {{Base}}& e", "say": "the handler catches by reference" },
+        { "v": "{{Base}} e", "say": "the handler catches by value: the exception is sliced" } ] },
+      { "name": "virt", "label": "virtual", "values": [
+        { "v": "virtual ", "say": "name() is virtual" }, { "v": "", "say": "name() is not virtual" } ] }
+    ],
+    "body": [
+      "struct {{Base}} {",
+      "    {{virt}}const char* name() const { return \"{{Base}}\"; }",
+      "    virtual ~{{Base}}() = default;",
+      "};",
+      "struct {{Derived}} : {{Base}} {",
+      "    const char* name() const { return \"{{Derived}}\"; }",
+      "};"
+    ],
+    "main": ["    try { throw {{Derived}}(); }", "    catch ({{how}}) { std::cout << e.name(); }"],
+    "explain": "Catching by value copies only the {{Base}} part, so even a virtual name() sees a {{Base}}. Catch by const reference."
+  }
+]

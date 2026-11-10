@@ -329,6 +329,7 @@ private fun DailyGoalCard(store: Store) {
 @Composable
 fun PracticeScreen(
     store: Store, onStartMistakes: () -> Unit, onStartNode: (String) -> Unit, onStartCards: () -> Unit,
+    onEndless: (String) -> Unit = {},
 ) {
     val n = store.missed.size
     val due = store.dueCards().size
@@ -373,6 +374,8 @@ fun PracticeScreen(
                 onClick = if (due > 0) onStartCards else null,
             )
         }
+        Spacer(Modifier.height(26.dp))
+        EndlessCard(onStart = onEndless)
         Spacer(Modifier.height(26.dp))
         SectionTitle("Practice past topics", Modifier.padding(horizontal = 20.dp))
         Spacer(Modifier.height(12.dp))

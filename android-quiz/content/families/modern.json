@@ -1,0 +1,110 @@
+[
+  {
+    "id": "lambda-capture", "course": "library", "topic": "Lambda captures", "difficulty": 2,
+    "switches": [
+      { "name": "cap", "label": "the capture", "values": [
+        { "v": "[x]() { return x; }", "say": "x is captured by value when the lambda is made" },
+        { "v": "[&x]() { return x; }", "say": "x is captured by reference" },
+        { "v": "[x]() mutable { return ++x; }", "say": "the lambda owns a copy of x that mutable lets it change" },
+        { "v": "[&x]() { return ++x; }", "say": "the lambda changes the caller's x through a reference" } ] },
+      { "name": "later", "label": "what happens after the lambda is made", "values": [
+        { "v": "x = 10;", "say": "x is set to 10 after the lambda is created" },
+        { "v": "", "say": "x is not changed afterwards" } ] }
+    ],
+    "main": ["    int x = 1;", "    auto f = {{cap}};", "    {{later}}", "    int r1 = f();", "    int r2 = f();", "    std::cout << r1 << r2 << x;"],
+    "explain": "A by-value capture copies x when the lambda is created; mutable lets the lambda change its own copy across calls. A by-reference capture always sees, and can change, the caller's x."
+  },
+  {
+    "id": "vector-size", "course": "library", "topic": "vector size and capacity", "difficulty": 1,
+    "switches": [
+      { "name": "make", "label": "how v is set up", "values": [
+        { "v": "std::vector<int> v;\n    v.reserve(4);", "say": "v is empty with room reserved for 4" },
+        { "v": "std::vector<int> v;\n    v.resize(4);", "say": "v is resized to 4 zeros" },
+        { "v": "std::vector<int> v(4);", "say": "v is constructed with 4 zeros" },
+        { "v": "std::vector<int> v{4};", "say": "v is brace-initialized with the single value 4" },
+        { "v": "std::vector<int> v(4, 1);", "say": "v holds four 1s" },
+        { "v": "std::vector<int> v{4, 1};", "say": "v holds the two values 4 and 1" } ] },
+      { "name": "then", "label": "the next step", "values": [
+        { "v": "v.push_back(7);", "say": "7 is appended" }, { "v": "", "say": "nothing is appended" } ] }
+    ],
+    "main": ["    {{make}}", "    {{then}}", "    std::cout << v.size() << ' ' << v[0];"],
+    "explain": "reserve changes capacity only; resize and the (count) constructor add value-initialized elements. Braces pick the initializer_list constructor, so {4} is one element and {4, 1} two."
+  },
+  {
+    "id": "map-access", "course": "library", "topic": "Looking up a map", "difficulty": 2,
+    "switches": [
+      { "name": "look", "label": "how the key is looked up", "values": [
+        { "v": "int v = m[\"b\"];", "say": "m[\"b\"] is used" },
+        { "v": "int v = m.count(\"b\");", "say": "m.count(\"b\") is used" },
+        { "v": "auto it = m.find(\"b\");\n    int v = it == m.end() ? -1 : it->second;", "say": "m.find(\"b\") is used" },
+        { "v": "int v = 0;\n    try { v = m.at(\"b\"); } catch (const std::out_of_range&) { v = -2; }", "say": "m.at(\"b\") is used" } ] }
+    ],
+    "main": ["    std::map<std::string, int> m{{\"a\", 1}};", "    {{look}}", "    std::cout << v << ' ' << m.size();"],
+    "explain": "operator[] inserts a value-initialized element for a missing key, so the map grows. count and find never insert; at throws std::out_of_range."
+  },
+  {
+    "id": "shared-count", "course": "modern", "topic": "shared_ptr ownership", "difficulty": 2,
+    "switches": [
+      { "name": "q", "label": "how q is made from p", "values": [
+        { "v": "auto q = p;", "say": "q is a copy of p" },
+        { "v": "auto& q = p;", "say": "q is a reference to p" },
+        { "v": "auto q = std::move(p);", "say": "q is moved from p" },
+        { "v": "std::weak_ptr<int> q = p;", "say": "q is a weak_ptr to the same object" } ] },
+      { "name": "extra", "label": "another owner", "values": [
+        { "v": "", "say": "nothing else shares the object" },
+        { "v": "std::shared_ptr<int> r = p;", "say": "r is one more copy of p" } ] }
+    ],
+    "main": ["    auto p = std::make_shared<int>(5);", "    {{q}}", "    {{extra}}", "    std::cout << p.use_count();"],
+    "explain": "Copies add an owner; a reference to the shared_ptr does not; a move transfers the ownership and leaves p empty (use_count 0); a weak_ptr observes without owning."
+  },
+  {
+    "id": "unique-move", "course": "modern", "topic": "unique_ptr transfers", "difficulty": 1,
+    "switches": [
+      { "name": "how", "label": "how b is made", "values": [
+        { "v": "auto b = std::move(a);", "say": "b is moved from a" },
+        { "v": "auto& b = a;", "say": "b is a reference to a" },
+        { "v": "std::unique_ptr<int> b(a.release());", "say": "a releases the pointer into b" },
+        { "v": "int* b = a.get();", "say": "b is the raw pointer from get()" } ] }
+    ],
+    "main": ["    auto a = std::make_unique<int>(3);", "    {{how}}", "    std::cout << (a ? \"a \" : \"- \") << *b;"],
+    "explain": "Moving or release() empties a; a reference or get() leaves a as the owner. Only one unique_ptr may own the object."
+  },
+  {
+    "id": "value-category", "course": "modern", "topic": "Which overload binds", "difficulty": 3,
+    "switches": [
+      { "name": "arg", "label": "the argument", "values": [
+        { "v": "s", "say": "the argument is the named variable s" },
+        { "v": "std::move(s)", "say": "the argument is std::move(s)" },
+        { "v": "std::string(\"t\")", "say": "the argument is a temporary" },
+        { "v": "cs", "say": "the argument is a const string" },
+        { "v": "std::move(cs)", "say": "the argument is std::move of a const string" } ] },
+      { "name": "set", "label": "the overloads", "values": [
+        { "v": "void f(const std::string&) { std::cout << \"const&\"; }\nvoid f(std::string&&) { std::cout << \"&&\"; }", "say": "the overloads take const& and &&" },
+        { "v": "void f(std::string&) { std::cout << \"&\"; }\nvoid f(std::string&&) { std::cout << \"&&\"; }", "say": "the overloads take & and &&" } ] }
+    ],
+    "body": ["{{set}}"],
+    "main": ["    std::string s = \"s\";", "    const std::string cs = \"c\";", "    f({{arg}});"],
+    "explain": "Rvalues prefer &&; lvalues take & or const&. std::move of a const object gives a const rvalue, which cannot bind to std::string&& and falls back to const&, or fails to compile without one."
+  },
+  {
+    "id": "forward-wrap", "course": "modern", "topic": "Forwarding references", "difficulty": 3,
+    "switches": [
+      { "name": "pass", "label": "what the wrapper passes on", "values": [
+        { "v": "g(a);", "say": "the wrapper passes a by name" },
+        { "v": "g(std::move(a));", "say": "the wrapper uses std::move" },
+        { "v": "g(std::forward<T>(a));", "say": "the wrapper uses std::forward<T>" } ] },
+      { "name": "arg", "label": "what the caller passes", "values": [
+        { "v": "wrap(x);", "say": "the caller passes an lvalue" },
+        { "v": "wrap(1);", "say": "the caller passes an rvalue" } ] }
+    ],
+    "body": [
+      "void g(int&) { std::cout << 'L'; }",
+      "void g(int&&) { std::cout << 'R'; }",
+      "template <class T> void wrap(T&& a) {",
+      "    {{pass}}",
+      "}"
+    ],
+    "main": ["    int x = 0;", "    {{arg}}"],
+    "explain": "Inside the wrapper, a has a name, so it is always an lvalue. std::move turns it into an rvalue unconditionally; std::forward<T> restores whatever the caller passed."
+  }
+]

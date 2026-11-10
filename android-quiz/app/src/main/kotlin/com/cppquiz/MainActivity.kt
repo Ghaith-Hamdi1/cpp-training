@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Content.load(applicationContext)
+        Families.load(applicationContext)
         Content.currentCourse = CourseChoice.load(applicationContext)
         val store = Store(applicationContext)
         val fx = Fx(applicationContext)
@@ -94,6 +95,7 @@ private fun App(store: Store) {
     var picker by remember { mutableStateOf(false) }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var placementRows by remember { mutableStateOf<List<PlacementRow>?>(null) }
+    var endless by remember { mutableStateOf<String?>(null) }
 
     val s = session
     val r = result
@@ -101,6 +103,10 @@ private fun App(store: Store) {
     val dk = deck
     val pr = placementRows
     when {
+        endless != null -> {
+            BackHandler { }
+            EndlessRun(endless!!) { pts -> store.addXp(pts / 10); endless = null }
+        }
         pr != null -> {
             BackHandler { placementRows = null }
             PlacementResult(pr) { placementRows = null; tab = 0 }
@@ -175,6 +181,7 @@ private fun App(store: Store) {
                         },
                         onStartNode = { session = nodeSession(it) },
                         onStartCards = { deck = store.dueCards().mapNotNull { Content.card(it) }.shuffled() },
+                        onEndless = { endless = it },
                     )
                     else -> ProfileScreen(store, onPlacement = { tab = 0; session = placementSession() })
                 }

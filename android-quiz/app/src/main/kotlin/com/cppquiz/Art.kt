@@ -46,7 +46,7 @@ fun CodeText(code: String, padding: Int = 14) {
     BoxWithConstraints(Modifier.fillMaxWidth().padding(padding.dp)) {
         val longest = code.lines().maxOfOrNull { it.length }?.coerceAtLeast(1) ?: 1
         val fontScale = LocalDensity.current.fontScale
-        val fit = maxWidth.value / (longest * 0.6f * fontScale)
+        val fit = maxWidth.value / (longest * 0.64f * fontScale)
         val size = fit.coerceIn(10f, 16f)
         Text(highlightCpp(code), fontFamily = F.mono, style = noLiga, fontSize = size.sp, lineHeight = (size * 1.5f).sp, color = Syn.Plain)
     }

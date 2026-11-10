@@ -395,7 +395,7 @@ fun CodeBlock(code: String, fileName: String? = null) {
             val longest = code.lines().maxOfOrNull { it.length }?.coerceAtLeast(1) ?: 1
             val fontScale = LocalDensity.current.fontScale
             // A JetBrains Mono character is 0.6 em wide.
-            val fit = maxWidth.value / (longest * 0.6f * fontScale)
+            val fit = maxWidth.value / (longest * 0.64f * fontScale)
             val size = fit.coerceIn(10f, 15f)
             Text(highlightCpp(code), fontFamily = F.mono, style = noLiga, fontSize = size.sp, lineHeight = (size * 1.45f).sp, color = Syn.Plain)
         }

@@ -45,6 +45,12 @@ class Store(context: Context) {
         } to idx
     }
 
+    fun addXp(n: Int) {
+        if (n <= 0) return
+        xp += n
+        p.edit().putInt("xp", xp).apply()
+    }
+
     fun chooseGoal(g: Int) {
         goal = g
         p.edit().putInt("goal", g).apply()

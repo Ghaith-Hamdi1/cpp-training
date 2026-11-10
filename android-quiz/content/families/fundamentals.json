@@ -1,0 +1,98 @@
+[
+  {
+    "id": "int-div", "course": "fundamentals", "topic": "Integer division and promotion", "difficulty": 1,
+    "switches": [
+      { "name": "lhs", "label": "the dividend", "values": [
+        { "v": "7", "say": "the dividend is the int 7" }, { "v": "-7", "say": "the dividend is the int -7" },
+        { "v": "7.0", "say": "the dividend is the double 7.0" } ] },
+      { "name": "op", "label": "the operator", "values": [
+        { "v": "/", "say": "the operator is /" }, { "v": "%", "say": "the operator is %" } ] },
+      { "name": "rhs", "label": "the divisor", "values": [
+        { "v": "2", "say": "the divisor is 2" }, { "v": "-2", "say": "the divisor is -2" } ] }
+    ],
+    "main": ["    std::cout << {{lhs}} {{op}} {{rhs}};"],
+    "explain": "With two ints, / truncates toward zero and % takes the sign of the dividend. A double operand makes / exact, and % on a double does not compile."
+  },
+  {
+    "id": "store-type", "course": "fundamentals", "topic": "Where the result goes", "difficulty": 1,
+    "switches": [
+      { "name": "var", "label": "the variable", "values": [
+        { "v": "double r = ", "say": "the result is stored in a double" },
+        { "v": "int r = ", "say": "the result is stored in an int" },
+        { "v": "auto r = ", "say": "r is declared with auto" } ] },
+      { "name": "expr", "label": "the expression", "values": [
+        { "v": "7 / 2", "say": "both operands are int" },
+        { "v": "7 / 2.0", "say": "one operand is a double" },
+        { "v": "7 / 2 * 2.0", "say": "the int division runs before the double appears" },
+        { "v": "2.0 * 7 / 2", "say": "the double appears first, so every step is floating point" } ] }
+    ],
+    "main": ["    {{var}}{{expr}};", "    std::cout << r;"],
+    "explain": "The type of an expression comes from its operands, evaluated left to right for operators of equal precedence. Storing into a double does not change how the expression was computed; storing into an int truncates."
+  },
+  {
+    "id": "sign-compare", "course": "fundamentals", "topic": "Signed and unsigned comparisons", "difficulty": 2,
+    "switches": [
+      { "name": "ta", "label": "the type of a", "values": [
+        { "v": "int", "say": "a is an int" }, { "v": "long long", "say": "a is a long long" } ] },
+      { "name": "tb", "label": "the type of b", "values": [
+        { "v": "unsigned", "say": "b is an unsigned int" }, { "v": "int", "say": "b is an int" },
+        { "v": "unsigned short", "say": "b is an unsigned short" } ] }
+    ],
+    "main": ["    {{ta}} a = -1;", "    {{tb}} b = 1;", "    std::cout << (a < b);"],
+    "explain": "When an int meets an unsigned int, the int converts to unsigned and -1 becomes huge. A long long can hold every unsigned value, so it wins instead; an unsigned short is promoted to int first."
+  },
+  {
+    "id": "alias", "course": "fundamentals", "topic": "References, pointers and copies", "difficulty": 1,
+    "switches": [
+      { "name": "decl", "label": "how r is declared", "values": [
+        { "v": "int& r = a;", "say": "r is a reference to a" },
+        { "v": "int r = a;", "say": "r is a copy of a" },
+        { "v": "const int& r = a;\n    int* q = &a;", "say": "r is a const reference to a" } ] },
+      { "name": "change", "label": "what is changed", "values": [
+        { "v": "a = 5;", "say": "a is changed after r is made" },
+        { "v": "int b = 9;\n    a = b;", "say": "a receives another variable's value" } ] }
+    ],
+    "main": ["    int a = 1;", "    {{decl}}", "    {{change}}", "    std::cout << a << r;"],
+    "explain": "A reference, const or not, is just another name for the same object, so it sees later changes. A copy keeps the value it had when it was made."
+  },
+  {
+    "id": "static-local", "course": "fundamentals", "topic": "Static locals", "difficulty": 1,
+    "switches": [
+      { "name": "kind", "label": "storage of n", "values": [
+        { "v": "static int n = 0;", "say": "n is a static local" },
+        { "v": "int n = 0;", "say": "n is an ordinary local" } ] },
+      { "name": "calls", "label": "number of calls", "values": [
+        { "v": "tick();", "say": "tick() is called once before printing" },
+        { "v": "tick(); tick();", "say": "tick() is called twice before printing" } ] }
+    ],
+    "body": ["int tick() {", "    {{kind}}", "    return ++n;", "}"],
+    "main": ["    {{calls}}", "    std::cout << tick();"],
+    "explain": "A static local is initialized once and keeps its value between calls. An ordinary local starts again from its initializer on every call."
+  },
+  {
+    "id": "overload-pick", "course": "fundamentals", "topic": "Overload resolution", "difficulty": 2,
+    "switches": [
+      { "name": "arg", "label": "the argument", "values": [
+        { "v": "'x'", "say": "the argument is a char" }, { "v": "2.5f", "say": "the argument is a float" },
+        { "v": "7L", "say": "the argument is a long" }, { "v": "true", "say": "the argument is a bool" } ] },
+      { "name": "set", "label": "the overloads", "values": [
+        { "v": "void f(int) { std::cout << \"int\"; }\nvoid f(double) { std::cout << \"double\"; }", "say": "the overloads take int and double" },
+        { "v": "void f(long) { std::cout << \"long\"; }\nvoid f(double) { std::cout << \"double\"; }", "say": "the overloads take long and double" } ] }
+    ],
+    "body": ["{{set}}"],
+    "main": ["    f({{arg}});"],
+    "explain": "Exact match beats promotion (char, short and bool to int; float to double), which beats any other conversion. Two conversions of the same rank make the call ambiguous, a compile error."
+  },
+  {
+    "id": "arrays-decay", "course": "fundamentals", "topic": "Arrays and pointer arithmetic", "difficulty": 2,
+    "switches": [
+      { "name": "start", "label": "where p starts", "values": [
+        { "v": "int* p = a;", "say": "p starts at a[0]" }, { "v": "int* p = a + 2;", "say": "p starts at a[2]" } ] },
+      { "name": "expr", "label": "the expression", "values": [
+        { "v": "*p++", "say": "*p++ reads, then moves p" }, { "v": "*++p", "say": "*++p moves p, then reads" },
+        { "v": "++*p", "say": "++*p increments the element" }, { "v": "p[1]", "say": "p[1] reads the next element" } ] }
+    ],
+    "main": ["    int a[] = {10, 20, 30, 40};", "    {{start}}", "    int v = {{expr}};", "    std::cout << v << ' ' << *p;"],
+    "explain": "Postfix ++ returns the old value; prefix ++ returns the new one. In *p++ the ++ applies to the pointer; in ++*p it applies to the element."
+  }
+]

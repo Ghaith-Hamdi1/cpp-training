@@ -1,0 +1,1490 @@
+{
+ "families": [
+  {
+   "id": "dispatch",
+   "course": "classes",
+   "topic": "Virtual dispatch",
+   "difficulty": 1,
+   "question": "What does this print?",
+   "body": [
+    "struct {{Base}} {",
+    "    {{virt}}void who() const { std::cout << \"{{Base}}\"; }",
+    "};",
+    "struct {{Derived}} : {{Base}} {",
+    "    void who() const { std::cout << \"{{Derived}}\"; }",
+    "};"
+   ],
+   "main": [
+    "    {{Derived}} d;",
+    "    {{call}}"
+   ],
+   "switches": [
+    {
+     "name": "virt",
+     "label": "virtual",
+     "values": [
+      {
+       "v": "",
+       "say": "who() is not virtual, so the static type decides"
+      },
+      {
+       "v": "virtual ",
+       "say": "who() is virtual, so the real object decides"
+      }
+     ]
+    },
+    {
+     "name": "call",
+     "label": "how it is called",
+     "values": [
+      {
+       "v": "{{Base}}& r = d;\n    r.who();",
+       "say": "the call goes through a reference"
+      },
+      {
+       "v": "{{Base}}* p = &d;\n    p->who();",
+       "say": "the call goes through a pointer"
+      },
+      {
+       "v": "{{Base}} b = d;\n    b.who();",
+       "say": "d is copied into a {{Base}} by value: sliced"
+      },
+      {
+       "v": "d.{{Base}}::who();",
+       "say": "the qualified call {{Base}}::who() skips dispatch"
+      }
+     ]
+    }
+   ],
+   "names": {
+    "Base": [
+     "Animal",
+     "Shape",
+     "Device",
+     "Vehicle"
+    ],
+    "Derived": [
+     "Dog",
+     "Circle",
+     "Phone",
+     "Truck"
+    ]
+   },
+   "explain": "Dynamic dispatch needs three things: a virtual function, a pointer or reference, and no qualified name. A copy by value is a real {{Base}}.",
+   "results": {
+    "0.0": "Animal",
+    "0.1": "Animal",
+    "0.2": "Animal",
+    "0.3": "Animal",
+    "1.0": "Dog",
+    "1.1": "Dog",
+    "1.2": "Animal",
+    "1.3": "Animal"
+   }
+  },
+  {
+   "id": "override-sig",
+   "course": "classes",
+   "topic": "override and signatures",
+   "difficulty": 2,
+   "question": "What does this print?",
+   "body": [
+    "struct {{Base}} {",
+    "    virtual void f(){{bc}} { std::cout << \"B\"; }",
+    "};",
+    "struct {{Derived}} : {{Base}} {",
+    "    void f(){{dc}}{{ov}} { std::cout << \"D\"; }",
+    "};"
+   ],
+   "main": [
+    "    {{Derived}} d;",
+    "    {{Base}}& r = d;",
+    "    r.f();"
+   ],
+   "switches": [
+    {
+     "name": "bc",
+     "label": "const on the base function",
+     "values": [
+      {
+       "v": "",
+       "say": "the base f() is not const"
+      },
+      {
+       "v": " const",
+       "say": "the base f() is const"
+      }
+     ]
+    },
+    {
+     "name": "dc",
+     "label": "const on the derived function",
+     "values": [
+      {
+       "v": "",
+       "say": "the derived f() is not const"
+      },
+      {
+       "v": " const",
+       "say": "the derived f() is const"
+      }
+     ]
+    },
+    {
+     "name": "ov",
+     "label": "override",
+     "values": [
+      {
+       "v": "",
+       "say": "the derived f() has no override keyword"
+      },
+      {
+       "v": " override",
+       "say": "the derived f() is marked override"
+      }
+     ]
+    }
+   ],
+   "names": {
+    "Base": [
+     "Base",
+     "Widget",
+     "Node"
+    ],
+    "Derived": [
+     "Derived",
+     "Button",
+     "Leaf"
+    ]
+   },
+   "explain": "const is part of the signature. A derived function overrides only when the signatures match; with a mismatch, override turns the silent bug into a compile error.",
+   "results": {
+    "0.1.1": "!CE",
+    "1.0.1": "!CE",
+    "0.0.0": "D",
+    "0.0.1": "D",
+    "0.1.0": "B",
+    "1.0.0": "B",
+    "1.1.0": "D",
+    "1.1.1": "D"
+   }
+  },
+  {
+   "id": "ctor-virtual",
+   "course": "classes",
+   "topic": "Virtual calls in constructors",
+   "difficulty": 2,
+   "question": "What does this print?",
+   "body": [
+    "struct {{Base}} {",
+    "    std::string at = \"{{where}}\";",
+    "    {{Base}}() { if (at == \"ctor\") hello(); }",
+    "    virtual ~{{Base}}() { if (at == \"dtor\") hello(); }",
+    "    {{virt}}void hello() { std::cout << \"{{Base}} \"; }",
+    "};",
+    "struct {{Derived}} : {{Base}} {",
+    "    void hello() { std::cout << \"{{Derived}} \"; }",
+    "};"
+   ],
+   "main": [
+    "    {{Derived}} d;",
+    "    if (d.at == \"after\") d.hello();"
+   ],
+   "switches": [
+    {
+     "name": "where",
+     "label": "where hello() is called",
+     "values": [
+      {
+       "v": "ctor",
+       "say": "hello() is called from the base constructor"
+      },
+      {
+       "v": "dtor",
+       "say": "hello() is called from the base destructor"
+      },
+      {
+       "v": "after",
+       "say": "hello() is called on the finished object"
+      }
+     ]
+    },
+    {
+     "name": "virt",
+     "label": "virtual",
+     "values": [
+      {
+       "v": "virtual ",
+       "say": "hello() is virtual"
+      },
+      {
+       "v": "",
+       "say": "hello() is not virtual"
+      }
+     ]
+    }
+   ],
+   "names": {
+    "Base": [
+     "Base",
+     "Engine",
+     "Window"
+    ],
+    "Derived": [
+     "Derived",
+     "Turbo",
+     "Dialog"
+    ]
+   },
+   "explain": "While the base constructor or destructor runs, the object is only a {{Base}}, so even a virtual call stops at {{Base}}::hello. Called on the finished object, it reaches the override.",
+   "results": {
+    "0.0": "Base ",
+    "0.1": "Base ",
+    "1.0": "Base ",
+    "1.1": "Base ",
+    "2.0": "Derived ",
+    "2.1": "Derived "
+   }
+  },
+  {
+   "id": "member-order",
+   "course": "classes",
+   "topic": "Member initialization order",
+   "difficulty": 2,
+   "question": "What does this print?",
+   "body": [
+    "struct M {",
+    "    char c;",
+    "    M(char x) : c(x) { std::cout << c; }",
+    "    ~M() { std::cout << '~' << c; }",
+    "};",
+    "struct S {",
+    "    {{decl}}",
+    "    S() {{list}} { std::cout << '|'; }",
+    "};"
+   ],
+   "main": [
+    "    S s;"
+   ],
+   "switches": [
+    {
+     "name": "decl",
+     "label": "declaration order",
+     "values": [
+      {
+       "v": "M {{A}}{'{{A}}'};\n    M {{B}}{'{{B}}'};",
+       "say": "{{A}} is declared before {{B}}"
+      },
+      {
+       "v": "M {{B}}{'{{B}}'};\n    M {{A}}{'{{A}}'};",
+       "say": "{{B}} is declared before {{A}}"
+      }
+     ]
+    },
+    {
+     "name": "list",
+     "label": "initializer list order",
+     "values": [
+      {
+       "v": ": {{A}}('{{A}}'), {{B}}('{{B}}')",
+       "say": "the list names {{A}} first"
+      },
+      {
+       "v": ": {{B}}('{{B}}'), {{A}}('{{A}}')",
+       "say": "the list names {{B}} first"
+      },
+      {
+       "v": "",
+       "say": "there is no initializer list"
+      }
+     ]
+    }
+   ],
+   "names": {
+    "A": [
+     "a",
+     "x",
+     "p"
+    ],
+    "B": [
+     "b",
+     "y",
+     "q"
+    ]
+   },
+   "explain": "A letter is printed when a member is built, ~letter when it is destroyed. Members are built in declaration order whatever the initializer list says, and destroyed in reverse. The list only chooses the arguments.",
+   "results": {
+    "0.0": "ab|~b~a",
+    "0.1": "ab|~b~a",
+    "0.2": "ab|~b~a",
+    "1.0": "ba|~a~b",
+    "1.1": "ba|~a~b",
+    "1.2": "ba|~a~b"
+   }
+  },
+  {
+   "id": "copy-or-assign",
+   "course": "classes",
+   "topic": "Copy, move or assignment",
+   "difficulty": 2,
+   "question": "What does this print?",
+   "body": [
+    "struct {{T}} {",
+    "    {{T}}() {}",
+    "    {{T}}(const {{T}}&) { std::cout << 'C'; }",
+    "    {{T}}& operator=(const {{T}}&) { std::cout << 'A'; return *this; }",
+    "{{mv}}",
+    "};"
+   ],
+   "main": [
+    "    {{T}} a;",
+    "    {{stmt}}"
+   ],
+   "switches": [
+    {
+     "name": "stmt",
+     "label": "the statement",
+     "values": [
+      {
+       "v": "{{T}} b = a;",
+       "say": "b is initialized from a: construction, despite the ="
+      },
+      {
+       "v": "{{T}} b(a);",
+       "say": "b is direct-initialized from a"
+      },
+      {
+       "v": "{{T}} b;\n    b = a;",
+       "say": "b already exists, so = is assignment"
+      },
+      {
+       "v": "{{T}} b = std::move(a);",
+       "say": "b is initialized from std::move(a)"
+      },
+      {
+       "v": "{{T}} b;\n    b = std::move(a);",
+       "say": "b already exists and gets std::move(a)"
+      },
+      {
+       "v": "const {{T}} c;\n    {{T}} b = std::move(c);",
+       "say": "std::move is applied to a const object"
+      }
+     ]
+    },
+    {
+     "name": "mv",
+     "label": "move operations",
+     "values": [
+      {
+       "v": "    {{T}}({{T}}&&) { std::cout << 'M'; }\n    {{T}}& operator=({{T}}&&) { std::cout << 'm'; return *this; }",
+       "say": "{{T}} has move operations"
+      },
+      {
+       "v": "",
+       "say": "{{T}} declares no move operations, so moves fall back to copies"
+      }
+     ]
+    }
+   ],
+   "names": {
+    "T": [
+     "T",
+     "Buf",
+     "Doc"
+    ]
+   },
+   "explain": "C = copy constructor, A = copy assignment, M = move constructor, m = move assignment. A const rvalue cannot bind to T&&, so it is copied.",
+   "results": {
+    "0.0": "C",
+    "0.1": "C",
+    "1.0": "C",
+    "1.1": "C",
+    "2.0": "A",
+    "2.1": "A",
+    "3.0": "M",
+    "3.1": "C",
+    "4.0": "m",
+    "4.1": "A",
+    "5.0": "C",
+    "5.1": "C"
+   }
+  },
+  {
+   "id": "elision",
+   "course": "classes",
+   "topic": "Copy elision and return",
+   "difficulty": 3,
+   "question": "What does this print?",
+   "body": [
+    "struct {{T}} {",
+    "    {{T}}() { std::cout << 'D'; }",
+    "    {{T}}(const {{T}}&) { std::cout << 'C'; }",
+    "    {{T}}({{T}}&&) { std::cout << 'M'; }",
+    "};",
+    "bool flag = true;",
+    "{{T}} make() {",
+    "    {{ret}}",
+    "}"
+   ],
+   "main": [
+    "    {{T}} r = make();"
+   ],
+   "switches": [
+    {
+     "name": "ret",
+     "label": "the return statement",
+     "values": [
+      {
+       "v": "return {{T}}();",
+       "say": "the function returns a prvalue"
+      },
+      {
+       "v": "{{T}} t;\n    return t;",
+       "say": "the function returns a local by name"
+      },
+      {
+       "v": "{{T}} t;\n    return std::move(t);",
+       "say": "the function returns std::move(local)"
+      },
+      {
+       "v": "{{T}} x, y;\n    return flag ? x : y;",
+       "say": "the function returns a conditional expression"
+      },
+      {
+       "v": "{{T}} x, y;\n    if (flag) return x;\n    return y;",
+       "say": "the function returns one of two locals by name"
+      }
+     ]
+    }
+   ],
+   "names": {
+    "T": [
+     "T",
+     "Big",
+     "Blob"
+    ]
+   },
+   "explain": "D = default construction, C = copy, M = move. A prvalue is never copied. A named local is elided or moved; std::move on return blocks elision; a conditional expression is an lvalue, so it is copied.",
+   "results": {
+    "0": "D",
+    "1": "D",
+    "2": "DM",
+    "3": "DDC",
+    "4": "DDM"
+   }
+  },
+  {
+   "id": "lifetime-order",
+   "course": "classes",
+   "topic": "Construction and destruction order",
+   "difficulty": 2,
+   "question": "What does this print?",
+   "body": [
+    "struct {{T}} {",
+    "    char n;",
+    "    {{T}}(char c) : n(c) { std::cout << n; }",
+    "    ~{{T}}() { std::cout << char(n - 32); }",
+    "};"
+   ],
+   "main": [
+    "    {{scope}}",
+    "    {{second}}",
+    "    std::cout << '|';"
+   ],
+   "switches": [
+    {
+     "name": "second",
+     "label": "how b is created",
+     "values": [
+      {
+       "v": "{{T}} b('b');",
+       "say": "b is a local"
+      },
+      {
+       "v": "static {{T}} b('b');",
+       "say": "b is a function-local static"
+      },
+      {
+       "v": "{{T}}* b = new {{T}}('b');",
+       "say": "b is created with new and never deleted"
+      },
+      {
+       "v": "auto b = std::make_unique<{{T}}>('b');",
+       "say": "b is owned by a unique_ptr"
+      }
+     ]
+    },
+    {
+     "name": "scope",
+     "label": "scope of a",
+     "values": [
+      {
+       "v": "{{T}} a('a');",
+       "say": "a lives until the end of main"
+      },
+      {
+       "v": "{ {{T}} a('a'); }",
+       "say": "a lives in an inner block"
+      }
+     ]
+    }
+   ],
+   "names": {
+    "T": [
+     "T",
+     "Res",
+     "Obj"
+    ]
+   },
+   "explain": "Lowercase = constructed, uppercase = destroyed. Locals die in reverse order at the end of their block; a static dies after main returns; a leaked new object never dies.",
+   "results": {
+    "0.0": "ab|BA",
+    "0.1": "aAb|B",
+    "1.0": "ab|AB",
+    "1.1": "aAb|B",
+    "2.0": "ab|A",
+    "2.1": "aAb|",
+    "3.0": "ab|BA",
+    "3.1": "aAb|B"
+   }
+  },
+  {
+   "id": "slicing-catch",
+   "course": "classes",
+   "topic": "Catching exceptions",
+   "difficulty": 2,
+   "question": "What does this print?",
+   "body": [
+    "struct {{Base}} {",
+    "    {{virt}}const char* name() const { return \"{{Base}}\"; }",
+    "    virtual ~{{Base}}() = default;",
+    "};",
+    "struct {{Derived}} : {{Base}} {",
+    "    const char* name() const { return \"{{Derived}}\"; }",
+    "};"
+   ],
+   "main": [
+    "    try { throw {{Derived}}(); }",
+    "    catch ({{how}}) { std::cout << e.name(); }"
+   ],
+   "switches": [
+    {
+     "name": "how",
+     "label": "the catch parameter",
+     "values": [
+      {
+       "v": "const {{Base}}& e",
+       "say": "the handler catches by reference"
+      },
+      {
+       "v": "{{Base}} e",
+       "say": "the handler catches by value: the exception is sliced"
+      }
+     ]
+    },
+    {
+     "name": "virt",
+     "label": "virtual",
+     "values": [
+      {
+       "v": "virtual ",
+       "say": "name() is virtual"
+      },
+      {
+       "v": "",
+       "say": "name() is not virtual"
+      }
+     ]
+    }
+   ],
+   "names": {
+    "Base": [
+     "Error",
+     "Fault",
+     "Problem"
+    ],
+    "Derived": [
+     "NetDown",
+     "DiskFull",
+     "Timeout"
+    ]
+   },
+   "explain": "Catching by value copies only the {{Base}} part, so even a virtual name() sees a {{Base}}. Catch by const reference.",
+   "results": {
+    "0.0": "NetDown",
+    "0.1": "Error",
+    "1.0": "Error",
+    "1.1": "Error"
+   }
+  },
+  {
+   "id": "int-div",
+   "course": "fundamentals",
+   "topic": "Integer division and promotion",
+   "difficulty": 1,
+   "question": "What does this print?",
+   "body": [],
+   "main": [
+    "    std::cout << {{lhs}} {{op}} {{rhs}};"
+   ],
+   "switches": [
+    {
+     "name": "lhs",
+     "label": "the dividend",
+     "values": [
+      {
+       "v": "7",
+       "say": "the dividend is the int 7"
+      },
+      {
+       "v": "-7",
+       "say": "the dividend is the int -7"
+      },
+      {
+       "v": "7.0",
+       "say": "the dividend is the double 7.0"
+      }
+     ]
+    },
+    {
+     "name": "op",
+     "label": "the operator",
+     "values": [
+      {
+       "v": "/",
+       "say": "the operator is /"
+      },
+      {
+       "v": "%",
+       "say": "the operator is %"
+      }
+     ]
+    },
+    {
+     "name": "rhs",
+     "label": "the divisor",
+     "values": [
+      {
+       "v": "2",
+       "say": "the divisor is 2"
+      },
+      {
+       "v": "-2",
+       "say": "the divisor is -2"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "With two ints, / truncates toward zero and % takes the sign of the dividend. A double operand makes / exact, and % on a double does not compile.",
+   "results": {
+    "2.1.0": "!CE",
+    "2.1.1": "!CE",
+    "0.0.0": "3",
+    "0.0.1": "-3",
+    "0.1.0": "1",
+    "0.1.1": "1",
+    "1.0.0": "-3",
+    "1.0.1": "3",
+    "1.1.0": "-1",
+    "1.1.1": "-1",
+    "2.0.0": "3.5",
+    "2.0.1": "-3.5"
+   }
+  },
+  {
+   "id": "store-type",
+   "course": "fundamentals",
+   "topic": "Where the result goes",
+   "difficulty": 1,
+   "question": "What does this print?",
+   "body": [],
+   "main": [
+    "    {{var}}{{expr}};",
+    "    std::cout << r;"
+   ],
+   "switches": [
+    {
+     "name": "var",
+     "label": "the variable",
+     "values": [
+      {
+       "v": "double r = ",
+       "say": "the result is stored in a double"
+      },
+      {
+       "v": "int r = ",
+       "say": "the result is stored in an int"
+      },
+      {
+       "v": "auto r = ",
+       "say": "r is declared with auto"
+      }
+     ]
+    },
+    {
+     "name": "expr",
+     "label": "the expression",
+     "values": [
+      {
+       "v": "7 / 2",
+       "say": "both operands are int"
+      },
+      {
+       "v": "7 / 2.0",
+       "say": "one operand is a double"
+      },
+      {
+       "v": "7 / 2 * 2.0",
+       "say": "the int division runs before the double appears"
+      },
+      {
+       "v": "2.0 * 7 / 2",
+       "say": "the double appears first, so every step is floating point"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "The type of an expression comes from its operands, evaluated left to right for operators of equal precedence. Storing into a double does not change how the expression was computed; storing into an int truncates.",
+   "results": {
+    "0.0": "3",
+    "0.1": "3.5",
+    "0.2": "6",
+    "0.3": "7",
+    "1.0": "3",
+    "1.1": "3",
+    "1.2": "6",
+    "1.3": "7",
+    "2.0": "3",
+    "2.1": "3.5",
+    "2.2": "6",
+    "2.3": "7"
+   }
+  },
+  {
+   "id": "sign-compare",
+   "course": "fundamentals",
+   "topic": "Signed and unsigned comparisons",
+   "difficulty": 2,
+   "question": "What does this print?",
+   "body": [],
+   "main": [
+    "    {{ta}} a = -1;",
+    "    {{tb}} b = 1;",
+    "    std::cout << (a < b);"
+   ],
+   "switches": [
+    {
+     "name": "ta",
+     "label": "the type of a",
+     "values": [
+      {
+       "v": "int",
+       "say": "a is an int"
+      },
+      {
+       "v": "long long",
+       "say": "a is a long long"
+      }
+     ]
+    },
+    {
+     "name": "tb",
+     "label": "the type of b",
+     "values": [
+      {
+       "v": "unsigned",
+       "say": "b is an unsigned int"
+      },
+      {
+       "v": "int",
+       "say": "b is an int"
+      },
+      {
+       "v": "unsigned short",
+       "say": "b is an unsigned short"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "When an int meets an unsigned int, the int converts to unsigned and -1 becomes huge. A long long can hold every unsigned value, so it wins instead; an unsigned short is promoted to int first.",
+   "results": {
+    "0.0": "0",
+    "0.1": "1",
+    "0.2": "1",
+    "1.0": "1",
+    "1.1": "1",
+    "1.2": "1"
+   }
+  },
+  {
+   "id": "alias",
+   "course": "fundamentals",
+   "topic": "References, pointers and copies",
+   "difficulty": 1,
+   "question": "What does this print?",
+   "body": [],
+   "main": [
+    "    int a = 1;",
+    "    {{decl}}",
+    "    {{change}}",
+    "    std::cout << a << r;"
+   ],
+   "switches": [
+    {
+     "name": "decl",
+     "label": "how r is declared",
+     "values": [
+      {
+       "v": "int& r = a;",
+       "say": "r is a reference to a"
+      },
+      {
+       "v": "int r = a;",
+       "say": "r is a copy of a"
+      },
+      {
+       "v": "const int& r = a;\n    int* q = &a;",
+       "say": "r is a const reference to a"
+      }
+     ]
+    },
+    {
+     "name": "change",
+     "label": "what is changed",
+     "values": [
+      {
+       "v": "a = 5;",
+       "say": "a is changed after r is made"
+      },
+      {
+       "v": "int b = 9;\n    a = b;",
+       "say": "a receives another variable's value"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "A reference, const or not, is just another name for the same object, so it sees later changes. A copy keeps the value it had when it was made.",
+   "results": {
+    "0.0": "55",
+    "0.1": "99",
+    "1.0": "51",
+    "1.1": "91",
+    "2.0": "55",
+    "2.1": "99"
+   }
+  },
+  {
+   "id": "static-local",
+   "course": "fundamentals",
+   "topic": "Static locals",
+   "difficulty": 1,
+   "question": "What does this print?",
+   "body": [
+    "int tick() {",
+    "    {{kind}}",
+    "    return ++n;",
+    "}"
+   ],
+   "main": [
+    "    {{calls}}",
+    "    std::cout << tick();"
+   ],
+   "switches": [
+    {
+     "name": "kind",
+     "label": "storage of n",
+     "values": [
+      {
+       "v": "static int n = 0;",
+       "say": "n is a static local"
+      },
+      {
+       "v": "int n = 0;",
+       "say": "n is an ordinary local"
+      }
+     ]
+    },
+    {
+     "name": "calls",
+     "label": "number of calls",
+     "values": [
+      {
+       "v": "tick();",
+       "say": "tick() is called once before printing"
+      },
+      {
+       "v": "tick(); tick();",
+       "say": "tick() is called twice before printing"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "A static local is initialized once and keeps its value between calls. An ordinary local starts again from its initializer on every call.",
+   "results": {
+    "0.0": "2",
+    "0.1": "3",
+    "1.0": "1",
+    "1.1": "1"
+   }
+  },
+  {
+   "id": "overload-pick",
+   "course": "fundamentals",
+   "topic": "Overload resolution",
+   "difficulty": 2,
+   "question": "What does this print?",
+   "body": [
+    "{{set}}"
+   ],
+   "main": [
+    "    f({{arg}});"
+   ],
+   "switches": [
+    {
+     "name": "arg",
+     "label": "the argument",
+     "values": [
+      {
+       "v": "'x'",
+       "say": "the argument is a char"
+      },
+      {
+       "v": "2.5f",
+       "say": "the argument is a float"
+      },
+      {
+       "v": "7L",
+       "say": "the argument is a long"
+      },
+      {
+       "v": "true",
+       "say": "the argument is a bool"
+      }
+     ]
+    },
+    {
+     "name": "set",
+     "label": "the overloads",
+     "values": [
+      {
+       "v": "void f(int) { std::cout << \"int\"; }\nvoid f(double) { std::cout << \"double\"; }",
+       "say": "the overloads take int and double"
+      },
+      {
+       "v": "void f(long) { std::cout << \"long\"; }\nvoid f(double) { std::cout << \"double\"; }",
+       "say": "the overloads take long and double"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "Exact match beats promotion (char, short and bool to int; float to double), which beats any other conversion. Two conversions of the same rank make the call ambiguous, a compile error.",
+   "results": {
+    "0.1": "!CE",
+    "2.0": "!CE",
+    "3.1": "!CE",
+    "0.0": "int",
+    "1.0": "double",
+    "1.1": "double",
+    "2.1": "long",
+    "3.0": "int"
+   }
+  },
+  {
+   "id": "arrays-decay",
+   "course": "fundamentals",
+   "topic": "Arrays and pointer arithmetic",
+   "difficulty": 2,
+   "question": "What does this print?",
+   "body": [],
+   "main": [
+    "    int a[] = {10, 20, 30, 40};",
+    "    {{start}}",
+    "    int v = {{expr}};",
+    "    std::cout << v << ' ' << *p;"
+   ],
+   "switches": [
+    {
+     "name": "start",
+     "label": "where p starts",
+     "values": [
+      {
+       "v": "int* p = a;",
+       "say": "p starts at a[0]"
+      },
+      {
+       "v": "int* p = a + 2;",
+       "say": "p starts at a[2]"
+      }
+     ]
+    },
+    {
+     "name": "expr",
+     "label": "the expression",
+     "values": [
+      {
+       "v": "*p++",
+       "say": "*p++ reads, then moves p"
+      },
+      {
+       "v": "*++p",
+       "say": "*++p moves p, then reads"
+      },
+      {
+       "v": "++*p",
+       "say": "++*p increments the element"
+      },
+      {
+       "v": "p[1]",
+       "say": "p[1] reads the next element"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "Postfix ++ returns the old value; prefix ++ returns the new one. In *p++ the ++ applies to the pointer; in ++*p it applies to the element.",
+   "results": {
+    "0.0": "10 20",
+    "0.1": "20 20",
+    "0.2": "11 11",
+    "0.3": "20 10",
+    "1.0": "30 40",
+    "1.1": "40 40",
+    "1.2": "31 31",
+    "1.3": "40 30"
+   }
+  },
+  {
+   "id": "lambda-capture",
+   "course": "library",
+   "topic": "Lambda captures",
+   "difficulty": 2,
+   "question": "What does this print?",
+   "body": [],
+   "main": [
+    "    int x = 1;",
+    "    auto f = {{cap}};",
+    "    {{later}}",
+    "    int r1 = f();",
+    "    int r2 = f();",
+    "    std::cout << r1 << r2 << x;"
+   ],
+   "switches": [
+    {
+     "name": "cap",
+     "label": "the capture",
+     "values": [
+      {
+       "v": "[x]() { return x; }",
+       "say": "x is captured by value when the lambda is made"
+      },
+      {
+       "v": "[&x]() { return x; }",
+       "say": "x is captured by reference"
+      },
+      {
+       "v": "[x]() mutable { return ++x; }",
+       "say": "the lambda owns a copy of x that mutable lets it change"
+      },
+      {
+       "v": "[&x]() { return ++x; }",
+       "say": "the lambda changes the caller's x through a reference"
+      }
+     ]
+    },
+    {
+     "name": "later",
+     "label": "what happens after the lambda is made",
+     "values": [
+      {
+       "v": "x = 10;",
+       "say": "x is set to 10 after the lambda is created"
+      },
+      {
+       "v": "",
+       "say": "x is not changed afterwards"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "A by-value capture copies x when the lambda is created; mutable lets the lambda change its own copy across calls. A by-reference capture always sees, and can change, the caller's x.",
+   "results": {
+    "0.0": "1110",
+    "0.1": "111",
+    "1.0": "101010",
+    "1.1": "111",
+    "2.0": "2310",
+    "2.1": "231",
+    "3.0": "111212",
+    "3.1": "233"
+   }
+  },
+  {
+   "id": "vector-size",
+   "course": "library",
+   "topic": "vector size and capacity",
+   "difficulty": 1,
+   "question": "What does this print?",
+   "body": [],
+   "main": [
+    "    {{make}}",
+    "    {{then}}",
+    "    std::cout << v.size() << ' ' << v[0];"
+   ],
+   "switches": [
+    {
+     "name": "make",
+     "label": "how v is set up",
+     "values": [
+      {
+       "v": "std::vector<int> v;\n    v.reserve(4);",
+       "say": "v is empty with room reserved for 4"
+      },
+      {
+       "v": "std::vector<int> v;\n    v.resize(4);",
+       "say": "v is resized to 4 zeros"
+      },
+      {
+       "v": "std::vector<int> v(4);",
+       "say": "v is constructed with 4 zeros"
+      },
+      {
+       "v": "std::vector<int> v{4};",
+       "say": "v is brace-initialized with the single value 4"
+      },
+      {
+       "v": "std::vector<int> v(4, 1);",
+       "say": "v holds four 1s"
+      },
+      {
+       "v": "std::vector<int> v{4, 1};",
+       "say": "v holds the two values 4 and 1"
+      }
+     ]
+    },
+    {
+     "name": "then",
+     "label": "the next step",
+     "values": [
+      {
+       "v": "v.push_back(7);",
+       "say": "7 is appended"
+      },
+      {
+       "v": "",
+       "say": "nothing is appended"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "reserve changes capacity only; resize and the (count) constructor add value-initialized elements. Braces pick the initializer_list constructor, so {4} is one element and {4, 1} two.",
+   "results": {
+    "0.0": "1 7",
+    "1.0": "5 0",
+    "1.1": "4 0",
+    "2.0": "5 0",
+    "2.1": "4 0",
+    "3.0": "2 4",
+    "3.1": "1 4",
+    "4.0": "5 1",
+    "4.1": "4 1",
+    "5.0": "3 4",
+    "5.1": "2 4"
+   }
+  },
+  {
+   "id": "map-access",
+   "course": "library",
+   "topic": "Looking up a map",
+   "difficulty": 2,
+   "question": "What does this print?",
+   "body": [],
+   "main": [
+    "    std::map<std::string, int> m{{\"a\", 1}};",
+    "    {{look}}",
+    "    std::cout << v << ' ' << m.size();"
+   ],
+   "switches": [
+    {
+     "name": "look",
+     "label": "how the key is looked up",
+     "values": [
+      {
+       "v": "int v = m[\"b\"];",
+       "say": "m[\"b\"] is used"
+      },
+      {
+       "v": "int v = m.count(\"b\");",
+       "say": "m.count(\"b\") is used"
+      },
+      {
+       "v": "auto it = m.find(\"b\");\n    int v = it == m.end() ? -1 : it->second;",
+       "say": "m.find(\"b\") is used"
+      },
+      {
+       "v": "int v = 0;\n    try { v = m.at(\"b\"); } catch (const std::out_of_range&) { v = -2; }",
+       "say": "m.at(\"b\") is used"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "operator[] inserts a value-initialized element for a missing key, so the map grows. count and find never insert; at throws std::out_of_range.",
+   "results": {
+    "0": "0 2",
+    "1": "0 1",
+    "2": "-1 1",
+    "3": "-2 1"
+   }
+  },
+  {
+   "id": "shared-count",
+   "course": "modern",
+   "topic": "shared_ptr ownership",
+   "difficulty": 2,
+   "question": "What does this print?",
+   "body": [],
+   "main": [
+    "    auto p = std::make_shared<int>(5);",
+    "    {{q}}",
+    "    {{extra}}",
+    "    std::cout << p.use_count();"
+   ],
+   "switches": [
+    {
+     "name": "q",
+     "label": "how q is made from p",
+     "values": [
+      {
+       "v": "auto q = p;",
+       "say": "q is a copy of p"
+      },
+      {
+       "v": "auto& q = p;",
+       "say": "q is a reference to p"
+      },
+      {
+       "v": "auto q = std::move(p);",
+       "say": "q is moved from p"
+      },
+      {
+       "v": "std::weak_ptr<int> q = p;",
+       "say": "q is a weak_ptr to the same object"
+      }
+     ]
+    },
+    {
+     "name": "extra",
+     "label": "another owner",
+     "values": [
+      {
+       "v": "",
+       "say": "nothing else shares the object"
+      },
+      {
+       "v": "std::shared_ptr<int> r = p;",
+       "say": "r is one more copy of p"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "Copies add an owner; a reference to the shared_ptr does not; a move transfers the ownership and leaves p empty (use_count 0); a weak_ptr observes without owning.",
+   "results": {
+    "0.0": "2",
+    "0.1": "3",
+    "1.0": "1",
+    "1.1": "2",
+    "2.0": "0",
+    "2.1": "0",
+    "3.0": "1",
+    "3.1": "2"
+   }
+  },
+  {
+   "id": "unique-move",
+   "course": "modern",
+   "topic": "unique_ptr transfers",
+   "difficulty": 1,
+   "question": "What does this print?",
+   "body": [],
+   "main": [
+    "    auto a = std::make_unique<int>(3);",
+    "    {{how}}",
+    "    std::cout << (a ? \"a \" : \"- \") << *b;"
+   ],
+   "switches": [
+    {
+     "name": "how",
+     "label": "how b is made",
+     "values": [
+      {
+       "v": "auto b = std::move(a);",
+       "say": "b is moved from a"
+      },
+      {
+       "v": "auto& b = a;",
+       "say": "b is a reference to a"
+      },
+      {
+       "v": "std::unique_ptr<int> b(a.release());",
+       "say": "a releases the pointer into b"
+      },
+      {
+       "v": "int* b = a.get();",
+       "say": "b is the raw pointer from get()"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "Moving or release() empties a; a reference or get() leaves a as the owner. Only one unique_ptr may own the object.",
+   "results": {
+    "0": "- 3",
+    "1": "a 3",
+    "2": "- 3",
+    "3": "a 3"
+   }
+  },
+  {
+   "id": "value-category",
+   "course": "modern",
+   "topic": "Which overload binds",
+   "difficulty": 3,
+   "question": "What does this print?",
+   "body": [
+    "{{set}}"
+   ],
+   "main": [
+    "    std::string s = \"s\";",
+    "    const std::string cs = \"c\";",
+    "    f({{arg}});"
+   ],
+   "switches": [
+    {
+     "name": "arg",
+     "label": "the argument",
+     "values": [
+      {
+       "v": "s",
+       "say": "the argument is the named variable s"
+      },
+      {
+       "v": "std::move(s)",
+       "say": "the argument is std::move(s)"
+      },
+      {
+       "v": "std::string(\"t\")",
+       "say": "the argument is a temporary"
+      },
+      {
+       "v": "cs",
+       "say": "the argument is a const string"
+      },
+      {
+       "v": "std::move(cs)",
+       "say": "the argument is std::move of a const string"
+      }
+     ]
+    },
+    {
+     "name": "set",
+     "label": "the overloads",
+     "values": [
+      {
+       "v": "void f(const std::string&) { std::cout << \"const&\"; }\nvoid f(std::string&&) { std::cout << \"&&\"; }",
+       "say": "the overloads take const& and &&"
+      },
+      {
+       "v": "void f(std::string&) { std::cout << \"&\"; }\nvoid f(std::string&&) { std::cout << \"&&\"; }",
+       "say": "the overloads take & and &&"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "Rvalues prefer &&; lvalues take & or const&. std::move of a const object gives a const rvalue, which cannot bind to std::string&& and falls back to const&, or fails to compile without one.",
+   "results": {
+    "3.1": "!CE",
+    "4.1": "!CE",
+    "0.0": "const&",
+    "0.1": "&",
+    "1.0": "&&",
+    "1.1": "&&",
+    "2.0": "&&",
+    "2.1": "&&",
+    "3.0": "const&",
+    "4.0": "const&"
+   }
+  },
+  {
+   "id": "forward-wrap",
+   "course": "modern",
+   "topic": "Forwarding references",
+   "difficulty": 3,
+   "question": "What does this print?",
+   "body": [
+    "void g(int&) { std::cout << 'L'; }",
+    "void g(int&&) { std::cout << 'R'; }",
+    "template <class T> void wrap(T&& a) {",
+    "    {{pass}}",
+    "}"
+   ],
+   "main": [
+    "    int x = 0;",
+    "    {{arg}}"
+   ],
+   "switches": [
+    {
+     "name": "pass",
+     "label": "what the wrapper passes on",
+     "values": [
+      {
+       "v": "g(a);",
+       "say": "the wrapper passes a by name"
+      },
+      {
+       "v": "g(std::move(a));",
+       "say": "the wrapper uses std::move"
+      },
+      {
+       "v": "g(std::forward<T>(a));",
+       "say": "the wrapper uses std::forward<T>"
+      }
+     ]
+    },
+    {
+     "name": "arg",
+     "label": "what the caller passes",
+     "values": [
+      {
+       "v": "wrap(x);",
+       "say": "the caller passes an lvalue"
+      },
+      {
+       "v": "wrap(1);",
+       "say": "the caller passes an rvalue"
+      }
+     ]
+    }
+   ],
+   "names": {},
+   "explain": "Inside the wrapper, a has a name, so it is always an lvalue. std::move turns it into an rvalue unconditionally; std::forward<T> restores whatever the caller passed.",
+   "results": {
+    "0.0": "L",
+    "0.1": "L",
+    "1.0": "R",
+    "1.1": "R",
+    "2.0": "L",
+    "2.1": "R"
+   }
+  }
+ ]
+}
