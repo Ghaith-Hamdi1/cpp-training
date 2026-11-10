@@ -1,6 +1,8 @@
 package com.cppquiz
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -8,7 +10,16 @@ import org.json.JSONObject
 data class Node(
     val id: String, val title: String, val intro: List<String>, val items: List<String>,
     val cardIds: List<String> = emptyList(),
+    /** For authored lessons: explain steps and items in their order. Empty means intro, then items. */
+    val steps: List<NodeStep> = emptyList(),
+    val boss: Boolean = false,
 )
+
+/** One step of an authored lesson: an explanation (with optional code) or an item id. */
+data class NodeStep(val info: String? = null, val code: String? = null, val item: String? = null)
+
+/** A course: an ordered list of chapters (its sections). */
+data class Course(val id: String, val title: String, val blurb: String, val chapterIds: List<String>)
 
 /** A CppQuiz.org puzzle: [result] is OK (it prints [answer]), CE, UD (undefined) or US (unspecified). */
 data class Puzzle(
@@ -25,7 +36,7 @@ data class Deeper(val title: String, val rows: List<String>)
 /** A recap flashcard from a lesson's cheat sheet. */
 data class RecapCard(val id: String, val question: String, val answer: String)
 
-data class Chapter(val id: String, val title: String, val nodes: List<Node>, val ready: Boolean)
+data class Chapter(val id: String, val title: String, val nodes: List<Node>, val ready: Boolean, val course: String = "", val desc: String = "")
 
 /**
  * The course. Chapters, nodes and questions come from assets/content.json, generated from the site by
@@ -42,9 +53,21 @@ object Content {
     var puzzleLicense = PuzzleLicense("", "", "", "", ""); private set
     private var sections: Map<String, Pair<String, List<Triple<String, String, String>>>> = emptyMap()
 
-    val readyChapters: List<Chapter> get() = chapters.filter { it.ready }
+    var courses: List<Course> = emptyList(); private set
+
+    /** The course the Learn tab shows; set by MainActivity from the saved choice. */
+    var currentCourse by androidx.compose.runtime.mutableStateOf("fundamentals")
+
+    fun course(id: String): Course? = courses.firstOrNull { it.id == id }
+    fun chaptersOf(courseId: String): List<Chapter> = chapters.filter { it.course == courseId }
+    fun courseOf(nodeId: String): String? = chapterOf(nodeId)?.course
+
+    /** The chapters of the current course. */
+    val readyChapters: List<Chapter> get() = chaptersOf(currentCourse).ifEmpty { chapters.filter { it.ready } }
+    /** Every node of every course, for practice and reviews. */
+    val allNodes: List<Node> get() = chapters.flatMap { it.nodes }
     val readyNodes: List<Node> get() = readyChapters.flatMap { it.nodes }
-    val allReadyItems: List<String> get() = readyNodes.flatMap { it.items }
+    val allItems: List<String> get() = allNodes.flatMap { it.items }
 
     fun question(id: String): Question = questionById.getValue(id)
     fun build(id: String): BuildExercise? = buildById[id]
@@ -124,13 +147,28 @@ object Content {
             val nodes = c.getJSONArray("nodes")
             var list = (0 until nodes.length()).map { ni ->
                 val n = nodes.getJSONObject(ni)
+                val st = n.optJSONArray("steps")
                 Node(
                     n.getString("id"), n.getString("title"), n.getJSONArray("intro").strings(),
                     n.getJSONArray("items").strings(), n.getJSONArray("cards").strings(),
+                    steps = if (st == null) emptyList() else (0 until st.length()).map { k ->
+                        val o = st.getJSONObject(k)
+                        NodeStep(o.optString("info").ifEmpty { null }, o.optString("code").ifEmpty { null }, o.optString("item").ifEmpty { null })
+                    },
+                    boss = n.optBoolean("boss"),
                 )
             }
-            if (c.getString("id") == "classes") list = list + virtualNodes
-            Chapter(c.getString("id"), c.getString("title"), list, c.getBoolean("ready"))
+            Chapter(c.getString("id"), c.getString("title"), list, c.getBoolean("ready"), c.optString("course"), c.optString("desc"))
+        }.toMutableList().also { list ->
+            // The virtual-functions deep dive closes the classes course.
+            val n = list.count { it.course == "classes" }
+            list.add(list.indexOfLast { it.course == "classes" } + 1, Chapter("c-virtual", "${n + 1}. Inheritance and virtual", virtualNodes, true, "classes", "Dynamic dispatch, slicing, override pitfalls and the vtable."))
+        }
+        val cs = root.getJSONArray("courses")
+        courses = (0 until cs.length()).map { cs.getJSONObject(it) }.map { o ->
+            val ids = o.getJSONArray("chapters").strings().toMutableList()
+            if (o.getString("id") == "classes") ids += "c-virtual"
+            Course(o.getString("id"), o.getString("title"), o.getString("blurb"), ids)
         }
     }
 

@@ -1,0 +1,203 @@
+{
+  "id": "fundamentals",
+  "title": "C++ Fundamentals",
+  "blurb": "Expressions, types, pointers, references and functions, the rules that trip people up.",
+  "sections": [
+    {
+      "id": "f-expr",
+      "title": "Types and expressions",
+      "desc": "Integer division, conversions, overflow and initialization rules.",
+      "lessons": [
+        {
+          "id": "f-arith",
+          "title": "Integer arithmetic",
+          "steps": [
+            { "t": "explain", "text": "The type of an expression comes from its **operands**, never from where the result goes. `7 / 2` is integer division even when you store it in a `double`.", "code": ["double d = 7 / 2;  // 3.0, not 3.5"] },
+            { "t": "explain", "text": "Integer division **truncates toward zero**, and `%` keeps the sign of the left operand, so `a / b * b + a % b == a` always holds." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["double d = 7 / 2;", "std::cout << d;"], "options": ["3", "3.5", "4", "3.0"], "answer": 0, "check": true,
+              "why": "`7 / 2` is computed in `int` first, giving 3, and only then converted to `double`. Printing a `double` holding 3 shows `3`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::cout << -7 / 2 << ' ' << -7 % 2;"], "options": ["-3 -1", "-4 1", "-3 1", "-4 -1"], "answer": 0, "check": true,
+              "why": "Division truncates toward zero, so `-7 / 2` is -3. The remainder satisfies `-3 * 2 + r == -7`, so it is -1." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::cout << 1 / 2 * 4.0 << ' ' << 4.0 * 1 / 2;"], "options": ["0 2", "2 2", "0 0", "2 0"], "answer": 0, "check": true,
+              "why": "Operators of equal precedence run left to right. `1 / 2` is integer division (0) before the `4.0` ever appears. In the second, `4.0 * 1` is already a `double`, so the division is exact." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a = -7, b = 3;", "std::cout << a / b * b + a % b;"], "options": ["-7", "-6", "-9", "-8"], "answer": 0, "check": true,
+              "why": "The language guarantees `a / b * b + a % b == a` whenever `a / b` is representable, whatever the signs." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::cout << 'a' + 1;"], "options": ["98", "b", "a1", "It does not compile"], "answer": 0, "check": true,
+              "why": "`'a'` is promoted to `int` (97) before the addition, so the result is the `int` 98, and `<<` prints it as a number." },
+            { "t": "tf", "q": "`sizeof(int)` is 4 bytes on every platform the C++ standard allows.", "answer": false,
+              "why": "The standard only requires `int` to be at least 16 bits. 4 bytes is common, not guaranteed. Use `std::int32_t` when the width matters." }
+          ]
+        },
+        {
+          "id": "f-convert",
+          "title": "Signed, unsigned and overflow",
+          "steps": [
+            { "t": "explain", "text": "When a signed and an unsigned operand of the same rank meet, the **signed one is converted to unsigned**. A negative value becomes a huge positive one." },
+            { "t": "explain", "text": "Unsigned arithmetic wraps around by definition. **Signed overflow is undefined behavior**: the compiler may assume it never happens." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int i = -1;", "unsigned u = 1;", "std::cout << (i < u);"], "options": ["0", "1", "It does not compile", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "`i` is converted to `unsigned`, becoming 4294967295 on a 32-bit `unsigned`, which is not less than 1. Compilers warn about this comparison." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["unsigned char c = 255;", "c = c + 1;", "std::cout << int(c);"], "options": ["0", "256", "-1", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "`c + 1` is computed in `int` (256), then stored back into an `unsigned char`, which keeps the value modulo 256: 0. No overflow is involved." },
+            { "t": "mcq", "kind": "concept", "q": "With `int x = INT_MAX;`, which expression is undefined behavior?", "options": ["x + 1", "unsigned(x) + 1", "x - 1", "x / -1"], "answer": 0,
+              "why": "Signed overflow is undefined. `unsigned(x) + 1` wraps legally, `x - 1` stays in range, and `INT_MAX / -1` is `-INT_MAX`, which fits." },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong with this loop?", "code": ["std::vector<int> v = get();", "for (int i = 0; i < v.size() - 1; ++i)", "    use(v[i], v[i + 1]);"], "options": ["If v is empty, v.size() - 1 wraps to a huge value and the loop reads out of bounds", "v[i + 1] always reads past the end", "The loop skips the first element", "Nothing, it visits every adjacent pair"], "answer": 0,
+              "why": "`size()` is unsigned, so `0 - 1` wraps around instead of giving -1. Write `i + 1 < v.size()` instead." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["short a = 30000, b = 30000;", "int sum = a + b;", "std::cout << sum;"], "options": ["60000", "-5536", "Undefined behavior", "It does not compile"], "answer": 0, "check": true,
+              "why": "Both `short` operands are promoted to `int` before the addition, so there is no overflow: the `int` result is 60000." },
+            { "t": "tf", "q": "A compiler may delete the check in `if (x + 1 < x)` when `x` is an `int`.", "answer": true,
+              "why": "Because signed overflow is undefined, the compiler may assume `x + 1 > x` always and remove the branch. That is why overflow checks must be written before the arithmetic." }
+          ]
+        },
+        {
+          "id": "f-init",
+          "title": "Initialization",
+          "steps": [
+            { "t": "explain", "text": "Braces **forbid narrowing**: `int x{3.9};` is a compile error, while `int x = 3.9;` silently truncates to 3." },
+            { "t": "explain", "text": "A local variable you never initialize holds an **indeterminate value**; reading it is undefined behavior. Globals and `static` locals start at zero." },
+            { "t": "mcq", "kind": "compile", "q": "Which line does **not** compile?", "code": ["int a = 3.9;   // (1)", "int b(3.9);    // (2)", "int c{3.9};    // (3)", "int d = {3};   // (4)"], "options": ["(3)", "(1)", "(2)", "(4)"], "answer": 0,
+              "why": "Only brace initialization rejects narrowing conversions. (1) and (2) compile with a warning at most and store 3; (4) is fine because 3 is an `int`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::vector<int> a(3, 5);", "std::vector<int> b{3, 5};", "std::cout << a.size() << b.size();"], "options": ["32", "22", "33", "23"], "answer": 0, "check": true,
+              "why": "Parentheses call the (count, value) constructor: three 5s. Braces prefer the `initializer_list` constructor: two elements, 3 and 5." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["auto a = {1, 2, 3};", "auto b{4};", "std::cout << a.size() << ' ' << b;"], "options": ["3 4", "3 1", "1 4", "It does not compile"], "answer": 0, "check": true,
+              "why": "`auto a = {...}` deduces `std::initializer_list<int>`. Since C++17, `auto b{4}` with a single element deduces plain `int`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int counter() {", "    static int n;", "    return ++n;", "}", "", "int main() {", "    counter();", "    counter();", "    std::cout << counter();", "}"], "options": ["3", "1", "0", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "A `static` local is zero-initialized once and keeps its value between calls: 1, 2, then 3." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int x = 5;", "int main() {", "    int x = x + 1;", "    std::cout << x;", "}"], "options": ["Undefined behavior: x is read before it is initialized", "6", "5", "It does not compile"], "answer": 0,
+              "why": "A name is in scope right after its declarator, before its initializer. So `x + 1` reads the new, uninitialized local `x`, not the global." },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong with this function?", "code": ["int sum(const std::vector<int>& v) {", "    int total;", "    for (int x : v) total += x;", "    return total;", "}"], "options": ["total is never initialized, so the result is undefined", "v should be passed by value", "The loop must use an index", "x should be a reference"], "answer": 0,
+              "why": "A local `int` without an initializer holds garbage. Write `int total = 0;`, or use `std::accumulate`." },
+            { "t": "build", "q": "Declare a constant `pi` of type `double`, using **brace** initialization.", "answer": ["const", "double", "pi{3.14159};"], "extra": ["auto&", "int"],
+              "why": "`const double pi{3.14159};` Braces protect against narrowing, and `const` stops later writes." }
+          ]
+        },
+        { "id": "f-expr-boss", "title": "Challenge: types", "boss": [24, 26, 153, 288] }
+      ]
+    },
+    {
+      "id": "f-ptr",
+      "title": "Pointers and references",
+      "desc": "Aliasing, re-pointing, arrays that decay and memory you own.",
+      "lessons": [
+        {
+          "id": "f-alias",
+          "title": "References and pointers",
+          "steps": [
+            { "t": "explain", "text": "A **reference** is another name for an existing object. It is bound once and never re-bound: assigning to it assigns to the object." },
+            { "t": "explain", "text": "A **pointer** is an object holding an address. It can be re-pointed, can be null, and `*p` names the object it points to." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a = 1, b = 2;", "int& r = a;", "r = b;", "b = 3;", "std::cout << a << r;"], "options": ["22", "33", "23", "13"], "answer": 0, "check": true,
+              "why": "`r = b` copies the value 2 into `a`; it does not make `r` refer to `b`. Changing `b` later has no effect on `a`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a = 1, b = 2;", "int* p = &a;", "int* q = p;", "q = &b;", "*q = 5;", "std::cout << a << b << *p;"], "options": ["151", "551", "155", "111"], "answer": 0, "check": true,
+              "why": "`q` is a copy of the pointer, so re-pointing it leaves `p` on `a`. `*q = 5` writes to `b`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a = 1, b = 2;", "int* p = &a;", "int** pp = &p;", "*pp = &b;", "**pp += 10;", "std::cout << a << ' ' << b << ' ' << *p;"], "options": ["1 12 12", "11 2 11", "1 12 1", "11 12 12"], "answer": 0, "check": true,
+              "why": "`*pp` is `p` itself, so `*pp = &b` re-points `p` to `b`. Then `**pp` is `b`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["void swap(int a, int b) { int t = a; a = b; b = t; }", "", "int main() {", "    int x = 1, y = 2;", "    swap(x, y);", "    std::cout << x << y;", "}"], "options": ["12", "21", "11", "It does not compile"], "answer": 0, "check": true,
+              "why": "The parameters are copies. Swapping the copies leaves `x` and `y` untouched. Taking `int&` parameters would swap the originals." },
+            { "t": "mcq", "kind": "compile", "q": "Which line does **not** compile?", "code": ["int x = 1;", "const int* a = &x;   // (1)", "int* const b = &x;   // (2)", "*a = 2;              // (3)", "*b = 3;              // (4)"], "options": ["(3)", "(1)", "(2)", "(4)"], "answer": 0,
+              "why": "Read right to left: `a` is a pointer to `const int`, so `*a` is read-only. `b` is a const pointer, which cannot move, but `*b` can be written." },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong here?", "code": ["std::vector<int> v{1, 2, 3};", "int& first = v[0];", "v.push_back(4);", "std::cout << first;"], "options": ["push_back may reallocate, so first refers to freed memory", "v[0] cannot be bound to a reference", "push_back invalidates only end()", "Nothing, it prints 1"], "answer": 0,
+              "why": "When a vector grows past its capacity it moves its elements to a new buffer. Every reference, pointer and iterator into the old buffer dangles." },
+            { "t": "build", "q": "Make `alias` a **reference** to the `int` named `x`.", "answer": ["int&", "alias", "= x;"], "extra": ["int*", "&x;"],
+              "why": "`int& alias = x;` A reference must be initialized, and from then on `alias` and `x` name the same object." }
+          ]
+        },
+        {
+          "id": "f-arrays",
+          "title": "Arrays and pointer arithmetic",
+          "steps": [
+            { "t": "explain", "text": "In most expressions an array **decays** to a pointer to its first element. `sizeof` and `&` are the exceptions." },
+            { "t": "explain", "text": "`p + 1` moves by one **element**, not one byte, and `a[i]` is defined as `*(a + i)`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a[] = {10, 20, 30, 40};", "int* p = a + 1;", "std::cout << p[1] << ' ' << *(p - 1);"], "options": ["30 10", "20 10", "30 20", "40 20"], "answer": 0, "check": true,
+              "why": "`p` points at `a[1]`, so `p[1]` is `a[2]` (30) and `*(p - 1)` is `a[0]` (10)." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a[5] = {1, 2};", "std::cout << a[4] << sizeof(a) / sizeof(a[0]);"], "options": ["05", "02", "25", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "Elements without an initializer in a braced list are zero-initialized, so `a[4]` is 0. The array still has 5 elements." },
+            { "t": "mcq", "kind": "output", "q": "On a 64-bit machine, what does this print?", "code": ["void f(int a[10]) {", "    std::cout << sizeof(a) / sizeof(int);", "}", "", "int main() {", "    int a[10];", "    f(a);", "}"], "options": ["2", "10", "1", "It does not compile"], "answer": 0, "check": true,
+              "why": "An array parameter is really a pointer: `int a[10]` means `int* a`. `sizeof` gives the pointer's 8 bytes, divided by 4. Pass `std::span` or `std::array&` to keep the size." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int a[3] = {1, 2, 3};", "int* p = a;", "*p++ += 10;", "std::cout << a[0] << *p;"], "options": ["112", "113", "212", "111"], "answer": 0, "check": true,
+              "why": "Postfix `++` binds tighter than `*`, but returns the old pointer: `*(p++) += 10` adds to `a[0]` and leaves `p` at `a[1]`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::cout << sizeof(\"abc\") << std::strlen(\"abc\");"], "options": ["43", "33", "34", "44"], "answer": 0, "check": true,
+              "why": "A string literal is an array of `const char` that includes the terminating `'\\0'`, so its `sizeof` is 4. `strlen` stops before the terminator." },
+            { "t": "tf", "q": "`2[a]` compiles and names the same element as `a[2]`.", "answer": true,
+              "why": "`a[i]` is defined as `*(a + i)`, and addition commutes, so `2[a]` is `*(2 + a)`. Legal, and a good way to confuse reviewers." },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong with this loop?", "code": ["int a[3] = {1, 2, 3};", "int sum = 0;", "for (int i = 0; i <= 3; ++i) sum += a[i];"], "options": ["It reads a[3], past the end: undefined behavior", "sum overflows", "It skips a[0]", "Nothing"], "answer": 0,
+              "why": "Valid indices are 0 to 2. Reading `a[3]` is out of bounds; the program may print garbage, crash, or seem fine. Range-for avoids the mistake." }
+          ]
+        },
+        {
+          "id": "f-lifetime",
+          "title": "Lifetime and dynamic memory",
+          "steps": [
+            { "t": "explain", "text": "Every `new` needs exactly one `delete`, and `new[]` pairs with `delete[]`. In modern C++ you rarely write either: containers and smart pointers do it." },
+            { "t": "explain", "text": "A local object dies at the end of its scope. Any pointer or reference to it **dangles** after that." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T()  { std::cout << 'c'; }", "    ~T() { std::cout << 'd'; }", "};", "", "int main() {", "    T* p = new T;", "    T t;", "}"], "options": ["ccd", "ccdd", "cdc", "cc"], "answer": 0, "check": true,
+              "why": "Both objects are constructed, but only `t` is destroyed when `main` ends. The heap object is never deleted, so its destructor never runs: a leak." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T()  { std::cout << 'c'; }", "    ~T() { std::cout << 'd'; }", "};", "", "int main() {", "    T* p = new T[2];", "    delete[] p;", "}"], "options": ["ccdd", "cdcd", "cd", "cc"], "answer": 0, "check": true,
+              "why": "`new T[2]` constructs both elements first; `delete[]` destroys every element, in reverse order." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    ~T() { std::cout << 'd'; }", "};", "", "T make() { return T{}; }", "", "int main() {", "    const T& r = make();", "    std::cout << 'x';", "}"], "options": ["xd", "dxd", "dx", "x"], "answer": 0, "check": true,
+              "why": "Binding a temporary to a `const&` extends its lifetime to the reference's scope, so it dies after `x` is printed. Guaranteed elision means no extra copy is destroyed." },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong with this function?", "code": ["int* make() {", "    int x = 42;", "    return &x;", "}"], "options": ["It returns the address of a local that dies at return", "It leaks x", "It must return int&", "Nothing, x lives on the heap"], "answer": 0,
+              "why": "`x` is destroyed when `make` returns; the caller gets a dangling pointer. Return the value itself, or a `std::unique_ptr<int>`." },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong here?", "code": ["int* a = new int[10];", "// ... use a ...", "delete a;"], "options": ["Memory from new[] must be freed with delete[]: undefined behavior", "delete must be called twice", "It leaks nine ints but is otherwise fine", "Nothing"], "answer": 0,
+              "why": "Mixing `new[]` with `delete` is undefined behavior, not merely a small leak. Use `std::vector<int>` and the question disappears." },
+            { "t": "tf", "q": "`delete nullptr;` is undefined behavior.", "answer": false,
+              "why": "Deleting a null pointer is defined to do nothing. Deleting the same non-null pointer twice is what is undefined." },
+            { "t": "mcq", "kind": "concept", "q": "What does `int* p = new int(1); p = new int(2); delete p;` do?", "options": ["Leaks the first int and frees the second", "Frees both ints", "Frees the first int and leaks the second", "Deletes the same int twice"], "answer": 0,
+              "why": "Re-pointing `p` loses the only address of the first allocation, so it can never be freed." }
+          ]
+        },
+        { "id": "f-ptr-boss", "title": "Challenge: pointers", "boss": [9, 38, 265, 293] }
+      ]
+    },
+    {
+      "id": "f-fn",
+      "title": "Functions and casts",
+      "desc": "Overload resolution, argument passing, const and the four casts.",
+      "lessons": [
+        {
+          "id": "f-overload",
+          "title": "Overloads and argument passing",
+          "steps": [
+            { "t": "explain", "text": "Overload resolution ranks conversions: **exact match** beats **promotion** (`char` to `int`, `float` to `double`), which beats any other **conversion**. A tie is a compile error." },
+            { "t": "explain", "text": "Pass small values **by value**, large read-only objects **by `const&`**, and use `&` only when the function must change the caller's object." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["void f(int)    { std::cout << \"int \"; }", "void f(double) { std::cout << \"double \"; }", "", "int main() {", "    f('a');", "    f(1.0f);", "}"], "options": ["int double ", "int int ", "double double ", "It does not compile"], "answer": 0, "check": true,
+              "why": "`char` to `int` and `float` to `double` are promotions, which beat the plain conversions to the other overload." },
+            { "t": "mcq", "kind": "compile", "q": "What happens with this call?", "code": ["void f(int)    { }", "void f(double) { }", "", "int main() {", "    f(1L);", "}"], "options": ["It does not compile: the call is ambiguous", "It calls f(int)", "It calls f(double)", "It is undefined behavior"], "answer": 0, "check": true,
+              "why": "`long` to `int` and `long` to `double` are both plain conversions of equal rank, so neither overload is better." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["void f(int&)       { std::cout << 'L'; }", "void f(const int&) { std::cout << 'C'; }", "", "int main() {", "    int x = 1;", "    const int y = 2;", "    f(x); f(y); f(3);", "}"], "options": ["LCC", "LLC", "CCC", "It does not compile"], "answer": 0, "check": true,
+              "why": "A non-const lvalue prefers `int&`. A const object and a temporary can only bind to `const int&`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["void add(std::vector<int> v) { v.push_back(4); }", "", "int main() {", "    std::vector<int> v{1, 2, 3};", "    add(v);", "    std::cout << v.size();", "}"], "options": ["3", "4", "0", "It does not compile"], "answer": 0, "check": true,
+              "why": "The vector is copied into the parameter; the function grows the copy, which is destroyed at return." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["void f(int a, int b = 10) { std::cout << a + b; }", "void f(int a) { std::cout << a; }", "", "int main() {", "    f(1, 2);", "}"], "options": ["3", "1", "It does not compile", "12"], "answer": 0, "check": true,
+              "why": "With two arguments only the first overload is viable, so the call is fine. A call `f(1)` would be ambiguous, but it is never made." },
+            { "t": "tf", "q": "Two functions can be overloaded on their return type alone.", "answer": false,
+              "why": "The return type is not part of overload resolution: `int f();` and `double f();` in the same scope is a redeclaration error." },
+            { "t": "build", "q": "Declare a function `count` that takes a `std::string` **without copying it** and **without being able to change it**, returning `int`.", "answer": ["int", "count(const std::string&", "s);"], "extra": ["count(std::string&", "count(std::string"],
+              "why": "`int count(const std::string& s);` The reference avoids the copy and `const` promises the caller nothing changes." }
+          ]
+        },
+        {
+          "id": "f-casts",
+          "title": "const and casts",
+          "steps": [
+            { "t": "explain", "text": "`static_cast` performs conversions the language already allows, such as `double` to `int`. `const_cast` removes `const` only where the object itself was not const. `reinterpret_cast` reinterprets bits and is rarely right." },
+            { "t": "explain", "text": "Writing through `const_cast` to an object that was **defined** `const` is undefined behavior." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["double d = 3.99;", "std::cout << static_cast<int>(d) << ' ' << static_cast<int>(-d);"], "options": ["3 -3", "4 -4", "3 -4", "4 -3"], "answer": 0, "check": true,
+              "why": "Floating to integer conversion truncates toward zero for both signs. Use `std::round` or `std::floor` when you mean something else." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int x = 300;", "std::cout << int(static_cast<unsigned char>(x));"], "options": ["44", "300", "255", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "Converting to an unsigned type keeps the value modulo 2^8: 300 - 256 = 44." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::cout << std::boolalpha << (0.1 + 0.2 == 0.3);"], "options": ["false", "true", "0", "It does not compile"], "answer": 0, "check": true,
+              "why": "0.1 and 0.2 are not exact in binary floating point; their sum is 0.30000000000000004. Compare with a tolerance instead." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["bool b = true;", "std::cout << b + b;"], "options": ["2", "1", "true", "truetrue"], "answer": 0, "check": true,
+              "why": "`bool` is promoted to `int` (1) in arithmetic, so the sum is the `int` 2." },
+            { "t": "mcq", "kind": "concept", "q": "What happens here?", "code": ["const int limit = 10;", "int* p = const_cast<int*>(&limit);", "*p = 20;"], "options": ["Undefined behavior: limit was defined const", "limit becomes 20", "It does not compile", "The write is silently ignored"], "answer": 0,
+              "why": "`const_cast` compiles, but modifying an object that was defined `const` is undefined. The compiler may even have replaced `limit` with 10 everywhere." },
+            { "t": "mcq", "kind": "compile", "q": "Which cast does **not** compile?", "code": ["double d = 1.5;", "int i = static_cast<int>(d);              // (1)", "int* p = static_cast<int*>(&d);           // (2)", "void* v = static_cast<void*>(&d);         // (3)", "double* q = static_cast<double*>(v);      // (4)"], "options": ["(2)", "(1)", "(3)", "(4)"], "answer": 0,
+              "why": "`static_cast` cannot convert between unrelated pointer types. Going through `void*`, as in (3) and (4), is allowed." },
+            { "t": "tf", "q": "In `int* const p = &x;`, you may write `*p = 5;`.", "answer": true,
+              "why": "`p` itself is const, so it cannot point elsewhere, but the `int` it points to is not const." }
+          ]
+        },
+        { "id": "f-fn-boss", "title": "Challenge: functions", "boss": [1, 3, 37, 125, 159] }
+      ]
+    }
+  ]
+}

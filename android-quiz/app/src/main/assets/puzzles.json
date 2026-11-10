@@ -44,6 +44,15 @@
    "explanation": "The question is which of `I`, `J`, and `K` get incremented. This depends both on operator precedence, evaluation order and short-circuiting. All of these are defined in §[expr.log.or].\n\nFirst, precedence. Operator precedence is not actually spelled out anywhere, but you can infer from the syntax below that `&&` (*logical-and-expression*) has higher precedence than `||` (*logical-or-expression*).\n\n> *logical-or-expression*:\n>\n> &nbsp;&nbsp; *logical-and-expression*\n>\n> &nbsp;&nbsp; *logical-or-expression* || *logical-and-expression*\n\nSo `(++I || ++J && ++K)` will be equal to `(++I || (++J && ++K))`.\n\nNext, evaluation order and short-circuiting:\n\n> Unlike `|`, `||` guarantees left-to-right evaluation; moreover, the second operand is not evaluated if the first operand evaluates to `true`.\n\nSo we first evaluate `++I`, which is `2`. This evaluates to `true`, so the second operand (`++J && ++K`) is never evaluated, and `J` and `K` do not get incremented.\n\nThe result of that entire expression is `true`, and `1` is printed. We then print `I`, `J` and `K`, which now hold `2`, `1` and `1`, respectively."
   },
   {
+   "id": 9,
+   "difficulty": 1,
+   "result": "OK",
+   "answer": "428",
+   "code": "int f(int &a, int &b) {\n  a = 3;\n  b = 4;\n  return a + b;\n}\n\nint main() {\n  int a = 1;\n  int b = 2;\n  int c = f(a, a);\n  std::cout << a << b << c;\n}",
+   "hint": "Aliasing...",
+   "explanation": "When `f()` is called with `a` as both parameters, both arguments refer to the same variable. This is known as aliasing. First, `a` is set to `3`, then `a` is set to `4`, then `4 + 4` is returned. `b` is never modified."
+  },
+  {
    "id": 38,
    "difficulty": 2,
    "result": "OK",
@@ -53,13 +62,76 @@
    "explanation": "According to §[dcl.type.decltype]¶1 in the standard:\n\n> For an expression `E`, the type denoted by `decltype(E)` is defined as follows:\n>\n> — if `E` is an unparenthesized *id-expression* naming a structured binding (§[dcl.struct.bind]), `decltype(E)` is the referenced type as given in the specification of the structured binding declaration;\n>\n> — otherwise, if `E` is an unparenthesized *id-expression* naming a non-type *template-parameter* (§[temp.param]), `decltype(E)` is the type of the *template-parameter* after performing any necessary type deduction (§[dcl.spec.auto], §[dcl.type.class.deduct]);\n>\n> — otherwise, if `E` is an unparenthesized *id-expression* or an unparenthesized class member access (§[expr.ref]), `decltype(E)` is the type of the entity named by `E`. If there is no such entity, the program is ill-formed;\n>\n> — otherwise, if `E` is an xvalue, `decltype(E)` is `T&&`, where `T` is the type of `E`;\n>\n> — otherwise, if `E` is an lvalue, `decltype(E)` is `T&`, where `T` is the type of `E`;\n>\n> — otherwise, `decltype(E)` is the type of `E`.\n\nBecause `a` is encapsulated in parentheses, it doesn't qualify for the first three cases, it is treated as an lvalue, therefore `b`'s type is `int&`, not `int`."
   },
   {
-   "id": 8,
+   "id": 265,
    "difficulty": 1,
    "result": "OK",
-   "answer": "A",
-   "code": "class A {\npublic:\n  virtual void f() { std::cout << \"A\"; }\n};\n\nclass B : public A {\npublic:\n  void f() { std::cout << \"B\"; }\n};\n\nvoid g(A a) { a.f(); }\n\nint main() {\n  B b;\n  g(b);\n}",
-   "hint": "What is the dynamic type of `a` in `void g(A a)`?",
-   "explanation": "`g(A a)` takes an object of type `A` by value, not by reference or pointer. This means that `A`'s copy constructor is called on the object passed to `g()` (no matter if the object we passed was of type `B`), and we get a brand new object of type `A` inside `g()`. This is commonly referred to as slicing."
+   "answer": "1",
+   "code": "void f(char*&&) { std::cout << 1; }\nvoid f(char*&) { std::cout << 2; }\n\nint main() {\n    char c = 'a';\n    f(&c);\n}",
+   "hint": "`c` is an lvalue `char`. `&c` is a pointer to `c`, but is that pointer itself an lvalue or an rvalue?",
+   "explanation": "`c` is an lvalue `char`. `&c` returns a pointer to the lvalue `c`, but that pointer itself is an rvalue, since it's just a nameless temporary returned from `operator&`. §[expr.unary.op]¶3:\n\n> The operand of the unary `&` operator shall be an lvalue of some type T. The result is a prvalue.\n\nThe first overload of `f` takes an rvalue reference to `char *`, the second takes an lvalue reference to `char*`. Since the pointer is an rvalue, the first overload is selected, and `1` is printed."
+  },
+  {
+   "id": 293,
+   "difficulty": 2,
+   "result": "OK",
+   "answer": "1",
+   "code": "int main(int argc, char* argv[]) {\n    std::cout << (argv[argc] == nullptr);\n}",
+   "hint": "There is no bug in this program, the programmer is supposed to be able to do this.",
+   "explanation": "You might think we access an out-of-bounds array element and the program behaviour is undefined, but §[basic.start.main]¶2 explicitly states:\n\n> The value of `argv[argc]` shall be 0."
+  },
+  {
+   "id": 1,
+   "difficulty": 2,
+   "result": "OK",
+   "answer": "1",
+   "code": "template <class T> void f(T &i) { std::cout << 1; }\n\ntemplate <> void f(const int &i) { std::cout << 2; }\n\nint main() {\n  int i = 42;\n  f(i);\n}",
+   "hint": "What exactly will be the deduced parameter type in the primary template? Is that a better or a worse match than the explicit specialization for the call `f(i)`?",
+   "explanation": "There are two alternatives for the call to `f` here, the primary function template, and the explicit specialization. So we need overload resolution to figure out which one to call.\n\nOverload resolution when function templates are involved works like this (summarized from §[temp.over]¶1):\n- Do type deduction (or check explicit template arguments) for all function templates.\n- Add all function templates where this succeeded to the set of candidate functions.\n- Add all non-template functions of the same name to the set of candidate functions (there are none in this question).\n- Do overload resolution on the candidates and pick the best viable function.\n\nWe start with type deduction:\n\n- For the primary template, `T` is deduced from the call `f(i)` as `int`, and the parameter type is `int &`.\n- For the explicit specialization, the parameter type is `const int&`.\n\nOverload resolution now has to find a conversion sequence from the argument `i` to each of the parameter types `int &` and `const int &`, and if one conversion sequence is better, that's the one that's chosen. If neither is better than the other, the call is ill-formed.\n\nBoth `int &` and `const int &` can bind directly to `i`, so no conversion is needed in either case. So far there's a tie, but §[over.ics.rank]¶3.2.6 has the answer:\n\n> Standard conversion sequence `S1` is a better conversion sequence than standard conversion sequence `S2` if\n>\n> — (...)\n>\n> — `S1` and `S2` include reference bindings (§[dcl.init.ref]), and the types to which the references refer are the same type except for top-level cv-qualifiers, and the type to which the reference initialized by `S2` refers is more cv-qualified than the type to which the reference initialized by `S1` refers.\n\nThe types to which the references refer are `int` for S1 and `const int` for S2. Those are indeed the same types except for top-level cv-qualifiers, and `const int` is indeed more cv-qualified than `int`, so S1 is a better conversion sequence and the primary function template is the best viable function.\n\nThe primary function template is thus called, and `1` is printed."
+  },
+  {
+   "id": 3,
+   "difficulty": 1,
+   "result": "CE",
+   "answer": "",
+   "code": "void f(int) { std::cout << 1; }\nvoid f(unsigned) { std::cout << 2; }\n\nint main() {\n  f(-2.5);\n}",
+   "hint": "What are the ranks of the conversions \"double => int\" and \"double => unsigned int\"?\nIs one better than the other?",
+   "explanation": "This overload is ambiguous. Why?\n\nThere are two viable functions for the call `f(-2.5)`. For the compiler to select one, one of them needs to be better than the other, or the program is ill-formed. In our case, they are equally good, making the program ill-formed.\n\nAccording to §[over.match.best] in the standard, a viable one-argument function is better than another if the conversion sequence for the argument is better. So why isn't the int conversion sequence better than the unsigned conversion sequence, given that the double is signed?\n\nAll conversions are given a rank, and both \"double => int\" and \"double => unsigned int\" are of type \"floating-integral conversion\", which has rank \"conversion\". See Table 19 in the standard and §[conv.fpint]. Since they have the same rank, no conversion is better than the other, and the program is ill-formed."
+  },
+  {
+   "id": 37,
+   "difficulty": 1,
+   "result": "OK",
+   "answer": "01",
+   "code": "int main() {\n  int a = 0;\n  decltype(a) b = a;\n  b++;\n  std::cout << a << b;\n}",
+   "hint": "What type is `decltype(a)`?",
+   "explanation": "According to §[dcl.type.decltype]¶1.3 in the standard:\n\n> For an expression `E`, the type denoted by `decltype(E)` is defined as follows:\n>\n> — (...)\n>\n> — otherwise, if `E` is an unparenthesized *id-expression* (...), `decltype(E)` is the type of the entity named by `E`.\n\nThe type of `a` is `int`, so the type of `b` is also `int`."
+  },
+  {
+   "id": 125,
+   "difficulty": 2,
+   "result": "OK",
+   "answer": "112",
+   "code": "template <class T> void f(T) {\n  static int i = 0;\n  std::cout << ++i;\n}\n\nint main() {\n  f(1);\n  f(1.0);\n  f(1);\n}",
+   "hint": "How many different instantiations of `f` will exist?",
+   "explanation": "§[temp.fct.spec.general]¶2:\n\n> Each function template specialization instantiated from a template has its own copy of any static variable.\n\nThis means we get two instantiations of `f`, one for `T`=`int`, and one for `T`=`double`. Thus, `i` is shared between the two `int` calls, but not with the `double` call."
+  },
+  {
+   "id": 159,
+   "difficulty": 2,
+   "result": "OK",
+   "answer": "34",
+   "code": "int i;\n\nvoid f(int x) {\n    std::cout << x << i;\n}\n\nint main() {\n    i = 3;\n    f(i++);\n}",
+   "hint": "Is there a sequence point associated with a function call?",
+   "explanation": "According to §[intro.execution]¶11 in the standard, when calling a function:\n\n> (...) every argument expression (...) [is] sequenced before every expression or statement in the body of the called function.\n\nHence, in the expression `f(i++)`, `f` is called with a parameter of the original value of `i`, but `i` is incremented before entering the body of `f`."
+  },
+  {
+   "id": 13,
+   "difficulty": 1,
+   "result": "OK",
+   "answer": "acbBCA",
+   "code": "class A {\npublic:\n  A() { std::cout << \"a\"; }\n  ~A() { std::cout << \"A\"; }\n};\n\nclass B {\npublic:\n  B() { std::cout << \"b\"; }\n  ~B() { std::cout << \"B\"; }\n};\n\nclass C {\npublic:\n  C() { std::cout << \"c\"; }\n  ~C() { std::cout << \"C\"; }\n};\n\nA a;\nint main() {\n  C c;\n  B b;\n}",
+   "hint": "When are non-local static variables initialized? When are local variables initialized? When are they destroyed?",
+   "explanation": "§[basic.start.dynamic]¶5 in the standard:\n\n> It is implementation-defined whether the dynamic initialization of a non-block non-inline variable with static storage duration is sequenced before the first statement of `main` or is deferred. If it is deferred, it strongly happens before any non-initialization odr-use of any non-inline function or non-inline variable defined in the same translation unit as the variable to be initialized.\n\nSince `A()` is not `constexpr`, the initialization of `a` is dynamic. There are two possibilities:\n- `a` is initialized before `main()` is called.\n- The initialization of `a` is deferred, but it is initialized before any non-inline function in the same translation unit as it is used. And since `main()` and `a` are defined in the same translation unit, it is still initialized before `main()`.\n\nIn either case, `a` is initialized before `main()` , i.e. before `c` or `b` are initialized. Then, `c` and `b` are initialized in order.\n\nBefore `main()` exits, `b` and `c` are destructed in the reverse order of their construction. Then, when `main()` returns, `a` is destructed as per §[basic.start.term]¶1 in the standard:\n\n> Constructed objects (§[dcl.init]) with static storage duration are destroyed (...) as part of a call to `std::exit` (§[support.start.term]). (...)\n>\n> [*Note 1*: Returning from `main` invokes `std::exit` (§[basic.start.main]). — *end note*]"
   },
   {
    "id": 16,
@@ -71,31 +143,58 @@
    "explanation": "Member variables are initialized before the constructor is called. The destructor is called before member variables are destroyed."
   },
   {
-   "id": 160,
-   "difficulty": 2,
+   "id": 17,
+   "difficulty": 1,
    "result": "OK",
-   "answer": "B1",
-   "code": "struct A {\n    virtual void foo (int a = 1) {\n        std::cout << \"A\" << a;\n    }\n};\n\nstruct B : A {\n    virtual void foo (int a = 2) {\n        std::cout << \"B\" << a;\n    }\n};\n\nint main () {\n    A *b = new B;\n    b->foo();\n}",
-   "hint": "Does an overriding function in a derived class acquire default arguments from the function it overrides?",
-   "explanation": "In the first line of `main`, we create a new `B` object, with an `A` pointer `b` pointing to it.\n\nOn the next line, we call `b->foo()`, where `b` has the static type `A`, and the dynamic type `B`. Since `foo()` is virtual, the dynamic type of `b` is used to ensure `B::foo()` gets called rather than `A::foo()`.\n\nHowever, which default argument is used for the `int a` parameter to `foo()`? §[dcl.fct.default]¶10 in the standard:\n\n> A virtual function call (§[class.virtual]) uses the default arguments in the declaration of the virtual function determined by the static type of the pointer or reference denoting the object. An overriding function in a derived class does not acquire default arguments from the function it overrides.\n\nSo `B::foo()` is called, but with the default argument from `A::foo()`, and the output is `B1`."
+   "answer": "abBA",
+   "code": "class A {\npublic:\n  A() { std::cout << 'a'; }\n  ~A() { std::cout << 'A'; }\n};\n\nclass B : public A {\npublic:\n  B() { std::cout << 'b'; }\n  ~B() { std::cout << 'B'; }\n};\n\nint main() { B b; }",
+   "hint": "In what order are the base and derived constructors and destructors called?",
+   "explanation": "The derived class constructor `B()` first calls the base class constructor `A()`, and then executes the compound-statement (the part inside `{}`) of its own body.\n\nThe derived class destructor `~B()` first executes its own body, and then calls the base class destructor `~A()`.\n\nLet's have a look at the standard:\n\nInitialization order is defined in §[class.base.init]¶13:\n\n> In a non-delegating constructor, initialization proceeds in the following order:\n>\n> — (...)\n>\n> — Then, direct base classes are initialized in declaration order as they appear in the *base-specifier-list* (regardless of the order of the *mem-initializer*s).\n>\n> — (...)\n>\n> — Finally, the *compound-statement* of the constructor body is executed.\n\nDestruction order is defined in §[class.dtor]¶13:\n\n> After executing the body of the destructor and destroying any objects with automatic storage duration allocated within the body, a destructor for class `X` calls (...) the destructors for `X`'s non-virtual direct base classes (...)."
   },
   {
-   "id": 184,
+   "id": 49,
    "difficulty": 2,
    "result": "OK",
-   "answer": "d",
-   "code": "struct Base {\n  void f(int) { std::cout << \"i\"; }\n};\n\nstruct Derived : Base {\n  void f(double) { std::cout << \"d\"; }\n};\n\nint main() {\n  Derived d;\n  int i = 0;\n  d.f(i);\n}",
-   "hint": "What are the scopes of the two names `f`?",
-   "explanation": "Why does overload resolution not pick the obviously better `void f(int)`, but instead `void f(double)` which requires a floating-integral conversion from `int` to `double`?\n\nIt turns out that `void f(int)` isn't even found by name lookup, and is not considered for overload resolution at all. When the name `f` is introduced in `Derived`, it hides the name `f` that was introduced in `Base`.\n\nLet's explore the details about how the name `f` is looked up in a class scope *C*:\n\n§[class.member.lookup]¶3:\n\n> The declaration set is the result of a single search in the scope of *C* for *N* from immediately after the *class-specifier* of *C* if *P* is in a complete-class context of *C* (...). If the resulting declaration set is not empty, the subobject set contains *C* itself, and calculation is complete.\n\nSo when looking for a declaration of `f` and finding `Derived::f`, the calculation is complete, and `Base` is not examined at all. If no `f` was found in `Derived`, we would continue with §[class.member.lookup]¶4:\n\n> Otherwise (...), *S*(*N*,*C*) is initially empty. Calculate the lookup set for *N* in each direct non-dependent (§[temp.dep.type]) base class subobject *B<sub>i</sub>*, and merge each such lookup set *S*(*N*,*B<sub>i</sub>*) in turn into *S*(*N*,*C*).\n\nBut since `Derived` does indeed contain a declaration of `f`, we never get around to looking at `Base`."
+   "answer": "127386",
+   "code": "class C {\npublic:\n  C(int i) : i(i) { std::cout << i; }\n  ~C() { std::cout << i + 5; }\n\nprivate:\n  int i;\n};\n\nint main() {\n  const C &c = C(1);\n  C(2);\n  C(3);\n}",
+   "hint": "When are temporaries destroyed? What happens if you bind a const reference to it?",
+   "explanation": "§[class.temporary]¶4 in the standard:\n\n> Temporary objects are destroyed as the last step in evaluating the full-expression (§[intro.execution]) that (lexically) contains the point where they were created.\n\nThis means that normally the temporaries returned from `C(1)`, `C(2)`, and `C(3)` should be destroyed at the end of the line.\n\nHowever, §[class.temporary]¶6 states:\n\n> The temporary object to which the reference is bound (...) persists for the lifetime of the reference (...)\n\n, so the lifetime of the temporary returned by `C(1)` is extended for the lifetime of `c`, to the end of `main()`. The temporaries returned by `C(2)` and `C(3)` are still destroyed at the end of their lines of creation, so they get destroyed before the one returned by `C(1)`."
   },
   {
-   "id": 29,
+   "id": 28,
+   "difficulty": 1,
+   "result": "OK",
+   "answer": "AABCBC",
+   "code": "struct A {\n  A() { std::cout << \"A\"; }\n  A(const A &a) { std::cout << \"B\"; }\n  virtual void f() { std::cout << \"C\"; }\n};\n\nint main() {\n  A a[2];\n  for (auto x : a) {\n    x.f();\n  }\n}",
+   "hint": "When are array elements initialized?\nWhat is the difference between `auto` and `auto&`?",
+   "explanation": "When the array is initialized, the default constructor is called once for each of the two objects in it.\n\nThen we iterate over the array using `auto`, which in our case is deduced to be `A`. This means the copy constructor will be called before `f()` for each iteration, printing `BCBC`. (Just as if we had written `for (A x: a)`.)\n\nIf we want to avoid the copy constructor, we can write `for (auto& x : a)` instead. Then the loop would print `CC`. (Just as if we had written `for (A& x: a)`.)"
+  },
+  {
+   "id": 145,
    "difficulty": 2,
    "result": "OK",
-   "answer": "121",
-   "code": "struct A {\n  A() { foo(); }\n  virtual ~A() { foo(); }\n  virtual void foo() { std::cout << \"1\"; }\n  void bar() { foo(); }\n};\n\nstruct B : public A {\n  virtual void foo() { std::cout << \"2\"; }\n};\n\nint main() {\n  B b;\n  b.bar();\n}",
-   "hint": "Are there times when virtual functions are not considered virtual?",
-   "explanation": "Even though `foo()` is virtual, it is not considered to be so during the execution of constructors and destructors.\n\nRationale:\n\nIf an object of type `B` is being constructed, first the constructor of `A` is called, then the constructor of `B`. Thus, during `A`'s constructor, the \"`B` part\" of the object has not been constructed yet, and should not be used. One could easily imagine that `B::foo()` would use the \"`B` part\" of the object, so it would be dangerous for `A`'s constructor to call it.\n\nWhen the object is destroyed, `B`'s destructor is called first, then `A`'s destructor, leading to the same problem."
+   "answer": "13",
+   "code": "struct E\n{\n  E() { std::cout << \"1\"; }\n  E(const E&) { std::cout << \"2\"; }\n  ~E() { std::cout << \"3\"; }\n};\n\nE f()\n{\n  return E();\n}\n\nint main()\n{\n  f();\n}",
+   "hint": "Does a prvalue create an object?",
+   "explanation": "In `f()`, an `E` object is constructed, and `1` is printed. This object is then returned to `main()`, and one could expect the copy constructor to be called, printing `2`.\n\nHowever, `E()` is a prvalue and as such does not constitute an object just yet by §[basic.lval]¶1.2:\n\n> — A *prvalue* is an expression whose evaluation initializes an object or a bit-field, or computes the value of the operand of an operator, as specified by the context in which it appears (...).\n\nA prvalue only creates a temporary when needed, for instance to create an xvalue. In those cases, a temporary materialization conversion happens (§[conv.rval]¶1). In this case however, no temporary is needed, and none is created.\n\n§[stmt.return]¶2 says:\n\n> (...) the `return` statement initializes the returned reference or prvalue result object of the (explicit or implicit) function call by copy-initialization from the operand.\n\nAnd copy-initialization for a class-type by §[dcl.init.general]¶16.6.1 goes through:\n\n> If the initializer expression is a prvalue and the cv-unqualified version of the source type is the same class as the class of the destination, the initializer expression is used to initialize the destination object.\n\nWhich means that no copy or move constructor is called at all. This implies that the copy and move constructor could very well be deleted, and the code would still compile just fine.\n\nThe output is thus `13` because of the constructor followed by the destructor call."
+  },
+  {
+   "id": 225,
+   "difficulty": 2,
+   "result": "OK",
+   "answer": "11422",
+   "code": "struct X {\n    X() { std::cout << \"1\"; }\n    X(const X &) { std::cout << \"3\"; }\n    ~X() { std::cout << \"2\"; }\n\n    void f() { std::cout << \"4\"; }\n\n} object;\n\nint main() {\n    X(object);\n    object.f();\n}",
+   "hint": "\"Everything that can be a declaration, is one.\"",
+   "explanation": "First, a global `X object` is created, printing `1`.\n\nThen `main` is called, and we get to the line `X(object);`. This can be interpreted in two ways:\n1. As creating a temporary unnamed copy of `object`.\n2. As creating a new variable of type `X` named `object`. This is easier to see if you remove the parentheses, and it becomes just `X object`.\n\n§[stmt.ambig]¶1 in the C++ standard says:\n\n> An *expression-statement* with a function-style explicit type conversion as its leftmost subexpression can be indistinguishable from a *declaration* where the first *declarator* starts with a `(`. In those cases the *statement* is a *declaration*.\n\nSo `X(object)` is in fact a declaration of a new variable `object` (which shadows the global `object`). The constructor is called, and `1` is printed again.\n\nWe then call `f()`, and `4` is printed.\n\nNext, `main` exits, and the local `object` is destroyed, printing `2`. Finally, the global `object` is destroyed, again printing `2`."
+  },
+  {
+   "id": 226,
+   "difficulty": 2,
+   "result": "OK",
+   "answer": "1255",
+   "code": "struct X {\n    X() { std::cout << \"1\"; }\n    X(X &) { std::cout << \"2\"; }\n    X(const X &) { std::cout << \"3\"; }\n    X(X &&) { std::cout << \"4\"; }\n    ~X() { std::cout << \"5\"; }\n};\n\nstruct Y {\n    mutable X x;\n    Y() = default;\n    Y(const Y &) = default;\n};\n\nint main() {\n    Y y1;\n    Y y2 = std::move(y1);\n}",
+   "hint": "What does `mutable` mean?",
+   "explanation": "First, the line\n\n```\nY y1;\n```\n\ncreates an instance of `Y`. `Y` has an `X` data member, which is default constructed, printing `1`.\n\nThen,\n\n```\nY y2 = std::move(y1);\n```\n\ncopy-initializes another `Y`. The `std::move` turns `y1` into an rvalue, but since `Y` has no move constructor, its copy constructor is called. The implicitly-defined copy-constructor performs a copy of `x`, as specified in §[class.copy.ctor]¶14:\n\n> The implicitly-defined copy/move constructor for a non-union class `X` performs a memberwise copy/move of its bases and members.\n\nNow the question is which copy constructor is used to initialize the copy of `x`. Will it pick `X(X &)` or `X(const X &)`? The `Y` inside the `Y(const Y &)` copy constructor is `const`, but `x` is marked mutable, and §[dcl.stc]¶note-5 says:\n\n> The `mutable` specifier on a class data member nullifies a `const` specifier applied to the containing class object and permits modification of the mutable class member even though the rest of the object is `const` (§[basic.type.qualifier], §[dcl.type.cv]).\n\nSo `x` is considered non-const, and `X(X &)` is a better match to overload resolution than `X(const X &)`, because in the latter case, a const conversion has to happen. So `X(X &)` is called, printing `2`.\n\nFinally, both `y1` and `y2` are destroyed at the end of `main`, printing `55`."
   },
   {
    "id": 35,
@@ -143,6 +242,15 @@
    "explanation": "Since C++11, `std::vector` has a one parameter constructor (+ optional allocator). §[vector.cons]¶4 in the standard:\n\n> ```\n> constexpr explicit vector(size_type n, const Allocator& = Allocator());\n> ```\n>\n> *Effects*: Constructs a `vector` with `n` default-inserted elements using the specified allocator.\n\nDefault-insertion uses value-initialization, which calls the `Foo` default constructor, resulting in the output `aaaaa`.\n\nThe \"trick\" is, that before C++11, `std::vector` had a two parameter constructor (+ optional allocator), which constructed the container with `n` copies of the second parameter, which is defaulted to `T()`.\n\nSo this code before C++11 would output `abbbbb`, because the call would be equivalent to `std::vector<Foo> bar(5,Foo())`."
   },
   {
+   "id": 251,
+   "difficulty": 2,
+   "result": "OK",
+   "answer": "3",
+   "code": "template<class T>\nvoid f(T) { std::cout << 1; }\n\ntemplate<>\nvoid f<>(int*) { std::cout << 2; }\n\ntemplate<class T>\nvoid f(T*) { std::cout << 3; }\n\nint main() {\n    int *p = nullptr;\n    f( p );\n}",
+   "hint": "A declaration of a function template being explicitly specialized shall precede the declaration of the explicit specialization.\nDuring overload resolution, only the base function templates are considered, not specializations.",
+   "explanation": "The name `f` is overloaded by the two function templates `void f(T)` and `void f(T*)`. Note that overload resolution only considers the function templates, not the explicit specialization `void f<>(int*)`! For overload resolution, first we deduce the template arguments for each function template, and get `T = int *` for the first one, and `T = int` for the second.\n\nBoth function templates are viable, but which one is best? According to §[over.match.best]¶2, a function template is a better match than another function template if it's more specialized:\n\n> (...) a viable function `F1` is defined to be a *better* function than another viable function `F2` if (...) the function template for `F1` is more specialized than the template for `F2` according to the partial ordering rules described in §[temp.func.order] (...)\n\nThe process of partial ordering is a bit long to quote here, and not key to this question. But in summary, anything accepted by `f(T*)` would also be accepted by `f(T)`, but not the other way around. So `f(T*)` is more specialized.\n\nNow we know that the function template `void f(T*)` is selected by overload resolution, and we can start thinking about specializations. Which of the function templates is `void f<>(int*)` a specialization of? §[temp.expl.spec]¶4:\n\n> A declaration of a function template (...) being explicitly specialized shall be reachable from the declaration of the explicit specialization.\n\nSo the explicit specialization `void f<>(int*)` is a specialization of `void f(T)`, since that's the only function template declaration that precedes it. Overload resolution however selected the other function template, `void f(T*)`, and we instead call an implicitly instantiated specialization of that, printing `3`.\n\n*Note: This example is taken from [Why Not Specialize Function Templates?](https://web.archive.org/web/20240427164422/https://www.gotw.ca/publications/mill17.htm) by Herb Sutter.*"
+  },
+  {
    "id": 239,
    "difficulty": 1,
    "result": "OK",
@@ -179,15 +287,6 @@
    "explanation": "This is taken from an example in §[except.ctor]¶2 in the standard about stack unwinding:\n\n> Each object with automatic storage duration is destroyed if it has been constructed, but not yet destroyed, since the try block was entered. If an exception is thrown during the destruction of temporaries or local variables for a `return` statement (§[stmt.return]), the destructor for the returned object (if any) is also invoked. The objects are destroyed in the reverse order of the completion of their construction.\n>\n> [*Example 1*:\n>\n> ```\n> struct A { };\n>\n> struct Y { ~Y() noexcept(false) { throw 0; } };\n>\n> A f() {\n>   try {\n>     A a;\n>     Y y;\n>     A b;\n>     return {};      // #1\n>   } catch (...) {\n>   }\n>   return {};        // #2\n> }\n> ```\n>\n> At #1, the returned object of type `A` is constructed. Then, the local variable `b` is destroyed (§[stmt.jump]). Next, the local variable `y` is destroyed, causing stack unwinding, resulting in the destruction of the returned object, followed by the destruction of the local variable `a`. Finally, the returned object is constructed again at #2. — *end example*]\n\nIt is worth noting that at the time of writing, neither GCC, Clang nor MSVC conform to the behaviour described in the standard, and instead print `bacd`, `bad` and `bad`, respectively."
   },
   {
-   "id": 265,
-   "difficulty": 1,
-   "result": "OK",
-   "answer": "1",
-   "code": "void f(char*&&) { std::cout << 1; }\nvoid f(char*&) { std::cout << 2; }\n\nint main() {\n    char c = 'a';\n    f(&c);\n}",
-   "hint": "`c` is an lvalue `char`. `&c` is a pointer to `c`, but is that pointer itself an lvalue or an rvalue?",
-   "explanation": "`c` is an lvalue `char`. `&c` returns a pointer to the lvalue `c`, but that pointer itself is an rvalue, since it's just a nameless temporary returned from `operator&`. §[expr.unary.op]¶3:\n\n> The operand of the unary `&` operator shall be an lvalue of some type T. The result is a prvalue.\n\nThe first overload of `f` takes an rvalue reference to `char *`, the second takes an lvalue reference to `char*`. Since the pointer is an rvalue, the first overload is selected, and `1` is printed."
-  },
-  {
    "id": 281,
    "difficulty": 1,
    "result": "OK",
@@ -195,15 +294,6 @@
    "code": "class C\n{\npublic:\n    C(){}\n    C(const C&){} // User-declared, disables move constructor\n};\n\nint main()\n{\n    C c;\n    C c2(std::move(c));\n    std::cout << \"ok\";\n}",
    "hint": "A move constructor will not be implicitly declared if the user declares a copy constructor. But do we need a move constructor to initialize `c2`?",
    "explanation": "We're initializing `c2` from an rvalue, so it would be preferable to have a move constructor available. But since we declare a copy constructor, we do not get an implicit move constructor:\n\n§[class.copy.ctor]¶8.1:\n\n> If the definition of a class `X` does not explicitly declare a move constructor, a non-explicit one will be implicitly declared as defaulted if and only if\n>\n> — `X` does not have a user-declared copy constructor,\n\nSo we don't have a move constructor. But can we still initialize `c2`?\n\nWhen overload resolution looks for a constructor to use, the candidate functions are all the constructors of the class. If we had both a copy and a move constructor, the move constructor would be picked as the best viable function.\n\nHowever, in this case we only have a copy constructor. Is it too a viable function? For it to be viable, we need to be able to bind `const C&` to the xvalue `std::move(c)`.\n\n§[dcl.init.ref] has the details for initializing references. It first discusses binding to lvalues, which is not the case here, then it gets to §[dcl.init.ref]¶5.2:\n\n> — Otherwise, if the reference is an lvalue reference to a type that is not const-qualified or is volatile-qualified, the program is ill-formed.\n\nOur reference `const C&` is an lvalue reference to non-volatile const, so this clause doesn't apply here either. It continues:\n\n> — Otherwise, if the initializer expression (...) is an rvalue (...) then the initializer expression (...) is called the converted initializer. (...) In any case, the reference binds to the resulting glvalue (or to an appropriate base class subobject).\n\nWe won't explain value categories here (see [lvalues, rvalues, glvalues, prvalues, xvalues, help!](https://blog.knatten.org/2018/03/09/lvalues-rvalues-glvalues-prvalues-xvalues-help/) for an introduction), but the xvalue `std::move(c)` is *both* an rvalue and a glvalue. So the clause \"if [it] is an rvalue\" above applies, as does \"the resulting glvalue\".\n\nSo the `const C&` in the copy constructor is bound to the glvalue `std::move(c)`. The copy constructor is indeed a viable function, and is used to construct `c2`."
-  },
-  {
-   "id": 226,
-   "difficulty": 2,
-   "result": "OK",
-   "answer": "1255",
-   "code": "struct X {\n    X() { std::cout << \"1\"; }\n    X(X &) { std::cout << \"2\"; }\n    X(const X &) { std::cout << \"3\"; }\n    X(X &&) { std::cout << \"4\"; }\n    ~X() { std::cout << \"5\"; }\n};\n\nstruct Y {\n    mutable X x;\n    Y() = default;\n    Y(const Y &) = default;\n};\n\nint main() {\n    Y y1;\n    Y y2 = std::move(y1);\n}",
-   "hint": "What does `mutable` mean?",
-   "explanation": "First, the line\n\n```\nY y1;\n```\n\ncreates an instance of `Y`. `Y` has an `X` data member, which is default constructed, printing `1`.\n\nThen,\n\n```\nY y2 = std::move(y1);\n```\n\ncopy-initializes another `Y`. The `std::move` turns `y1` into an rvalue, but since `Y` has no move constructor, its copy constructor is called. The implicitly-defined copy-constructor performs a copy of `x`, as specified in §[class.copy.ctor]¶14:\n\n> The implicitly-defined copy/move constructor for a non-union class `X` performs a memberwise copy/move of its bases and members.\n\nNow the question is which copy constructor is used to initialize the copy of `x`. Will it pick `X(X &)` or `X(const X &)`? The `Y` inside the `Y(const Y &)` copy constructor is `const`, but `x` is marked mutable, and §[dcl.stc]¶note-5 says:\n\n> The `mutable` specifier on a class data member nullifies a `const` specifier applied to the containing class object and permits modification of the mutable class member even though the rest of the object is `const` (§[basic.type.qualifier], §[dcl.type.cv]).\n\nSo `x` is considered non-const, and `X(X &)` is a better match to overload resolution than `X(const X &)`, because in the latter case, a const conversion has to happen. So `X(X &)` is called, printing `2`.\n\nFinally, both `y1` and `y2` are destroyed at the end of `main`, printing `55`."
   },
   {
    "id": 112,
@@ -222,6 +312,15 @@
    "code": "int y(int &) { return 1; }\nint y(int &&) { return 2; }\n\ntemplate <class T> int f(T &&x) { return y(x); }\ntemplate <class T> int g(T &&x) { return y(std::move(x)); }\ntemplate <class T> int h(T &&x) { return y(std::forward<T>(x)); }\n\nint main() {\n  int i = 10;\n  std::cout << f(i) << f(20);\n  std::cout << g(i) << g(20);\n  std::cout << h(i) << h(20);\n  return 0;\n}",
    "hint": "The `T&&` in the templated function doesn't necessarily result in an rvalue reference, it depends on the type that is used to instantiate the template. If instantiated with an lvalue, it collapses to an lvalue reference, if instantiated with an rvalue, it collapses to an rvalue reference.",
    "explanation": "The `T&&` in the templated function doesn't necessarily result in an rvalue reference, it depends on the type that is used to instantiate the template. If instantiated with an lvalue, it collapses to an lvalue reference, if instantiated with an rvalue, it collapses to an rvalue reference. See note [1].\n\nScott Meyers has written a very good article about this, where he introduces the concept of \"universal references\" (the official term is \"forwarding reference\") <https://isocpp.org/blog/2012/11/universal-references-in-c11-scott-meyers>.\n\nIn this example, all three functions are called once with an lvalue and once with an rvalue. In all cases, calling with an lvalue (`i`) collapses `T&& x` to `int& x` (an lvalue reference), and calling with an rvalue (`20`) collapses `T&& x` to `int&& x` (an rvalue reference). Inside the functions, `x` itself is always an lvalue, no matter if its type is an rvalue reference or an lvalue reference.\n\n- For the first example, `y(int&)` is called for both cases. Output: `11`.\n- For the second example, `std::move(x)` obtains an rvalue reference, and `y(int&&)`is called for both cases. Output: `22`.\n- For the third example, `std::forward<T>(x)` obtains an lvalue reference when `x` is an lvalue reference, and an rvalue reference when `x` is an rvalue reference, resulting in first calling `y(int&)` and then calling `y(int&&)`. Output: `12`.\n\nNote [1]: §[dcl.ref]¶6 in the standard:\n\n> If a *typedef-name* (§[dcl.typedef], §[temp.param]) or a *decltype-specifier* (§[dcl.type.decltype]) denotes a type `TR` that is a reference to a type `T`, an attempt to create the type “lvalue reference to *cv* `TR`” creates the type “lvalue reference to `T`”, while an attempt to create the type “rvalue reference to *cv* `TR`” creates the type `TR`.\n\nThe example at the end of that paragraph is worth a look.\n\nNote from the contributor: This demonstrates Scott Meyers's advice to use `std::forward` for forwarding references, and `std::move` for rvalue references."
+  },
+  {
+   "id": 242,
+   "difficulty": 2,
+   "result": "OK",
+   "answer": "1R2L",
+   "code": "void g(int&) { std::cout << 'L'; }\nvoid g(int&&) { std::cout << 'R'; }\n\ntemplate<typename T>\nvoid f(T&& t) {\n    if (std::is_same_v<T, int>) { std::cout << 1; }\n    if (std::is_same_v<T, int&>) { std::cout << 2; }\n    if (std::is_same_v<T, int&&>) { std::cout << 3; }\n    g(std::forward<T>(t));\n}\n\nint main() {\n    f(42);\n    int i = 0;\n    f(i);\n}",
+   "hint": "Reference collapsing ensures that `int&&&` turns into `int&`, while `int&&` stays as `int&&`.",
+   "explanation": "`42` is an rvalue, `i` is an lvalue. How does this impact the template parameter `T` and the type of `t`?\n\nThe first thing to do when deducing a template parameter `P` is to ignore references:\n\n§[temp.deduct.call]¶3:\n\n> If `P` is a reference type, the type referred to by `P` is used for type deduction.\n\nIn our case, `P` is `T&&`, which is indeed a reference type. So `T` is used for type deduction. `42` is an `int`, `T` is deduced to `int`, and `1` is printed.\n\nThere is however this additional rule:\n\n§[temp.deduct.call]¶3:\n\n> A *forwarding reference* is an rvalue reference to a cv-unqualified template parameter (...). If `P` is a forwarding reference and the argument is an lvalue, the type “lvalue reference to `A`” is used in place of `A` for type deduction.\n\n(cv-unqualified just means no `const` or `volatile`.)\n\n`T&&` is indeed an rvalue reference to a cv-unqualified template parameter, so it is a forwarding reference.\n\nIn the case of `f(42)` which we saw above, the argument was *not* an lvalue, so this rule did not apply.\n\nIn the case of `f(i)` however, `i` *is* an lvalue, and the rule applies. `int&` is used in place of `int` for type deduction. `T` is deduced to `int&`, and `2` is printed.\n\nNow, which overload of `g` is called in the two cases?\n\nIn both cases, `t` itself is an lvalue, so without the call to `std::forward`, `g(int&)` would be called. With the use of `std::forward` however, we can change that.\n\n§[forward]¶3 explains what `std::forward` does:\n\n> ```\n> template<class T> constexpr T&& forward(remove_reference_t<T>& t) noexcept;\n> template<class T> constexpr T&& forward(remove_reference_t<T>&& t) noexcept;\n> ```\n>\n> *Mandates*: For the second overload, `is_lvalue_reference_v<T>` is `false`.\n>\n> *Returns*: `static_cast<T&&>(t)`.\n\nIn the case of `f(42)`, `T` is `int`, and `std::forward` returns `static_cast<int&&>(t)`. The result is an rvalue, `g(int&&)` is selected, and `R` is printed.\n\nIn the case of `f(i)`, `T` is `int&`, and `std::forward` would return `static_cast<int&&&>(t)`. However, `int&&& t` collapses to `int&` (see [1] below), and it returns `static_cast<int&>(t)` instead. The result is an lvalue, `g(int&)` is selected, and `L` is printed.\n\n### Notes\n\n[1] Reference collapsing\n\nReference collapsing explains how `int&&&` above collapsed to `int&`. The mechanism is defined in the section about typedef-names:\n\n§[dcl.ref]¶6:\n\n> If a *typedef-name* (...) denotes a type `TR` that is a reference to a type `T`, an attempt to create the type “lvalue reference to *cv* `TR`” creates the type “lvalue reference to `T`”, while an attempt to create the type “rvalue reference to *cv* `TR`” creates the type `TR`.\n>\n> [*Note 3*: This rule is known as reference collapsing. — *end note*]\n\nBut what does template parameters have to do with typedef-names? It turns out that template-parameters *are* typedef-names: §[temp.param]¶3:\n\n> A *type-parameter* whose *identifier* does not follow an ellipsis defines its *identifier* to be a *typedef-name* (...) in the scope of the template declaration.\n\nSo reference collapsing applies to template parameters as well.\n\nIn the case of `f(i)`, `T` is `int&`, and we're doing `T&&`. So according to the quote above, our `TR` is `int&`, and we're attempting to create the type “rvalue reference to `int&`”, which creates the type `int&`."
   },
   {
    "id": 339,

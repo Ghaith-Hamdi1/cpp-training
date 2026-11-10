@@ -1,0 +1,63 @@
+{
+  "comment": "Courses still built from the website's quizzes, until they are rewritten in android-quiz/content/courses. 'drop' lists trivial or duplicate questions left out of the app.",
+  "courses": [
+    {
+      "id": "library", "title": "STL and Generic Programming",
+      "blurb": "Callables, lambdas, containers, iterators, algorithms, templates and compile-time C++.",
+      "lessons": ["callables", "lambdas", "stl", "assoc", "iterators", "algorithms", "templates", "classtemplates", "compiletime"],
+      "boss": [35, 135, 207, 129, 158, 1, 251]
+    },
+    {
+      "id": "raii", "title": "RAII and Exceptions",
+      "blurb": "Destructors that clean up, stack unwinding, exception safety and noexcept.",
+      "lessons": ["core"], "extra": ["raiiwrap", "exsafety", "noexcepts"],
+      "boss": [239, 33, 15, 323]
+    },
+    {
+      "id": "modern", "title": "Modern C++",
+      "blurb": "Value categories, move semantics, forwarding, smart pointers and vocabulary types.",
+      "lessons": ["vocab", "moves", "copymove", "writemoves", "elision", "sinks", "forwarding", "uniqueptr", "smartptr", "weakptr"],
+      "boss": [265, 281, 226, 112, 116, 242]
+    },
+    {
+      "id": "concurrency", "title": "Concurrency and the Memory Model",
+      "blurb": "Threads, data races, mutexes, deadlock, condition variables, futures, atomics and memory orders.",
+      "lessons": ["threads", "races", "mutexes", "deadlock", "condvars", "tasks", "pools", "atomics", "memmodel"],
+      "boss": [339, 340, 48]
+    },
+    {
+      "id": "further", "title": "Strings, Regex and Time",
+      "blurb": "string and string_view, regular expressions, chrono and formatting.",
+      "lessons": ["strings"],
+      "boss": [261, 284, 287, 2]
+    }
+  ],
+  "drop": [
+    "callables:4", "callables:5", "callables:11",
+    "stl:0", "stl:1", "stl:10", "stl:11", "stl:12",
+    "assoc:2", "assoc:10",
+    "iterators:2", "iterators:6", "iterators:7",
+    "algorithms:10",
+    "templates:9", "templates:10",
+    "classtemplates:0", "classtemplates:7", "classtemplates:9", "classtemplates:11",
+    "compiletime:0", "compiletime:1", "compiletime:6", "compiletime:15", "compiletime:18",
+    "core:0", "core:4", "core:6",
+    "vocab:2",
+    "copymove:4", "copymove:5",
+    "writemoves:3", "writemoves:9",
+    "elision:4", "elision:6", "elision:9",
+    "forwarding:1",
+    "uniqueptr:6", "uniqueptr:10", "uniqueptr:11", "uniqueptr:13",
+    "smartptr:7", "smartptr:8",
+    "weakptr:6", "weakptr:11",
+    "threads:6",
+    "races:4", "races:8",
+    "mutexes:8", "mutexes:11", "mutexes:12", "mutexes:14",
+    "deadlock:5", "deadlock:9",
+    "condvars:7", "condvars:10",
+    "tasks:7", "tasks:9", "tasks:11",
+    "pools:10", "pools:11",
+    "atomics:7",
+    "memmodel:12", "memmodel:13", "memmodel:17"
+  ]
+}

@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Content.load(applicationContext)
+        Content.currentCourse = CourseChoice.load(applicationContext)
         val store = Store(applicationContext)
         val fx = Fx(applicationContext)
         setContent {
@@ -63,7 +64,11 @@ private fun placementSession(): Session {
 private fun nodeSession(nodeId: String): Session {
     val node = Content.node(nodeId)!!
     val rnd = Random(System.nanoTime())
-    val steps = node.intro.map { Step.Info(it) } + node.items.map { stepFor(it, rnd) }
+    val steps = if (node.steps.isNotEmpty()) {
+        node.steps.map { s -> if (s.item != null) stepFor(s.item, rnd) else Step.Info(s.info ?: "", s.code) }
+    } else {
+        node.intro.map { Step.Info(it) } + node.items.map { stepFor(it, rnd) }
+    }
     return Session(nodeId, steps)
 }
 
@@ -71,7 +76,7 @@ private fun nodeSession(nodeId: String): Session {
 private fun reviewSession(store: Store, scope: List<String>, fallback: List<String>, size: Int): Session {
     val rnd = Random(System.nanoTime())
     val missed = scope.filter { it in store.missed }
-    val seen = scope.filter { id -> Content.readyNodes.any { it.id in store.completed && id in it.items } }
+    val seen = scope.filter { id -> Content.allNodes.any { it.id in store.completed && id in it.items } }
     val pool = missed.ifEmpty { seen }.ifEmpty { fallback }
     return Session(null, pool.shuffled(rnd).take(size).map { stepFor(it, rnd) })
 }
@@ -85,6 +90,9 @@ private fun App(store: Store) {
     var showChapter by remember { mutableStateOf<Chapter?>(null) }
     var deck by remember { mutableStateOf<List<RecapCard>?>(null) }
     var activity by remember { mutableStateOf(false) }
+    var overview by remember { mutableStateOf(false) }
+    var picker by remember { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var placementRows by remember { mutableStateOf<List<PlacementRow>?>(null) }
 
     val s = session
@@ -158,11 +166,12 @@ private fun App(store: Store) {
                             session = reviewSession(store, items, items, 8)
                         },
                         onPlacement = { session = placementSession() },
+                        onHeader = { overview = true },
                     )
                     1 -> PracticeScreen(
                         store,
                         onStartMistakes = {
-                            session = reviewSession(store, Content.allReadyItems, Content.allReadyItems, 10)
+                            session = reviewSession(store, Content.allItems, Content.allItems, 10)
                         },
                         onStartNode = { session = nodeSession(it) },
                         onStartCards = { deck = store.dueCards().mapNotNull { Content.card(it) }.shuffled() },
@@ -173,6 +182,11 @@ private fun App(store: Store) {
             BottomNav(tab) { tab = it }
         }
         if (activity) { BackHandler { activity = false }; ActivitySheet(store) { activity = false } }
+        if (overview) { BackHandler { overview = false }; CourseOverview(store, onClose = { overview = false }, onSwitch = { picker = true }) }
+        if (picker) {
+            BackHandler { picker = false }
+            CoursePicker(store, onPick = { id -> Content.currentCourse = id; CourseChoice.save(ctx, id); picker = false; overview = false }, onClose = { picker = false })
+        }
         }
     }
 }

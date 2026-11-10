@@ -1,0 +1,101 @@
+{
+  "id": "classes",
+  "title": "Classes and the Object Model",
+  "blurb": "Construction order, copy control, inheritance and virtual dispatch.",
+  "sections": [
+    {
+      "id": "c-build",
+      "title": "Building objects",
+      "desc": "Member initialization, construction and destruction order, implicit conversions.",
+      "lessons": [
+        {
+          "id": "c-order",
+          "title": "Construction order",
+          "steps": [
+            { "t": "explain", "text": "Members are initialized in the order they are **declared in the class**, not the order you list them in the constructor's initializer list." },
+            { "t": "explain", "text": "Construction goes **base first, then members, then the constructor body**. Destruction runs in exactly the reverse order." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct A { A() { std::cout << 'A'; } ~A() { std::cout << 'a'; } };", "struct B { B() { std::cout << 'B'; } ~B() { std::cout << 'b'; } };", "struct C {", "    B b;", "    A a;", "    C() : a(), b() { std::cout << 'C'; }", "    ~C() { std::cout << 'c'; }", "};", "", "int main() { C c; }"], "options": ["BACcab", "ABCcba", "BACcba", "ABCcab"], "answer": 0, "check": true,
+              "why": "Members are built in declaration order (`b`, then `a`) whatever the initializer list says, then the body runs. Destruction reverses everything: `c`, then `a`, then `b`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct S {", "    int a;", "    int b;", "    S(int x) : b(x), a(b + 1) {}", "};", "", "int main() {", "    S s(5);", "    std::cout << s.b;", "}"], "options": ["5", "6", "0", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "`b` is set to 5 correctly. The bug hides in `a`: it is initialized first, from the not-yet-initialized `b`, so `s.a` holds garbage. Reading `s.b` is fine." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct Base { Base() { std::cout << \"B\"; } ~Base() { std::cout << \"b\"; } };", "struct M { M() { std::cout << \"M\"; } ~M() { std::cout << \"m\"; } };", "struct D : Base {", "    M m;", "    D() { std::cout << \"D\"; }", "    ~D() { std::cout << \"d\"; }", "};", "", "int main() { D d; }"], "options": ["BMDdmb", "MBDdbm", "BMDbmd", "DMBbmd"], "answer": 0, "check": true,
+              "why": "Base subobject, then members, then the derived constructor body. Destruction runs the derived destructor body first, then members, then the base." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct P {", "    int x = 1;", "    int y = x * 10;", "    P() : x(2) {}", "};", "", "int main() {", "    P p;", "    std::cout << p.x << ' ' << p.y;", "}"], "options": ["2 20", "1 10", "2 10", "1 20"], "answer": 0, "check": true,
+              "why": "A member listed in the constructor's initializer list ignores its default member initializer. `x` becomes 2 first, then `y` uses its default `x * 10`, which is 20." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    char n;", "    T(char c) : n(c) { std::cout << n; }", "    ~T() { std::cout << char(n - 32); }", "};", "", "T g('g');", "", "int main() {", "    T a('a');", "    static T s('s');", "    T b('b');", "}"], "options": ["gasbBASG", "gabsBAGS", "gasbBSAG", "gasbABSG"], "answer": 0, "check": true,
+              "why": "The global is built before `main`. Locals die in reverse order at the end of `main` (`B`, `A`); the function-local static and the global die after `main` returns, in reverse order of construction (`S`, then `G`)." },
+            { "t": "tf", "q": "If a constructor throws, the destructor of that same object still runs.", "answer": false,
+              "why": "An object whose constructor did not finish was never fully alive, so its destructor is not called. The members and bases already built are destroyed, though." },
+            { "t": "build", "q": "Write a constructor for `Point` that sets members `x` and `y` with a **member initializer list**.", "answer": ["Point(int a, int b)", ": x(a), y(b)", "{}"], "extra": ["{ x = a; y = b; }", "= default;"],
+              "why": "`Point(int a, int b) : x(a), y(b) {}` initializes members directly instead of default-constructing them and then assigning." }
+          ]
+        },
+        {
+          "id": "c-implicit",
+          "title": "Implicit conversions and explicit",
+          "steps": [
+            { "t": "explain", "text": "A constructor callable with one argument is also an **implicit conversion**. Mark it `explicit` unless you really want `T t = value;` and silent conversions at call sites." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct Meters {", "    double v;", "    Meters(double d) : v(d) {}", "};", "", "void show(Meters m) { std::cout << m.v; }", "", "int main() { show(42); }"], "options": ["42", "It does not compile", "0", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "`42` converts to `double`, and the non-explicit constructor converts that to `Meters`. Silent conversions like this are why `explicit` exists." },
+            { "t": "mcq", "kind": "compile", "q": "What happens now?", "code": ["struct Meters {", "    double v;", "    explicit Meters(double d) : v(d) {}", "};", "", "void show(Meters m) { std::cout << m.v; }", "", "int main() { show(42); }"], "options": ["It does not compile: no implicit conversion to Meters", "It prints 42", "It prints 0", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "`explicit` constructors are not used for implicit conversions. You must write `show(Meters{42})`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct S {", "    S(int)          { std::cout << \"int \"; }", "    S(std::string)  { std::cout << \"string \"; }", "};", "", "int main() {", "    S a = 'x';", "    S b = std::string(\"x\");", "}"], "options": ["int string ", "string string ", "It does not compile", "int int "], "answer": 0, "check": true,
+              "why": "`'x'` is a `char`, which promotes to `int`. There is no conversion from `char` to `std::string`." },
+            { "t": "mcq", "kind": "compile", "q": "Does this compile?", "code": ["struct S {", "    S(std::string) {}", "};", "", "void f(S) {}", "", "int main() { f(\"hello\"); }"], "options": ["No: it would need two user-defined conversions", "Yes, it calls f with S(\"hello\")", "Yes, but it is undefined behavior", "No: string literals cannot be copied"], "answer": 0, "check": true,
+              "why": "`const char*` to `std::string` is one user-defined conversion and `std::string` to `S` is another. An implicit conversion sequence may use at most one." },
+            { "t": "tf", "q": "A constructor with default arguments, like `S(int a, int b = 0)`, can act as an implicit conversion from `int`.", "answer": true,
+              "why": "Anything callable with one argument counts. Mark it `explicit` if you do not want `S s = 5;` to work." },
+            { "t": "mcq", "kind": "concept", "q": "Why is `explicit operator bool() const` preferred over plain `operator bool()` for a handle class?", "options": ["It still works in `if (h)`, but stops `h + 1` or `int x = h` from compiling", "It makes the conversion faster", "It lets the class be used as a map key", "It is required for the class to be copyable"], "answer": 0,
+              "why": "Contextual conversions (`if`, `while`, `!`, `&&`) may use an explicit `operator bool`; arithmetic and assignments may not." }
+          ]
+        },
+        { "id": "c-build-boss", "title": "Challenge: construction", "boss": [13, 16, 17, 49] }
+      ]
+    },
+    {
+      "id": "c-copy",
+      "title": "Copy control",
+      "desc": "Copy constructor versus assignment, shallow copies and the rules of zero, three and five.",
+      "lessons": [
+        {
+          "id": "c-copyctor",
+          "title": "Copy or assignment?",
+          "steps": [
+            { "t": "explain", "text": "`T b = a;` and `T b(a);` **construct** a new object: the copy constructor runs. `b = a;` on an existing object calls **copy assignment**." },
+            { "t": "explain", "text": "If a class owns a raw resource, the compiler-generated copy duplicates the **pointer**, not the resource: two objects then free the same memory." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T() {}", "    T(const T&) { std::cout << 'C'; }", "    T& operator=(const T&) { std::cout << 'A'; return *this; }", "};", "", "int main() {", "    T a;", "    T b = a;", "    T c(a);", "    b = c;", "}"], "options": ["CCA", "ACA", "CAA", "AAA"], "answer": 0, "check": true,
+              "why": "`T b = a;` is initialization despite the `=`, so it copy-constructs. Only `b = c;` on an existing object assigns." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T() {}", "    T(const T&) { std::cout << 'C'; }", "};", "", "void byValue(T) {}", "void byRef(const T&) {}", "", "int main() {", "    T t;", "    byValue(t);", "    byRef(t);", "    T arr[2] = {t, t};", "}"], "options": ["CCC", "C", "CC", "CCCC"], "answer": 0, "check": true,
+              "why": "Passing by value copies once. Passing by reference copies nothing. Each array element is copy-initialized from `t`, two more copies." },
+            { "t": "mcq", "kind": "bug", "q": "What goes wrong with this class?", "code": ["class Buffer {", "    int* data;", "public:", "    Buffer() : data(new int[100]) {}", "    ~Buffer() { delete[] data; }", "};", "", "void f() {", "    Buffer a;", "    Buffer b = a;", "}"], "options": ["b copies the pointer, so both destructors delete the same array", "a and b leak their arrays", "The copy does not compile", "Nothing, each object owns its own array"], "answer": 0,
+              "why": "The implicit copy constructor copies `data` member by member. Both objects then own one array, and the second `delete[]` is a double free. Rule of three: write the copy operations, delete them, or use `std::vector`." },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong with this assignment operator?", "code": ["Buffer& operator=(const Buffer& o) {", "    delete[] data;", "    data = new int[o.n];", "    n = o.n;", "    std::copy(o.data, o.data + n, data);", "    return *this;", "}"], "options": ["Self-assignment (b = b) deletes the data before copying it", "It leaks the old array", "It must return by value", "Nothing, it is the textbook version"], "answer": 0,
+              "why": "With `b = b`, `o.data` is the array just deleted, so `std::copy` reads freed memory. Copy-and-swap avoids both this and the exception problem." },
+            { "t": "mcq", "kind": "compile", "q": "Why does this not compile?", "code": ["struct Id {", "    const int value;", "};", "", "int main() {", "    Id a{1}, b{2};", "    a = b;", "}"], "options": ["A const member makes the copy assignment operator deleted", "Aggregates cannot be assigned", "value must be static", "Braces cannot initialize a const member"], "answer": 0, "check": true,
+              "why": "Assignment would have to change `value`, which is const, so the compiler defines `operator=` as deleted. Copy construction still works." },
+            { "t": "tf", "q": "Declaring a destructor stops the compiler from generating a move constructor.", "answer": true,
+              "why": "A user-declared destructor (or copy operation) suppresses the implicit move operations, so moves silently fall back to copies. That is the rule of five." },
+            { "t": "mcq", "kind": "concept", "q": "What does the rule of zero recommend?", "options": ["Hold resources in members that manage themselves, and declare none of the five special functions", "Write all five special functions in every class", "Never copy objects", "Make every destructor virtual"], "answer": 0,
+              "why": "With `std::vector`, `std::string` and `std::unique_ptr` members, the compiler-generated copies, moves and destructor are already correct." }
+          ]
+        },
+        {
+          "id": "c-elide",
+          "title": "Copies the compiler removes",
+          "steps": [
+            { "t": "explain", "text": "Since C++17, initializing an object from a **prvalue** of the same type constructs it in place: `T t = T();` and `return T();` make **no copy and no move**, guaranteed." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T() { std::cout << 'D'; }", "    T(const T&) { std::cout << 'C'; }", "    T(T&&) { std::cout << 'M'; }", "};", "", "T make() { return T(); }", "", "int main() { T t = make(); }"], "options": ["D", "DM", "DMM", "DC"], "answer": 0, "check": true,
+              "why": "Returning a prvalue and initializing from a prvalue are both guaranteed elisions. The object is constructed once, directly in `t`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T() { std::cout << 'D'; }", "    T(const T&) { std::cout << 'C'; }", "    T(T&&) { std::cout << 'M'; }", "};", "", "T pick(bool b) {", "    T x, y;", "    return b ? x : y;", "}", "", "int main() { T t = pick(true); }"], "options": ["DDC", "DDM", "DD", "DDMM"], "answer": 0, "check": true,
+              "why": "The conditional expression is an lvalue, not a plain name, so the automatic move on return does not apply: the result is copied. Write `if (b) return x; return y;` to get moves." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    T() { std::cout << 'D'; }", "    T(const T&) { std::cout << 'C'; }", "    T(T&&) { std::cout << 'M'; }", "};", "", "T f(T p) { return p; }", "", "int main() { T t = f(T()); }"], "options": ["DM", "DCM", "D", "DMM"], "answer": 0, "check": true,
+              "why": "The argument `T()` initializes the parameter directly (elided). Returning a parameter is never elided, but it is treated as an rvalue, so it is moved." },
+            { "t": "tf", "q": "Returning a local variable by name (`return x;`) always moves or elides it, never copies, when the type has a move constructor.", "answer": true,
+              "why": "Named return value optimization may remove the move entirely; if not, the returned local is treated as an rvalue first, so the move constructor is chosen." }
+          ]
+        },
+        { "id": "c-copy-boss", "title": "Challenge: copies", "boss": [28, 145, 225, 226] }
+      ]
+    }
+  ]
+}

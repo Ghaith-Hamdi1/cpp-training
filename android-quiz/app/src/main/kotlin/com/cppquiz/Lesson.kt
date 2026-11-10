@@ -101,7 +101,7 @@ sealed interface Step {
     val id: String
     val retry: Boolean
 
-    data class Info(val text: String) : Step {
+    data class Info(val text: String, val code: String? = null) : Step {
         override val id get() = ""
         override val retry get() = false
     }
@@ -183,7 +183,7 @@ fun LessonRunner(
             ) { i ->
                 val step = all[i]
                 when (step) {
-                    is Step.Info -> InfoStep(step.text, onContinue = ::next)
+                    is Step.Info -> InfoStep(step.text, step.code, onContinue = ::next)
                     is Step.Quiz -> QuizStep(step.rq, step.retry, fx, { finishStep(step, it) }, ::next)
                     is Step.Build -> BuildStep(step.rb, step.retry, fx, { finishStep(step, it) }, ::next)
                     is Step.PuzzleStep -> PuzzleView(step.p, fx, { finishStep(step, it) }, ::next)
@@ -251,7 +251,7 @@ fun CodePanel(code: String, file: String = "main.cpp", minHeight: Int = 84) {
 }
 
 @Composable
-private fun InfoStep(text: String, onContinue: () -> Unit) {
+private fun InfoStep(text: String, code: String?, onContinue: () -> Unit) {
     Column(Modifier.fillMaxSize().background(C.Bg)) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
@@ -261,6 +261,7 @@ private fun InfoStep(text: String, onContinue: () -> Unit) {
             BouncyIn { Mascot(if (text.length > 160) 100.dp else 132.dp) }
             Spacer(Modifier.height(24.dp))
             RichText(text, 17.sp, 26.sp)
+            if (code != null) { Spacer(Modifier.height(18.dp)); CodeBlock(code) }
             Spacer(Modifier.height(16.dp))
         }
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) { Chunky("Continue", onClick = onContinue) }

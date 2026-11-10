@@ -15,28 +15,6 @@ const repo = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const out = join(repo, 'android-quiz', 'app', 'src', 'main', 'assets', 'content.json');
 const check = process.argv.includes('--check');
 
-const CHAPTERS = [
-  { id: 'core', title: '1. Core language foundations', lessons: ['basics', 'pointers', 'types', 'casts'], ready: true },
-  { id: 'classes', title: '2. Classes, memory and OOP', lessons: ['oop', 'copying', 'inherit'], ready: true },
-  { id: 'library', title: '3. Standard library and generic programming', lessons: ['callables', 'lambdas', 'stl', 'assoc', 'iterators', 'algorithms', 'templates', 'classtemplates', 'compiletime'], ready: true },
-  { id: 'raii', title: '4. RAII, exceptions and advanced tools', lessons: ['core'], ready: true },
-  { id: 'modern', title: '5. Modern C++', lessons: ['vocab', 'moves', 'copymove', 'writemoves', 'elision', 'sinks', 'forwarding', 'uniqueptr', 'smartptr', 'weakptr'], ready: true },
-  { id: 'concurrency', title: '6. Concurrency and the memory model', lessons: ['threads', 'races', 'mutexes', 'deadlock', 'condvars', 'tasks', 'pools', 'atomics', 'memmodel'], ready: true },
-  { id: 'further', title: '7. Further reading', lessons: ['strings'], ready: true },
-];
-
-// The boss node at the end of each chapter: CppQuiz.org puzzles (CC BY-SA 4.0) that fit the chapter.
-// They go to their own file, puzzles.json, so the licence stays clearly separate from the rest of the content.
-const BOSS = {
-  core: [24, 26, 153, 288, 38],
-  classes: [8, 16, 160, 184, 29],
-  library: [35, 135, 207, 129, 158],
-  raii: [239, 33, 15, 323],
-  modern: [265, 281, 226, 112, 116],
-  concurrency: [339, 340, 48],
-  further: [261, 284, 287, 2],
-};
-
 const dataDir = join(interactive, 'assets', 'data');
 const ctx = {};
 ctx.window = ctx;
@@ -86,94 +64,146 @@ const counts = { lessons: 0, questions: 0, cards: 0 };
 const extras = JSON.parse(readFileSync(join(repo, 'tools', 'data', 'android-extra-lessons.json'), 'utf8'));
 const usedSections = new Set();
 
-for (const ch of CHAPTERS) {
-  const nodes = [];
-  for (const lessonId of ch.lessons) {
-    const lesson = lessonById.get(lessonId);
-    const quiz = CT.quizData[lessonId];
-    if (!lesson || !quiz) { problems.push(`lesson ${lessonId}: missing registry entry or quiz`); continue; }
-    counts.lessons++;
+const builds = [];
+// ---- Courses -------------------------------------------------------------------------------------------------
+// Authored courses (android-quiz/content/courses/*.json) come first; the rest are imported from the site quizzes
+// (tools/data/android-imported-courses.json) without the questions listed under "drop".
+const courseDir = join(repo, 'android-quiz', 'content', 'courses');
+const authored = readdirSync(courseDir).filter((f) => f.endsWith('.json')).sort()
+  .map((f) => JSON.parse(readFileSync(join(courseDir, f), 'utf8')));
+const imported = JSON.parse(readFileSync(join(repo, 'tools', 'data', 'android-imported-courses.json'), 'utf8'));
+const drop = new Set(imported.drop);
+const courses = [];
+const BOSS_INTRO = 'Ready for a challenge? These puzzles follow the C++ standard to the letter. Decide what the program does, and type the output when it prints something.';
+const KIND = { output: 'OUTPUT', concept: 'CONCEPT', bug: 'BUG', compile: 'COMPILE' };
 
-    const ids = quiz.questions.map((q, i) => {
-      const id = `${lessonId}:${i}`;
-      if (q.opts.length < 2 || q.a < 0 || q.a >= q.opts.length) problems.push(`${id}: bad options or answer index`);
-      questions.push({
-        id,
-        type: questionType(q),
-        topic: lesson.title,
-        prompt: q.q.trim(),
-        code: q.code ? q.code.replace(/^\n/, '').replace(/\s+$/, '') : undefined,
-        options: q.opts.map((o) => o.trim()),
-        answer: q.a,
-        explanation: (q.why || '').trim(),
-        sec: q.sec,
-      });
-      if (q.sec) usedSections.add(`${lessonId}:${q.sec}`);
-      counts.questions++;
-      return id;
-    });
-
-    // 5 to 8 items per node: split a lesson into ceil(n / 8) nodes of near-equal size.
-    const parts = Math.max(1, Math.ceil(ids.length / 8));
-    const lessonCards = CT.mockBank.filter((c) => c.topic === lessonId);
-    for (const c of lessonCards) cardList.push({ id: c.id, lesson: lessonId, q: htmlToMarkup(c.q), a: htmlToMarkup(c.a) });
-    const cards = lessonCards.map((c) => `**${htmlToMarkup(c.q)}**\n\n${htmlToMarkup(c.a)}`);
-    counts.cards += cards.length;
-    let qi = 0;
-    let ci = 0;
-    for (let p = 0; p < parts; p++) {
-      const take = Math.floor(ids.length / parts) + (p < ids.length % parts ? 1 : 0);
-      const cardTake = Math.floor(cards.length / parts) + (p < cards.length % parts ? 1 : 0);
-      nodes.push({
-        id: `${lessonId}:n${p}`,
-        title: parts > 1 ? `${lesson.title} (${p + 1}/${parts})` : lesson.title,
-        intro: cards.slice(ci, ci + cardTake),
-        cards: lessonCards.slice(ci, ci + cardTake).map((c) => c.id),
-        items: ids.slice(qi, qi + take),
-      });
-      qi += take;
-      ci += cardTake;
-    }
-  }
-  for (const ex of extras.filter((e) => e.chapter === ch.id)) {
-    counts.lessons++;
-    const ids = ex.questions.map((q, i) => {
-      const id = `${ex.id}:${i}`;
-      if (q.options.length < 2 || q.answer < 0 || q.answer >= q.options.length) problems.push(`${id}: bad options or answer index`);
-      questions.push({ id, type: q.type, topic: ex.title, prompt: q.prompt, code: q.code, options: q.options, answer: q.answer, explanation: q.explanation });
-      counts.questions++;
-      return id;
-    });
-    nodes.push({ id: `${ex.id}:n0`, title: ex.title, intro: ex.intro, cards: [], items: ids });
-  }
-  const boss = (BOSS[ch.id] || []).filter((id) => {
-    if (puzzleById.has(id)) return true;
-    problems.push(`boss puzzle ${id} of ${ch.id} does not exist`);
+function bossNode(id, title, ids) {
+  const ok = ids.filter((p) => {
+    if (puzzleById.has(p)) return true;
+    problems.push(`boss puzzle ${p} of ${id} does not exist`);
     return false;
   });
-  if (boss.length) {
-    for (const id of boss) usedPuzzles.push(puzzleById.get(id));
-    nodes.push({
-      id: `${ch.id}:boss`,
-      title: 'Boss puzzles',
-      intro: ['Ready for a challenge? These puzzles follow the C++ standard to the letter. Decide what the program does, and type the output when it prints something.'],
-      cards: [],
-      items: boss.map((id) => `pz:${id}`),
-    });
-  }
-  chapters.push({ id: ch.id, title: ch.title, ready: ch.ready, nodes });
+  for (const p of ok) if (!usedPuzzles.includes(puzzleById.get(p))) usedPuzzles.push(puzzleById.get(p));
+  return { id, title, intro: [BOSS_INTRO], cards: [], items: ok.map((p) => `pz:${p}`), boss: true };
 }
 
-// Hand-written tap-to-build exercises (tools/data/android-builds.json), placed in the middle of their node.
-const builds = JSON.parse(readFileSync(join(repo, 'tools', 'data', 'android-builds.json'), 'utf8'));
-const allNodes = chapters.flatMap((c) => c.nodes);
-for (const b of builds) {
-  const node = allNodes.find((n) => n.id === b.node);
-  if (!node) { problems.push(`${b.id}: unknown node ${b.node}`); continue; }
-  if (b.answer.length < 2 || new Set([...b.answer, ...b.extra]).size !== b.answer.length + b.extra.length) {
-    problems.push(`${b.id}: tiles must be unique and the answer needs 2 or more`);
+for (const course of authored) {
+  const chapterIds = [];
+  course.sections.forEach((sec, si) => {
+    const nodes = [];
+    for (const les of sec.lessons) {
+      counts.lessons++;
+      if (les.boss) { nodes.push(bossNode(les.id, les.title, les.boss)); continue; }
+      const steps = [];
+      const items = [];
+      les.steps.forEach((st, i) => {
+        const id = `${les.id}:${i}`;
+        if (st.t === 'explain') {
+          steps.push({ info: st.text, code: st.code ? st.code.join('\n') : undefined });
+        } else if (st.t === 'build') {
+          builds.push({ id, topic: les.title, prompt: st.q, answer: st.answer, extra: st.extra, explanation: st.why });
+          if (new Set([...st.answer, ...st.extra]).size !== st.answer.length + st.extra.length) problems.push(`${id}: build tiles must be unique`);
+          steps.push({ item: id }); items.push(id);
+        } else {
+          const tf = st.t === 'tf';
+          const options = tf ? ['True', 'False'] : st.options;
+          const answer = tf ? (st.answer ? 0 : 1) : st.answer;
+          if (!tf && (options.length < 2 || answer < 0 || answer >= options.length)) problems.push(`${id}: bad options or answer index`);
+          if (!st.why) problems.push(`${id}: no explanation`);
+          questions.push({
+            id, type: tf ? 'TRUE_FALSE' : (KIND[st.kind] || 'CONCEPT'), topic: les.title, prompt: st.q,
+            code: st.code ? st.code.join('\n') : undefined, options, answer, explanation: st.why,
+          });
+          counts.questions++;
+          steps.push({ item: id }); items.push(id);
+        }
+      });
+      nodes.push({ id: les.id, title: les.title, intro: [], cards: [], items, steps });
+    }
+    chapters.push({ id: sec.id, course: course.id, title: `${si + 1}. ${sec.title}`, desc: sec.desc || '', ready: true, nodes });
+    chapterIds.push(sec.id);
+  });
+  courses.push({ id: course.id, title: course.title, blurb: course.blurb, chapters: chapterIds });
+}
+
+// Hand-written build exercises for the imported lessons (tools/data/android-builds.json).
+const legacyBuilds = JSON.parse(readFileSync(join(repo, 'tools', 'data', 'android-builds.json'), 'utf8'));
+
+for (const ic of imported.courses) {
+  const chapterIds = [];
+  const sectionLessons = [...ic.lessons.map((l) => ({ site: l })), ...(ic.extra || []).map((e) => ({ extra: e }))];
+  sectionLessons.forEach((entry, si) => {
+    const nodes = [];
+    let title;
+    let secId;
+    if (entry.site) {
+      const lessonId = entry.site;
+      const lesson = lessonById.get(lessonId);
+      const quiz = CT.quizData[lessonId];
+      if (!lesson || !quiz) { problems.push(`lesson ${lessonId}: missing registry entry or quiz`); return; }
+      counts.lessons++;
+      title = lesson.title;
+      secId = `s-${lessonId}`;
+      const ids = [];
+      quiz.questions.forEach((q, i) => {
+        const id = `${lessonId}:${i}`;
+        if (drop.has(id)) return;
+        if (q.opts.length < 2 || q.a < 0 || q.a >= q.opts.length) problems.push(`${id}: bad options or answer index`);
+        questions.push({
+          id, type: questionType(q), topic: lesson.title, prompt: q.q.trim(),
+          code: q.code ? q.code.replace(/^\n/, '').replace(/\s+$/, '') : undefined,
+          options: q.opts.map((o) => o.trim()), answer: q.a, explanation: (q.why || '').trim(), sec: q.sec,
+        });
+        if (q.sec) usedSections.add(`${lessonId}:${q.sec}`);
+        counts.questions++;
+        ids.push(id);
+      });
+      const parts = Math.max(1, Math.ceil(ids.length / 8));
+      const lessonCards = CT.mockBank.filter((c) => c.topic === lessonId);
+      for (const c of lessonCards) cardList.push({ id: c.id, lesson: lessonId, q: htmlToMarkup(c.q), a: htmlToMarkup(c.a) });
+      const cards = lessonCards.map((c) => `**${htmlToMarkup(c.q)}**\n\n${htmlToMarkup(c.a)}`);
+      counts.cards += cards.length;
+      let qi = 0;
+      let ci = 0;
+      for (let p = 0; p < parts; p++) {
+        const take = Math.floor(ids.length / parts) + (p < ids.length % parts ? 1 : 0);
+        const cardTake = Math.floor(cards.length / parts) + (p < cards.length % parts ? 1 : 0);
+        nodes.push({
+          id: `${lessonId}:n${p}`,
+          title: parts > 1 ? `${lesson.title} (${p + 1}/${parts})` : lesson.title,
+          intro: cards.slice(ci, ci + cardTake),
+          cards: lessonCards.slice(ci, ci + cardTake).map((c) => c.id),
+          items: ids.slice(qi, qi + take),
+        });
+        qi += take;
+        ci += cardTake;
+      }
+    } else {
+      const ex = extras.find((e) => e.id === entry.extra);
+      counts.lessons++;
+      title = ex.title;
+      secId = `s-${ex.id}`;
+      const ids = ex.questions.map((q, i) => {
+        const id = `${ex.id}:${i}`;
+        questions.push({ id, type: q.type, topic: ex.title, prompt: q.prompt, code: q.code, options: q.options, answer: q.answer, explanation: q.explanation });
+        counts.questions++;
+        return id;
+      });
+      nodes.push({ id: `${ex.id}:n0`, title: ex.title, intro: ex.intro, cards: [], items: ids });
+    }
+    for (const b of legacyBuilds) {
+      const node = nodes.find((n) => n.id === b.node);
+      if (!node) continue;
+      node.items.splice(Math.ceil(node.items.length / 2), 0, b.id);
+      builds.push({ id: b.id, topic: b.topic, prompt: b.prompt, answer: b.answer, extra: b.extra, explanation: b.explanation });
+    }
+    chapters.push({ id: secId, course: ic.id, title: `${si + 1}. ${title}`, desc: '', ready: true, nodes });
+    chapterIds.push(secId);
+  });
+  if (ic.boss && chapterIds.length) {
+    chapters[chapters.length - 1].nodes.push(bossNode(`${ic.id}:boss`, 'Boss puzzles', ic.boss));
   }
-  node.items.splice(Math.ceil(node.items.length / 2), 0, b.id);
+  courses.push({ id: ic.id, title: ic.title, blurb: ic.blurb, chapters: chapterIds });
 }
 
 // Lint: long code lines and leftovers the app cannot show.
@@ -196,7 +226,7 @@ for (const key of usedSections) {
 }
 const readMore = { books: CT.readMore.books, sections };
 
-const json = JSON.stringify({ chapters, questions, builds: builds.map(({ node, ...b }) => b), cards: cardList, readMore }, null, 1) + '\n';
+const json = JSON.stringify({ chapters, questions, builds, cards: cardList, readMore, courses }, null, 1) + '\n';
 
 // The puzzles of the boss nodes, with the licence that goes with them. The leading #include lines are dropped
 // from the code, since the app shows only the part that matters.
@@ -220,7 +250,7 @@ const puzzlesJson = JSON.stringify({
   })),
 }, null, 1) + '\n';
 const nodeCount = chapters.reduce((n, c) => n + c.nodes.length, 0);
-console.log(`${counts.lessons} lessons, ${nodeCount} nodes, ${counts.questions} questions, ${builds.length} build exercises, ${Object.keys(sections).length} reading notes, ${counts.cards} recap cards`);
+console.log(`${counts.lessons} lessons, ${nodeCount} nodes, ${counts.questions} questions, ${builds.length} build exercises, ${courses.length} courses, ${Object.keys(sections).length} reading notes, ${counts.cards} recap cards`);
 const fatal = problems.filter((p) => !/the app shrinks the font/.test(p));
 for (const p of problems) console.log((fatal.includes(p) ? 'ERROR ' : 'note  ') + p);
 if (fatal.length) process.exit(1);

@@ -35,7 +35,9 @@ object Placement {
     const val PASS = 3
 
     /** The first five chapters are tested; concurrency and the boss puzzles are never skipped. */
-    val chapters: List<Chapter> get() = Content.readyChapters.take(5)
+    val chapters: List<Chapter> get() = Content.courses.take(5).map { c ->
+        Chapter(c.id, c.title, Content.chaptersOf(c.id).flatMap { it.nodes }.filter { !it.boss }, true, c.id)
+    }
 
     /** Picks questions from different lessons of the chapter, plain multiple choice only. */
     fun questionIds(ch: Chapter, rnd: Random): List<String> {

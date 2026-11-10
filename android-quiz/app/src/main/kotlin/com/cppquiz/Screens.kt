@@ -221,7 +221,7 @@ private fun ChapterPath(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun LearnScreen(store: Store, onNode: (String) -> Unit, onPracticeChapter: (Chapter) -> Unit, onPlacement: () -> Unit) {
+fun LearnScreen(store: Store, onNode: (String) -> Unit, onPracticeChapter: (Chapter) -> Unit, onPlacement: () -> Unit, onHeader: () -> Unit = {}) {
     var sheet by remember { mutableStateOf<Chapter?>(null) }
     val firstOpen = Content.readyNodes.firstOrNull { it.id !in store.completed }?.id
     Box(Modifier.fillMaxSize().background(C.Bg)) {
@@ -233,7 +233,7 @@ fun LearnScreen(store: Store, onNode: (String) -> Unit, onPracticeChapter: (Chap
             for (ch in Content.readyChapters) {
                 stickyHeader(key = "h-" + ch.id) {
                     val done = ch.nodes.count { it.id in store.completed }
-                    ChapterHeader("C++", ch.title, done / ch.nodes.size.toFloat())
+                    ChapterHeader(Content.course(Content.currentCourse)?.title ?: "C++", ch.title, done / ch.nodes.size.toFloat(), onHeader)
                 }
                 item(key = "p-" + ch.id) {
                     ChapterPath(ch, store, firstOpen, onNode, onPractice = { sheet = ch })
@@ -273,15 +273,15 @@ fun LearnScreen(store: Store, onNode: (String) -> Unit, onPracticeChapter: (Chap
 }
 
 @Composable
-private fun ChapterHeader(course: String, title: String, progress: Float) {
+private fun ChapterHeader(course: String, title: String, progress: Float, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().background(C.Bg).padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 6.dp)) {
-        Raised(Modifier.fillMaxWidth(), shape = RoundedCornerShape(30.dp), depth = 9.dp) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 22.dp)) {
-                Text(course, color = C.Dim, fontSize = 18.sp)
-                Spacer(Modifier.height(6.dp))
-                Text(title, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 23.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp)
-                Spacer(Modifier.height(18.dp))
-                ProgressPill(progress, height = 10.dp)
+        Raised(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), depth = 7.dp, onClick = onClick) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp)) {
+                Text(course, color = C.Dim, fontSize = 15.sp)
+                Spacer(Modifier.height(4.dp))
+                Text(title, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
+                Spacer(Modifier.height(16.dp))
+                ProgressPill(progress, height = 8.dp)
             }
         }
     }
@@ -332,7 +332,7 @@ fun PracticeScreen(
 ) {
     val n = store.missed.size
     val due = store.dueCards().size
-    val done = Content.readyNodes.filter { it.id in store.completed }
+    val done = Content.allNodes.filter { it.id in store.completed }
     Column(Modifier.fillMaxSize().background(C.Bg).verticalScroll(rememberScrollState())) {
         // Daily review header on a light lavender band, like the reference app.
         Box(
@@ -461,7 +461,7 @@ fun ProfileScreen(store: Store, onPlacement: () -> Unit) {
                 val streak = store.liveStreak
                 ProfileStat(Icons.Rounded.LocalFireDepartment, if (streak > 0) C.Flame else C.FlameOff, "$streak", "DAYS STREAK", Modifier.weight(1f))
                 ProfileStat(Icons.Rounded.Bolt, C.Yellow, "${store.xp}", "XP", Modifier.weight(1f))
-                ProfileStat(Icons.Rounded.School, C.Lavender, "${store.completed.size}/${Content.readyNodes.size}", "LESSONS", Modifier.weight(1f))
+                ProfileStat(Icons.Rounded.School, C.Lavender, "${store.completed.count { id -> Content.allNodes.any { it.id == id } }}/${Content.allNodes.size}", "LESSONS", Modifier.weight(1f))
             }
             Spacer(Modifier.height(28.dp))
             SectionTitle("Settings", Modifier.fillMaxWidth())

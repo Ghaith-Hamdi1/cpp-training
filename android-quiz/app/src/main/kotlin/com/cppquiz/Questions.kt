@@ -5,6 +5,7 @@ enum class QType(val label: String) {
     CONCEPT("Concept"),
     BUG("Spot the bug"),
     TRUE_FALSE("True / False"),
+    COMPILE("Will it compile?"),
 }
 
 /** [options] are in authoring order; the UI shuffles them. [answer] indexes into [options]. */
