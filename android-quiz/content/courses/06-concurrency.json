@@ -1,0 +1,137 @@
+{
+  "id": "concurrency",
+  "title": "Concurrency and the Memory Model",
+  "blurb": "Threads, data races, locks, futures, atomics and memory orders.",
+  "sections": [
+    {
+      "id": "c-thr",
+      "title": "Threads",
+      "desc": "Starting, joining and passing arguments to threads.",
+      "lessons": [
+        {
+          "id": "c-threads",
+          "title": "Starting threads",
+          "steps": [
+            { "t": "explain", "text": "A `std::thread` starts running as soon as it is constructed. Before it is destroyed you must `join()` it (wait for it) or `detach()` it; **destroying a joinable thread calls `std::terminate`**." },
+            { "t": "explain", "text": "`join()` also synchronizes: everything the thread wrote is visible to the joining thread afterwards.", "code": ["std::thread t(work);", "t.join();   // work() has finished here"] },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int x = 0;", "std::thread t([&] { x = 42; });", "t.join();", "std::cout << x;"], "options": ["42", "0", "0 or 42", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "The write happens in the thread, and `join()` waits for the thread to finish and makes its writes visible. Reading `x` before `join()` would be a data race." },
+            { "t": "mcq", "kind": "concept", "q": "What happens when this function returns?", "code": ["void run() {", "    std::thread t([] { std::cout << \"hi\"; });", "}"], "options": ["std::terminate is called", "The thread is joined automatically", "The thread is detached automatically", "Nothing, the thread keeps running"], "answer": 0,
+              "why": "`t` is still joinable when its destructor runs, and `std::thread`'s destructor calls `std::terminate` in that case. Join it, or use `std::jthread`." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["int n = 0;", "{", "    std::jthread t([&] { n = 1; });", "}", "std::cout << n;"], "options": ["1", "0", "It terminates", "0 or 1"], "answer": 0, "check": true,
+              "why": "`std::jthread` (C++20) joins in its destructor, so the thread has finished by the time the block ends." },
+            { "t": "mcq", "kind": "compile", "q": "Does this compile?", "code": ["void bump(int& x) { ++x; }", "", "int main() {", "    int n = 0;", "    std::thread t(bump, n);", "    t.join();", "    std::cout << n;", "}"], "options": ["No: thread copies its arguments, and a copy cannot bind to int&", "Yes, it prints 1", "Yes, it prints 0", "Yes, but it is a data race"], "answer": 0, "check": true,
+              "why": "`std::thread` copies each argument into the new thread and passes the copy as an rvalue, which a non-const `int&` cannot bind to. Pass `std::ref(n)` to share the variable." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["void bump(int& x) { ++x; }", "", "int main() {", "    int n = 0;", "    std::thread t(bump, std::ref(n));", "    t.join();", "    std::cout << n;", "}"], "options": ["1", "0", "It does not compile", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "`std::ref` wraps a reference that survives the copy, so `bump` changes `n` itself." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["thread_local int n = 0;", "", "int main() {", "    n = 5;", "    std::thread t([] { n += 1; std::cout << n; });", "    t.join();", "    std::cout << n;", "}"], "options": ["15", "66", "65", "16"], "answer": 0, "check": true,
+              "why": "Each thread has its own `thread_local n`, starting from its initializer 0. The new thread's copy becomes 1; main's stays 5." },
+            { "t": "tf", "q": "A detached thread that still runs when `main` returns is guaranteed to finish its work first.", "answer": false,
+              "why": "When `main` returns the program exits and detached threads are simply stopped. Keep a way to wait for work you care about." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-sync",
+      "title": "Races and locks",
+      "desc": "Data races, mutexes, deadlock, one-time setup and condition variables.",
+      "lessons": [
+        {
+          "id": "c-races",
+          "title": "Data races",
+          "steps": [
+            { "t": "explain", "text": "A **data race** is two threads touching the same memory at the same time, at least one of them writing, without synchronization. It is undefined behavior, not just a wrong count." },
+            { "t": "explain", "text": "`++counter` is a read, an add and a write. Two threads can both read 5 and both write 6." },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong here?", "code": ["int counter = 0;", "std::thread a([&] { for (int i = 0; i < 1000; ++i) ++counter; });", "std::thread b([&] { for (int i = 0; i < 1000; ++i) ++counter; });", "a.join(); b.join();"], "options": ["Both threads write counter without synchronization: a data race", "counter must be static", "join must be called in reverse order", "Nothing, it always ends at 2000"], "answer": 0,
+              "why": "Unsynchronized writes from two threads are a data race, which is undefined behavior. Make `counter` a `std::atomic<int>` or lock a mutex around it." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::atomic<int> c{0};", "std::vector<std::thread> ts;", "for (int i = 0; i < 4; ++i)", "    ts.emplace_back([&] { for (int k = 0; k < 1000; ++k) ++c; });", "for (auto& t : ts) t.join();", "std::cout << c;"], "options": ["4000", "Any number up to 4000", "1000", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "`++` on an atomic is one indivisible read-modify-write, so no increment is lost." },
+            { "t": "tf", "q": "Marking a shared `int` as `volatile` makes it safe to use from several threads.", "answer": false,
+              "why": "`volatile` only stops the compiler from removing accesses; it gives no atomicity and no ordering between threads. Use `std::atomic`." },
+            { "t": "tf", "q": "Copying the same `shared_ptr` in two threads at once is safe, even though the object it points to is not protected.", "answer": true,
+              "why": "The reference count is updated atomically. Reading and writing the pointed-to object from two threads still needs its own synchronization." }
+          ]
+        },
+        {
+          "id": "c-locks",
+          "title": "Mutexes and condition variables",
+          "steps": [
+            { "t": "explain", "text": "Lock a mutex with an RAII guard, never by hand: `std::lock_guard` unlocks in its destructor, even when an exception is thrown." },
+            { "t": "explain", "text": "Locking two mutexes in different orders in two threads can **deadlock**. `std::scoped_lock` locks several mutexes at once without that risk." },
+            { "t": "build", "q": "Lock the mutex `m` until the end of the scope.", "answer": ["std::lock_guard", "<std::mutex>", "lock(m);"], "extra": ["m.lock();", "std::unique_ptr"],
+              "why": "`std::lock_guard<std::mutex> lock(m);` locks now and unlocks when `lock` goes out of scope." },
+            { "t": "mcq", "kind": "bug", "q": "These two functions run in two threads. What can go wrong?", "code": ["void transfer1() { std::lock_guard a(m1); std::lock_guard b(m2); }", "void transfer2() { std::lock_guard b(m2); std::lock_guard a(m1); }"], "options": ["Deadlock: each thread can hold one mutex and wait for the other", "A data race on m1", "lock_guard cannot be nested", "Nothing"], "answer": 0,
+              "why": "Thread 1 holds `m1` and waits for `m2` while thread 2 holds `m2` and waits for `m1`. Write `std::scoped_lock lock(m1, m2);` in both." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::mutex m;", "std::unique_lock<std::mutex> l(m, std::defer_lock);", "std::cout << l.owns_lock();", "l.lock();", "std::cout << l.owns_lock();"], "options": ["01", "11", "00", "10"], "answer": 0, "check": true,
+              "why": "`std::defer_lock` makes the `unique_lock` take the mutex without locking it, so you can lock it later (or hand it to `std::lock`)." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::once_flag once;", "int calls = 0;", "auto init = [&] { std::call_once(once, [&] { ++calls; }); };", "std::thread a(init), b(init);", "a.join(); b.join();", "init();", "std::cout << calls;"], "options": ["1", "3", "2", "1, 2 or 3"], "answer": 0, "check": true,
+              "why": "`std::call_once` runs its function exactly once per flag, however many threads call it. A function-local `static` gives the same guarantee." },
+            { "t": "explain", "text": "A `condition_variable` lets a thread sleep until another one notifies it. Waits can wake up **spuriously**, so always wait for a condition, not for a notification." },
+            { "t": "build", "q": "Wait on `cv` until `ready` is true.", "answer": ["cv.wait(lock,", "[&] { return ready; });"], "extra": ["cv.notify_one();", "m.lock();"],
+              "why": "`cv.wait(lock, [&] { return ready; });` rechecks `ready` after every wake-up and only returns once it is true." },
+            { "t": "mcq", "kind": "concept", "q": "Why does `cv.wait` take the lock as an argument?", "options": ["It unlocks the mutex while sleeping and locks it again before returning", "To check that the caller is the owner thread", "It keeps the mutex locked so nobody else changes ready", "It does not; the lock is only used for notify"], "answer": 0,
+              "why": "Waiting must release the mutex, or the notifying thread could never change `ready`. The wait gives it back before checking the condition again." },
+            { "t": "tf", "q": "If a notification is sent before any thread is waiting, it is remembered for the next `wait`.", "answer": false,
+              "why": "Notifications are not stored. That is another reason to wait with a predicate: a thread that comes late sees `ready == true` and does not sleep." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-async",
+      "title": "Tasks and futures",
+      "desc": "async, future, promise, and how exceptions cross threads.",
+      "lessons": [
+        {
+          "id": "c-futures",
+          "title": "Futures and promises",
+          "steps": [
+            { "t": "explain", "text": "A `std::future` is a one-shot handle to a result that may not exist yet. `get()` waits for it, **returns it once** and leaves the future empty." },
+            { "t": "explain", "text": "If the task throws, the exception is stored and **thrown again by `get()`** in the waiting thread." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["auto f = std::async(std::launch::async, [] { return 6 * 7; });", "std::cout << f.valid() << f.get() << f.valid();"], "options": ["1420", "1421", "420", "0420"], "answer": 0, "check": true,
+              "why": "Since C++17 a `<<` chain runs left to right. After `get()` the future no longer holds a result, so `valid()` is false; a second `get()` would be undefined behavior." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["auto f = std::async(std::launch::async, []() -> int { throw std::runtime_error(\"boom\"); });", "try { f.get(); }", "catch (const std::exception& e) { std::cout << e.what(); }"], "options": ["boom", "Nothing: the program terminates", "Nothing: the exception is lost", "std::exception"], "answer": 0, "check": true,
+              "why": "The exception escapes the task, is stored in the shared state, and `get()` rethrows it in the main thread." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::promise<int> p;", "std::future<int> f = p.get_future();", "std::thread t([&p] { p.set_value(9); });", "std::cout << f.get();", "t.join();"], "options": ["9", "0", "It deadlocks", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "A `promise` is the writing end of a future: `set_value` in one thread wakes up `get()` in the other." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::async(std::launch::async, [] {", "    std::this_thread::sleep_for(std::chrono::milliseconds(50));", "    std::cout << 'a';", "});", "std::cout << 'b';"], "options": ["ab", "ba", "ab or ba", "b"], "answer": 0, "check": true,
+              "why": "The returned future is a temporary. A future from `std::async` waits for its task in its destructor, so the statement blocks until `a` is printed. Keep the future to really run in parallel." },
+            { "t": "mcq", "kind": "concept", "q": "What can `std::async(f)` do when you pass no launch policy?", "options": ["Run f on a new thread, or later on the thread that calls get()", "Always start a new thread", "Always run f immediately on this thread", "Use a fixed thread pool"], "answer": 0,
+              "why": "The default policy is `launch::async | launch::deferred`, and the library chooses. Deferred tasks run only when `get()` or `wait()` is called." },
+            { "t": "tf", "q": "A `std::future` can be copied so that several threads wait for the same result.", "answer": false,
+              "why": "`std::future` is move-only. Use `std::shared_future` (from `f.share()`) when several readers need the result." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c-atom",
+      "title": "Atomics and the memory model",
+      "desc": "Read-modify-write operations, compare-exchange and memory orders.",
+      "lessons": [
+        {
+          "id": "c-atomics",
+          "title": "Atomics",
+          "steps": [
+            { "t": "explain", "text": "An atomic operation happens all at once from every thread's point of view. Read-modify-write operations such as `fetch_add` **return the old value**." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::atomic<int> a{5};", "int old = a.fetch_add(3);", "std::cout << old << a;"], "options": ["58", "88", "55", "85"], "answer": 0, "check": true,
+              "why": "`fetch_add` returns the value from before the addition, so `old` is 5 and `a` is now 8." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::atomic<int> a{1};", "int expected = 2;", "bool ok = a.compare_exchange_strong(expected, 7);", "std::cout << ok << expected << a;"], "options": ["011", "127", "027", "117"], "answer": 0, "check": true,
+              "why": "`a` was not 2, so nothing is stored and the call returns false. On failure it writes the value it actually found into `expected`, ready for the next try in a loop." },
+            { "t": "mcq", "kind": "compile", "q": "Does this compile?", "code": ["std::atomic<int> a{1};", "std::atomic<int> b = a;"], "options": ["No: atomics cannot be copied", "Yes, b is 1", "Yes, but the copy is not atomic", "Yes, b and a share storage"], "answer": 0, "check": true,
+              "why": "Copying would be two operations (a load and a store) on two objects, which could not be atomic together, so the copy constructor is deleted. Write `std::atomic<int> b{a.load()};`." },
+            { "t": "explain", "text": "Memory orders say what *other* memory a thread is guaranteed to see. A **release** store paired with an **acquire** load that reads it makes every write before the store visible after the load." },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::atomic<bool> ready{false};", "int data = 0;", "std::thread t([&] {", "    data = 42;", "    ready.store(true, std::memory_order_release);", "});", "while (!ready.load(std::memory_order_acquire)) {}", "std::cout << data;", "t.join();"], "options": ["42", "0", "0 or 42", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "The acquire load reads the value from the release store, so the write to `data` before it is visible. `data` itself needs no atomics." },
+            { "t": "mcq", "kind": "concept", "q": "In the program above, what changes if both operations use `memory_order_relaxed`?", "options": ["Reading data becomes a data race: relaxed orders nothing but the flag itself", "Nothing, any atomic store publishes earlier writes", "The loop never ends", "It no longer compiles"], "answer": 0,
+              "why": "Relaxed operations are atomic but create no happens-before relation, so the main thread may see `ready == true` and still read `data` concurrently with the write: undefined behavior." },
+            { "t": "tf", "q": "Operations on `std::atomic` without an explicit order use `memory_order_seq_cst`.", "answer": true,
+              "why": "Sequential consistency is the default and the strongest order: all threads agree on one order of all such operations." }
+          ]
+        },
+        { "id": "c-boss", "title": "Challenge: concurrency", "boss": [339, 340, 48] }
+      ]
+    }
+  ]
+}

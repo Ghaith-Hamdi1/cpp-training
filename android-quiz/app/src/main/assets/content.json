@@ -1478,469 +1478,246 @@
    ]
   },
   {
-   "id": "s-threads",
+   "id": "c-thr",
    "course": "concurrency",
-   "title": "1. Threads: The Mental Model and Your First Thread",
-   "desc": "",
+   "title": "1. Threads",
+   "desc": "Starting, joining and passing arguments to threads.",
    "ready": true,
    "nodes": [
     {
-     "id": "threads:n0",
-     "title": "Threads: The Mental Model and Your First Thread (1/2)",
-     "intro": [
-      "**What is the difference between a process and a thread?**\n\nA process has its own address space; threads of one process share memory but each has its own stack and registers. Thread creation and switching are cheaper, communication is easy (shared memory) but needs synchronization.",
-      "**What happens if a `std::thread` is destroyed while still joinable, and why?**\n\n`std::terminate` is called. The alternatives are worse: an implicit `join` can hide long waits, and an implicit `detach` leaves a running thread using locals that may be gone (undefined behavior). So make the thread unjoinable on every path: join in an RAII guard, or use `std::jthread` (C++20), which joins automatically."
-     ],
-     "cards": [
-      "threads-0",
-      "threads-1"
-     ],
+     "id": "c-threads",
+     "title": "Starting threads",
+     "intro": [],
+     "cards": [],
      "items": [
-      "threads:0",
-      "threads:1",
-      "threads:2",
-      "b:threads:0",
-      "threads:3",
-      "threads:4",
-      "threads:5"
-     ]
-    },
-    {
-     "id": "threads:n1",
-     "title": "Threads: The Mental Model and Your First Thread (2/2)",
-     "intro": [
-      "**What happens if a `std::thread` is destroyed while still joinable, and why?**\n\n`std::terminate` is called. The alternatives are worse: an implicit `join` can hide long waits, and an implicit `detach` leaves a running thread using locals that may be gone (undefined behavior). So make the thread unjoinable on every path: join in an RAII guard, or use `std::jthread` (C++20), which joins automatically."
+      "c-threads:2",
+      "c-threads:3",
+      "c-threads:4",
+      "c-threads:5",
+      "c-threads:6",
+      "c-threads:7",
+      "c-threads:8"
      ],
-     "cards": [
-      "threads-2"
-     ],
-     "items": [
-      "threads:7",
-      "threads:8",
-      "threads:9",
-      "threads:10",
-      "threads:11"
+     "steps": [
+      {
+       "info": "A `std::thread` starts running as soon as it is constructed. Before it is destroyed you must `join()` it (wait for it) or `detach()` it; **destroying a joinable thread calls `std::terminate`**."
+      },
+      {
+       "info": "`join()` also synchronizes: everything the thread wrote is visible to the joining thread afterwards.",
+       "code": "std::thread t(work);\nt.join();   // work() has finished here"
+      },
+      {
+       "item": "c-threads:2"
+      },
+      {
+       "item": "c-threads:3"
+      },
+      {
+       "item": "c-threads:4"
+      },
+      {
+       "item": "c-threads:5"
+      },
+      {
+       "item": "c-threads:6"
+      },
+      {
+       "item": "c-threads:7"
+      },
+      {
+       "item": "c-threads:8"
+      }
      ]
     }
    ]
   },
   {
-   "id": "s-races",
+   "id": "c-sync",
    "course": "concurrency",
-   "title": "2. Shared Data and Data Races",
-   "desc": "",
+   "title": "2. Races and locks",
+   "desc": "Data races, mutexes, deadlock, one-time setup and condition variables.",
    "ready": true,
    "nodes": [
     {
-     "id": "races:n0",
-     "title": "Shared Data and Data Races (1/2)",
-     "intro": [
-      "**What is a data race? Is it the same as a race condition?**\n\nA data race is unsynchronised concurrent access to the same memory with at least one write: undefined behavior in C++. A race condition is the wider class of bugs where correctness depends on timing, which can exist even without a data race (two correctly locked steps that needed to be one atomic operation).",
-      "**Is a function-local `static` initialised thread-safely?**\n\nYes, since C++11 initialization happens exactly once even with concurrent callers (\"magic statics\"). That is why the Meyers Singleton is thread-safe. Using the object afterwards still needs its own synchronization."
-     ],
-     "cards": [
-      "races-0",
-      "races-1"
-     ],
+     "id": "c-races",
+     "title": "Data races",
+     "intro": [],
+     "cards": [],
      "items": [
-      "races:0",
-      "races:1",
-      "races:2",
-      "b:races:0",
-      "races:3",
-      "races:5"
+      "c-races:2",
+      "c-races:3",
+      "c-races:4",
+      "c-races:5"
+     ],
+     "steps": [
+      {
+       "info": "A **data race** is two threads touching the same memory at the same time, at least one of them writing, without synchronization. It is undefined behavior, not just a wrong count."
+      },
+      {
+       "info": "`++counter` is a read, an add and a write. Two threads can both read 5 and both write 6."
+      },
+      {
+       "item": "c-races:2"
+      },
+      {
+       "item": "c-races:3"
+      },
+      {
+       "item": "c-races:4"
+      },
+      {
+       "item": "c-races:5"
+      }
      ]
     },
     {
-     "id": "races:n1",
-     "title": "Shared Data and Data Races (2/2)",
-     "intro": [
-      "**Why is `++counter` not safe on two threads?**\n\nIt is three steps: load, add, store. If both threads load before either stores, one increment is lost. Use a mutex or `std::atomic`.",
-      "**What are the three ways to share data safely?**\n\nDo not share (each thread owns its data and results are merged), share but never modify (`const` data), or share and protect with a mutex or an atomic."
-     ],
-     "cards": [
-      "races-2",
-      "races-3"
-     ],
+     "id": "c-locks",
+     "title": "Mutexes and condition variables",
+     "intro": [],
+     "cards": [],
      "items": [
-      "races:6",
-      "races:7",
-      "races:9",
-      "races:10"
+      "c-locks:2",
+      "c-locks:3",
+      "c-locks:4",
+      "c-locks:5",
+      "c-locks:7",
+      "c-locks:8",
+      "c-locks:9"
+     ],
+     "steps": [
+      {
+       "info": "Lock a mutex with an RAII guard, never by hand: `std::lock_guard` unlocks in its destructor, even when an exception is thrown."
+      },
+      {
+       "info": "Locking two mutexes in different orders in two threads can **deadlock**. `std::scoped_lock` locks several mutexes at once without that risk."
+      },
+      {
+       "item": "c-locks:2"
+      },
+      {
+       "item": "c-locks:3"
+      },
+      {
+       "item": "c-locks:4"
+      },
+      {
+       "item": "c-locks:5"
+      },
+      {
+       "info": "A `condition_variable` lets a thread sleep until another one notifies it. Waits can wake up **spuriously**, so always wait for a condition, not for a notification."
+      },
+      {
+       "item": "c-locks:7"
+      },
+      {
+       "item": "c-locks:8"
+      },
+      {
+       "item": "c-locks:9"
+      }
      ]
     }
    ]
   },
   {
-   "id": "s-mutexes",
+   "id": "c-async",
    "course": "concurrency",
-   "title": "3. Mutexes and Locking",
-   "desc": "",
+   "title": "3. Tasks and futures",
+   "desc": "async, future, promise, and how exceptions cross threads.",
    "ready": true,
    "nodes": [
     {
-     "id": "mutexes:n0",
-     "title": "Mutexes and Locking (1/2)",
-     "intro": [
-      "**`lock_guard` vs `unique_lock` vs `scoped_lock`?**\n\n`lock_guard`: simplest RAII lock for a scope. `unique_lock`: flexible (unlock/relock, deferred, movable) and needed by condition variables. `scoped_lock` (C++17): locks multiple mutexes at once with deadlock avoidance.",
-      "**My class locks a mutex in every method. Is it thread-safe?**\n\nNot necessarily. Each call is safe on its own, but a caller's sequence of calls is not atomic. The classic case is a shared stack: `if (!s.empty()) { v = s.top(); s.pop(); }` races, because another thread can pop between the check and the use. The cause is the interface (it is also true of a lock-free stack), so the fix is to provide whole operations such as `std::optional<T> try_pop()` that check and remove under one lock."
-     ],
-     "cards": [
-      "mutexes-0",
-      "mutexes-1"
-     ],
+     "id": "c-futures",
+     "title": "Futures and promises",
+     "intro": [],
+     "cards": [],
      "items": [
-      "mutexes:0",
-      "mutexes:1",
-      "mutexes:2",
-      "b:mutexes:0",
-      "mutexes:3",
-      "mutexes:4",
-      "mutexes:5"
-     ]
-    },
-    {
-     "id": "mutexes:n1",
-     "title": "Mutexes and Locking (2/2)",
-     "intro": [
-      "**What does `std::scoped_lock` do?**\n\nIt locks several mutexes in one step with a deadlock-avoidance algorithm and unlocks them in its destructor. Use it whenever you need more than one lock.",
-      "**When would you use `std::shared_mutex`?**\n\nFor read-mostly data: many readers take a `shared_lock` at the same time, a writer takes a `unique_lock` and excludes everyone. It only pays when reads greatly outnumber writes."
+      "c-futures:2",
+      "c-futures:3",
+      "c-futures:4",
+      "c-futures:5",
+      "c-futures:6",
+      "c-futures:7"
      ],
-     "cards": [
-      "mutexes-2",
-      "mutexes-3"
-     ],
-     "items": [
-      "mutexes:6",
-      "mutexes:7",
-      "mutexes:9",
-      "mutexes:10",
-      "mutexes:13"
+     "steps": [
+      {
+       "info": "A `std::future` is a one-shot handle to a result that may not exist yet. `get()` waits for it, **returns it once** and leaves the future empty."
+      },
+      {
+       "info": "If the task throws, the exception is stored and **thrown again by `get()`** in the waiting thread."
+      },
+      {
+       "item": "c-futures:2"
+      },
+      {
+       "item": "c-futures:3"
+      },
+      {
+       "item": "c-futures:4"
+      },
+      {
+       "item": "c-futures:5"
+      },
+      {
+       "item": "c-futures:6"
+      },
+      {
+       "item": "c-futures:7"
+      }
      ]
     }
    ]
   },
   {
-   "id": "s-deadlock",
+   "id": "c-atom",
    "course": "concurrency",
-   "title": "4. Deadlock",
-   "desc": "",
+   "title": "4. Atomics and the memory model",
+   "desc": "Read-modify-write operations, compare-exchange and memory orders.",
    "ready": true,
    "nodes": [
     {
-     "id": "deadlock:n0",
-     "title": "Deadlock (1/2)",
-     "intro": [
-      "**What is a deadlock and how do you prevent it?**\n\nThreads wait for each other's locks forever. Needs mutual exclusion, hold-and-wait, no preemption and circular wait. Prevent with a consistent global lock order, `std::scoped_lock`/`std::lock` for multiple mutexes, short critical sections, no calls to foreign code under a lock, or `try_lock`.",
-      "**Can threads deadlock without any mutex? What are the practical rules against deadlock?**\n\nYes: two threads that `join()` each other, or any cycle of waits on futures or condition variables. The rules all mean \"do not wait for a thread that might be waiting for you\": avoid nested locks (or take several with `scoped_lock`), never call user-supplied code or leak references to protected data while holding a lock, lock in a fixed order, and use a lock hierarchy so a wrong order is caught immediately at runtime."
-     ],
-     "cards": [
-      "deadlock-0",
-      "deadlock-1"
-     ],
+     "id": "c-atomics",
+     "title": "Atomics",
+     "intro": [],
+     "cards": [],
      "items": [
-      "deadlock:0",
-      "deadlock:1",
-      "deadlock:2",
-      "b:deadlock:0",
-      "deadlock:3",
-      "deadlock:4",
-      "deadlock:6"
+      "c-atomics:1",
+      "c-atomics:2",
+      "c-atomics:3",
+      "c-atomics:5",
+      "c-atomics:6",
+      "c-atomics:7"
+     ],
+     "steps": [
+      {
+       "info": "An atomic operation happens all at once from every thread's point of view. Read-modify-write operations such as `fetch_add` **return the old value**."
+      },
+      {
+       "item": "c-atomics:1"
+      },
+      {
+       "item": "c-atomics:2"
+      },
+      {
+       "item": "c-atomics:3"
+      },
+      {
+       "info": "Memory orders say what *other* memory a thread is guaranteed to see. A **release** store paired with an **acquire** load that reads it makes every write before the store visible after the load."
+      },
+      {
+       "item": "c-atomics:5"
+      },
+      {
+       "item": "c-atomics:6"
+      },
+      {
+       "item": "c-atomics:7"
+      }
      ]
     },
     {
-     "id": "deadlock:n1",
-     "title": "Deadlock (2/2)",
-     "intro": [
-      "**What are the four Coffman conditions?**\n\nMutual exclusion, hold and wait, no preemption and circular wait. All four must hold for a deadlock; breaking any one prevents it. A global lock order breaks circular wait.",
-      "**Why is `std::scoped_lock(a, b)` safe when two threads pass the mutexes in opposite orders?**\n\nIt takes the locks with a deadlock-avoidance algorithm (try-and-back-off or ordering), so the order of the arguments does not matter."
-     ],
-     "cards": [
-      "deadlock-2",
-      "deadlock-3"
-     ],
-     "items": [
-      "deadlock:7",
-      "deadlock:8",
-      "deadlock:10",
-      "deadlock:11",
-      "deadlock:12"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "s-condvars",
-   "course": "concurrency",
-   "title": "5. Condition Variables and Debugging",
-   "desc": "",
-   "ready": true,
-   "nodes": [
-    {
-     "id": "condvars:n0",
-     "title": "Condition Variables and Debugging (1/2)",
-     "intro": [
-      "**Why does `condition_variable::wait` need a predicate / a loop?**\n\nSpurious wakeups (a thread may wake without a notification) and because the state may change again between the notification and the thread reacquiring the lock. The predicate re-checks the real condition.",
-      "**Why must the shared condition be modified under the mutex?**\n\nOtherwise the waiter could check the condition (false), then the notifier changes it and notifies, then the waiter goes to sleep: a lost wakeup. The mutex makes check-and-sleep atomic with respect to the update.",
-      "**How would you find a data race in a large program?**\n\nBuild and run the tests with ThreadSanitizer (`-fsanitize=thread`), and Helgrind for lock-order problems; review shared state and make sure every access has a lock or is atomic; reduce sharing by design."
-     ],
-     "cards": [
-      "condvars-0",
-      "condvars-1",
-      "condvars-2"
-     ],
-     "items": [
-      "condvars:0",
-      "condvars:1",
-      "condvars:2",
-      "b:condvars:0",
-      "condvars:3",
-      "condvars:4",
-      "condvars:5"
-     ]
-    },
-    {
-     "id": "condvars:n1",
-     "title": "Condition Variables and Debugging (2/2)",
-     "intro": [
-      "**What is a spurious wakeup?**\n\nA waiting thread can return from `wait` without anyone having notified it. That is why the wait is always paired with a predicate that is re-checked after each wakeup.",
-      "**What does `wait` do with the mutex?**\n\nIt must be given a `unique_lock`. `wait` unlocks it while the thread sleeps and locks it again before returning, so the predicate is always checked under the lock."
-     ],
-     "cards": [
-      "condvars-3",
-      "condvars-4"
-     ],
-     "items": [
-      "condvars:6",
-      "condvars:8",
-      "condvars:9",
-      "condvars:11",
-      "condvars:12"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "s-tasks",
-   "course": "concurrency",
-   "title": "6. Futures, async and Promises",
-   "desc": "",
-   "ready": true,
-   "nodes": [
-    {
-     "id": "tasks:n0",
-     "title": "Futures, async and Promises (1/2)",
-     "intro": [
-      "**`std::async` vs `std::thread`?**\n\n`async` returns a `future` carrying the result and any exception, and may use a pool or defer execution (use `launch::async` to force a thread). `thread` gives raw control with no result channel. A future from `async` blocks in its destructor.",
-      "**What are `promise`, `future` and `packaged_task`?**\n\nA `promise` is the write end of a one-shot channel, a `future` the read end. A `packaged_task` wraps a callable and fulfils a future with its result or exception, which is how a pool returns results. A `shared_future` is a copyable read end for several waiters.",
-      "**How would you signal several threads to start at the same moment?**\n\nA `promise<void>` whose `shared_future` every thread waits on, or a `std::latch`/`barrier`. The promise is one-shot; for repeated signals use a condition variable."
-     ],
-     "cards": [
-      "tasks-0",
-      "tasks-1",
-      "tasks-2"
-     ],
-     "items": [
-      "tasks:0",
-      "tasks:1",
-      "tasks:2",
-      "b:tasks:0",
-      "tasks:3",
-      "tasks:4"
-     ]
-    },
-    {
-     "id": "tasks:n1",
-     "title": "Futures, async and Promises (2/2)",
-     "intro": [
-      "**Why does a discarded `std::async` future make the call synchronous?**\n\nThe future returned by `async` waits for its task in its destructor. A temporary is destroyed at the end of the statement, so the statement blocks until the task has finished.",
-      "**How does an exception from a task reach the caller?**\n\nIt is caught inside the task, stored in the shared state, and rethrown by `future::get()`."
-     ],
-     "cards": [
-      "tasks-3",
-      "tasks-4"
-     ],
-     "items": [
-      "tasks:5",
-      "tasks:6",
-      "tasks:8",
-      "tasks:10",
-      "tasks:12"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "s-pools",
-   "course": "concurrency",
-   "title": "7. Thread Pools, Coordination and Parallel Algorithms",
-   "desc": "",
-   "ready": true,
-   "nodes": [
-    {
-     "id": "pools:n0",
-     "title": "Thread Pools, Coordination and Parallel Algorithms (1/2)",
-     "intro": [
-      "**How would you signal several threads to start at the same moment?**\n\nA `promise<void>` whose `shared_future` every thread waits on, or a `std::latch`/`barrier`. The promise is one-shot; for repeated signals use a condition variable.",
-      "**Why is the task run outside the lock in a thread-pool worker?**\n\nOtherwise only one task could run at a time, and the queue would stay locked while a task works. The worker takes the task under the lock, releases it, then runs the task.",
-      "**How many threads should a pool have?**\n\nAbout `hardware_concurrency()` for CPU-bound work (more means oversubscription and context switches), more for I/O-bound or blocking work. Use separate pools for mixed workloads.",
-      "**What is work stealing?**\n\nEach worker has its own deque of tasks and pops from it; an idle worker steals from the back of another's deque. Owners and thieves work at opposite ends, so contention is low and load balances automatically. It removes the single shared queue's lock as a bottleneck."
-     ],
-     "cards": [
-      "pools-0",
-      "pools-1",
-      "pools-2",
-      "pools-3"
-     ],
-     "items": [
-      "pools:0",
-      "pools:1",
-      "pools:2",
-      "b:pools:0",
-      "pools:3",
-      "pools:4",
-      "pools:5"
-     ]
-    },
-    {
-     "id": "pools:n1",
-     "title": "Thread Pools, Coordination and Parallel Algorithms (2/2)",
-     "intro": [
-      "**What is the difference between `latch` and `barrier`?**\n\nA `latch` is a one-shot countdown: threads count down and others wait until it reaches zero. A `barrier` is reusable: a fixed group of threads waits for each other at the end of each phase, then all continue together.",
-      "**What does a semaphore do that a mutex does not?**\n\nA counting semaphore allows up to k threads in at once (a permit counter) and can be released by a different thread than the one that acquired it. A mutex is one owner at a time and must be unlocked by its owner.",
-      "**How do you stop a thread cleanly?**\n\nCooperatively: ask it to stop and let it return. C++20 `std::jthread` passes a `std::stop_token` that the loop checks, and its destructor requests the stop and joins. There is no safe forced kill.",
-      "**When is a parallel algorithm worth using, and what must you watch?**\n\nFor large inputs and non-trivial work per element. The callback must be thread-safe, `reduce` needs an associative operation, and small ranges are slower because of thread overhead. Without a parallel backend the call runs serially."
-     ],
-     "cards": [
-      "pools-4",
-      "pools-5",
-      "pools-6",
-      "pools-7"
-     ],
-     "items": [
-      "pools:6",
-      "pools:7",
-      "pools:8",
-      "pools:9",
-      "pools:12",
-      "pools:13"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "s-atomics",
-   "course": "concurrency",
-   "title": "8. Atomics and Compare-and-Swap",
-   "desc": "",
-   "ready": true,
-   "nodes": [
-    {
-     "id": "atomics:n0",
-     "title": "Atomics and Compare-and-Swap (1/2)",
-     "intro": [
-      "**`std::atomic` vs mutex?**\n\nAn atomic makes operations on a single variable indivisible, usually lock-free and cheap. A mutex protects any critical section, including invariants over several variables, but may block. Use atomics for counters and flags, mutexes for compound state.",
-      "**Is `volatile` a substitute for `atomic`?**\n\nNo. `volatile` prevents some compiler optimisations but gives no atomicity and no inter-thread ordering. Using it for synchronization is a data race.",
-      "**`compare_exchange_weak` vs `strong`?**\n\nBoth set a value only if it still equals the expected one. `weak` may fail spuriously, so it belongs in a retry loop and is cheaper on some CPUs; `strong` fails only on a real mismatch and suits a single attempt. On failure they load the current value into `expected`."
-     ],
-     "cards": [
-      "atomics-0",
-      "atomics-1",
-      "atomics-2"
-     ],
-     "items": [
-      "atomics:0",
-      "atomics:1",
-      "atomics:2",
-      "atomics:3",
-      "b:atomics:0",
-      "atomics:4",
-      "atomics:5",
-      "atomics:6"
-     ]
-    },
-    {
-     "id": "atomics:n1",
-     "title": "Atomics and Compare-and-Swap (2/2)",
-     "intro": [
-      "**What is the ABA problem?**\n\nA CAS succeeds because the value is A again, but it went A to B to A in between, and the structure around it changed (for example a node was freed and reused). Fix with a version counter beside the pointer, or hazard pointers or epoch reclamation.",
-      "**When is a spinlock appropriate?**\n\nFor very short critical sections on dedicated cores where waiting is shorter than a context switch. It burns CPU while waiting and is dangerous if the holder can be descheduled. Otherwise use a mutex."
-     ],
-     "cards": [
-      "atomics-3",
-      "atomics-4"
-     ],
-     "items": [
-      "atomics:8",
-      "atomics:9",
-      "atomics:10",
-      "atomics:11",
-      "atomics:12",
-      "atomics:13"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "s-memmodel",
-   "course": "concurrency",
-   "title": "9. The Memory Model: Orders and Happens-Before",
-   "desc": "",
-   "ready": true,
-   "nodes": [
-    {
-     "id": "memmodel:n0",
-     "title": "The Memory Model: Orders and Happens-Before (1/2)",
-     "intro": [
-      "**What are the memory orders?**\n\n`seq_cst` (default, strongest, one global order), `acquire`/`release` (pair a release store with an acquire load to publish data), `acq_rel` for read-modify-write, and `relaxed` (atomicity only). Start with the default; weaken only with a reason and a clear happens-before argument.",
-      "**What does release/acquire guarantee?**\n\nEverything the producer wrote before a release store is visible to a thread that reads the stored value with an acquire load. The pair synchronizes-with, which gives a happens-before edge, so the earlier plain writes are not a data race.",
-      "**What does happens-before mean?**\n\nIf A happens-before B, then A's effects are visible to B. Within a thread it is program order; between threads it exists only through synchronization: atomics with matching orders, mutex unlock/lock, thread start and join, futures. Two conflicting accesses without a happens-before relation are a data race.",
-      "**When is `relaxed` enough?**\n\nWhen no other data depends on the atomic: a statistics counter, an id generator, a shutdown flag that carries no data. The final value is correct, but it orders nothing else."
-     ],
-     "cards": [
-      "memmodel-0",
-      "memmodel-1",
-      "memmodel-2",
-      "memmodel-3"
-     ],
-     "items": [
-      "memmodel:0",
-      "memmodel:1",
-      "memmodel:2",
-      "memmodel:3",
-      "b:memmodel:0",
-      "memmodel:4",
-      "memmodel:5",
-      "memmodel:6",
-      "memmodel:7"
-     ]
-    },
-    {
-     "id": "memmodel:n1",
-     "title": "The Memory Model: Orders and Happens-Before (2/2)",
-     "intro": [
-      "**Why can code with a wrong memory order work on x86 and fail on ARM?**\n\nx86's hardware already orders ordinary loads and stores like release/acquire, so missing orderings are hidden. ARM and POWER reorder far more, so the same code can read stale data there. The C++ model, not the PC you tested on, defines correctness.",
-      "**How is a reference count made thread-safe, and with which orders?**\n\nWith an atomic counter: increments can be relaxed, the decrement is `acq_rel` so the thread that drops it to zero sees all other threads' writes before it destroys the object. `shared_ptr`'s control block works this way.",
-      "**Mutex, fine-grained locks or lock-free: how do you choose?**\n\nStart with one mutex and measure. Split locks if contention shows up and the structure has independent parts (head and tail of a queue, buckets of a table). Go lock-free only for a proven bottleneck and with a known-correct design, because memory reclamation and ABA make it hard; an SPSC ring buffer is the one case simple enough to write confidently."
-     ],
-     "cards": [
-      "memmodel-4",
-      "memmodel-5",
-      "memmodel-6"
-     ],
-     "items": [
-      "memmodel:8",
-      "memmodel:9",
-      "memmodel:10",
-      "memmodel:11",
-      "memmodel:14",
-      "memmodel:15",
-      "memmodel:16"
-     ]
-    },
-    {
-     "id": "concurrency:boss",
-     "title": "Boss puzzles",
+     "id": "c-boss",
+     "title": "Challenge: concurrency",
      "intro": [
       "Ready for a challenge? These puzzles follow the C++ standard to the letter. Decide what the program does, and type the output when it prints something."
      ],
@@ -4711,1557 +4488,403 @@
    "explanation": "The optional stores a flag next to the value, so it is typically 8 bytes for a 4-byte `int` once padding is added."
   },
   {
-   "id": "threads:0",
-   "type": "CONCEPT",
-   "topic": "Threads: The Mental Model and Your First Thread",
-   "prompt": "What do the threads of one process share, and what does each thread have of its own?",
+   "id": "c-threads:2",
+   "type": "OUTPUT",
+   "topic": "Starting threads",
+   "prompt": "What does this print?",
+   "code": "int x = 0;\nstd::thread t([&] { x = 42; });\nt.join();\nstd::cout << x;",
    "options": [
-    "They share nothing and communicate only through operating-system pipes",
-    "They share the heap and globals; each has its own stack and registers",
-    "They share the stack; each thread has its own private heap",
-    "They share registers; each has its own heap and its own globals"
-   ],
-   "answer": 1,
-   "explanation": "Sharing the address space is what makes threads cheap to communicate but dangerous: any shared mutable data needs synchronization.",
-   "sec": "s1"
-  },
-  {
-   "id": "threads:1",
-   "type": "CONCEPT",
-   "topic": "Threads: The Mental Model and Your First Thread",
-   "prompt": "What happens when this program runs?",
-   "code": "#include <thread>\nint main() {\n    std::thread t([] { /* work */ });\n}   // main returns",
-   "options": [
-    "It exits normally and the thread is cleaned up by the runtime",
-    "std::terminate is called: the thread is still joinable when destroyed",
-    "The thread is joined automatically by the thread destructor",
-    "It fails to compile because the thread object is never joined"
-   ],
-   "answer": 1,
-   "explanation": "A `std::thread` must be joined or detached before destruction. Otherwise the destructor calls `std::terminate`. (C++20 `std::jthread` joins automatically.)",
-   "sec": "s2"
-  },
-  {
-   "id": "threads:2",
-   "type": "BUG",
-   "topic": "Threads: The Mental Model and Your First Thread",
-   "prompt": "What is the problem with this code?",
-   "code": "void inc(int& n) { ++n; }\nint x = 0;\nstd::thread t(inc, x);\nt.join();",
-   "options": [
-    "Nothing is wrong: x is passed to the thread by reference",
-    "It does not compile: arguments are copied, so pass std::ref(x)",
-    "x is incremented twice by the thread before it ends",
-    "It leaks the thread object when the function returns"
-   ],
-   "answer": 1,
-   "explanation": "`std::thread` copies its arguments into internal storage and passes them as rvalues, which cannot bind to `int&`. Write `std::thread t(inc, std::ref(x));`.",
-   "sec": "s2"
-  },
-  {
-   "id": "threads:3",
-   "type": "BUG",
-   "topic": "Threads: The Mental Model and Your First Thread",
-   "prompt": "What is the bug here?",
-   "code": "void f() {\n    int local = 0;\n    std::thread t([&] { ++local; });\n    t.detach();\n}",
-   "options": [
-    "There is no bug in this code; the thread finishes first",
-    "The detached thread may use local after f() returns and destroys it",
-    "detach is not allowed with lambda expressions as thread bodies",
-    "The thread never starts running because it was detached"
-   ],
-   "answer": 1,
-   "explanation": "Capturing by reference and detaching lets the thread outlive the variable. Capture by value, or join before returning.",
-   "sec": "s2"
-  },
-  {
-   "id": "threads:4",
-   "type": "BUG",
-   "topic": "Threads: The Mental Model and Your First Thread",
-   "prompt": "What is the problem with this code?",
-   "code": "void f(int i, const std::string& s);\n\nvoid g() {\n    char buffer[64] = \"hi\";\n    std::thread t(f, 1, buffer);\n    t.detach();\n}",
-   "options": [
-    "Nothing: arguments are converted on the calling thread first, so it is safe",
-    "The char* is copied and converted to std::string in the new thread, too late",
-    "detach cannot be used with a free function as the thread body",
-    "buffer is far too large to be copied into a new thread safely"
-   ],
-   "answer": 1,
-   "explanation": "The thread constructor copies the arguments as given, and the conversion to the parameter type happens later, in the new thread. Convert first: `std::thread t(f, 1, std::string(buffer));`.",
-   "sec": "s2"
-  },
-  {
-   "id": "threads:5",
-   "type": "CONCEPT",
-   "topic": "Threads: The Mental Model and Your First Thread",
-   "prompt": "Why does the destructor of a joinable `std::thread` call `std::terminate` instead of joining or detaching for you?",
-   "options": [
-    "Implicit join hides long waits, implicit detach leaves a thread using dead locals",
-    "Joining inside a destructor is not possible in standard C++, so it was left out",
-    "Calling detach in a destructor is forbidden by the C++ standard, so it terminates",
-    "It lets the runtime start threads a little faster than it otherwise could"
+    "42",
+    "0",
+    "0 or 42",
+    "Undefined behavior"
    ],
    "answer": 0,
-   "explanation": "Both implicit options have worse failure modes (hard-to-find performance problems, or undefined behavior). Make the thread unjoinable on every path with an RAII guard, or use `std::jthread` in C++20.",
-   "sec": "s2"
+   "explanation": "The write happens in the thread, and `join()` waits for the thread to finish and makes its writes visible. Reading `x` before `join()` would be a data race."
   },
   {
-   "id": "threads:7",
+   "id": "c-threads:3",
    "type": "CONCEPT",
-   "topic": "Threads: The Mental Model and Your First Thread",
-   "prompt": "For a CPU-bound job, about how many threads make sense?",
+   "topic": "Starting threads",
+   "prompt": "What happens when this function returns?",
+   "code": "void run() {\n    std::thread t([] { std::cout << \"hi\"; });\n}",
    "options": [
-    "About one per hardware thread",
-    "As many threads as there are tasks to do",
-    "Always exactly one thread, whatever the machine",
-    "Ten times the number of cores on the machine"
+    "std::terminate is called",
+    "The thread is joined automatically",
+    "The thread is detached automatically",
+    "Nothing, the thread keeps running"
    ],
    "answer": 0,
-   "explanation": "More threads than cores only adds context switches. Waiting-bound work can use more.",
-   "sec": "models"
+   "explanation": "`t` is still joinable when its destructor runs, and `std::thread`'s destructor calls `std::terminate` in that case. Join it, or use `std::jthread`."
   },
   {
-   "id": "threads:8",
-   "type": "CONCEPT",
-   "topic": "Threads: The Mental Model and Your First Thread",
-   "prompt": "What happens if a joinable `std::thread` is destroyed?",
-   "options": [
-    "`std::terminate` is called",
-    "It is joined automatically",
-    "It is detached automatically",
-    "Nothing: the thread just stops"
-   ],
-   "answer": 0,
-   "explanation": "The standard chose termination over a silent join or detach.",
-   "sec": "rules"
-  },
-  {
-   "id": "threads:9",
-   "type": "CONCEPT",
-   "topic": "Threads: The Mental Model and Your First Thread",
-   "prompt": "How do you pass a variable by reference to a `std::thread` function?",
-   "options": [
-    "Wrap it in `std::ref`",
-    "Pass it normally",
-    "Use a pointer to a pointer",
-    "Declare it volatile"
-   ],
-   "answer": 0,
-   "explanation": "Arguments are copied into the thread; std::ref passes a reference.",
-   "sec": "rules"
-  },
-  {
-   "id": "threads:10",
-   "type": "CONCEPT",
-   "topic": "Threads: The Mental Model and Your First Thread",
-   "prompt": "What does a ThreadGuard-style RAII class guarantee?",
-   "options": [
-    "The thread is joined however the scope is left",
-    "The thread never gets the chance to start running",
-    "The thread is detached as soon as it is created",
-    "The thread runs faster than an unguarded thread"
-   ],
-   "answer": 0,
-   "explanation": "The destructor joins on every path.",
-   "sec": "join"
-  },
-  {
-   "id": "threads:11",
-   "type": "CONCEPT",
-   "topic": "Threads: The Mental Model and Your First Thread",
-   "prompt": "What is the danger of detaching a thread that captured a local by reference?",
-   "options": [
-    "The thread may use the local after it is destroyed",
-    "The thread cannot start because of the reference capture",
-    "The local variable is copied twice by the lambda",
-    "The thread is joined twice when the scope ends"
-   ],
-   "answer": 0,
-   "explanation": "A detached thread can outlive the function and write to a dead variable.",
-   "sec": "rules"
-  },
-  {
-   "id": "races:0",
-   "type": "CONCEPT",
-   "topic": "Shared Data and Data Races",
-   "prompt": "Two threads each execute the function below on the same global `counter`, then both are joined. What is true?",
-   "code": "int counter = 0;\nvoid work() { for (int i = 0; i < 1000; ++i) ++counter; }",
-   "options": [
-    "counter is always 2000, since both loops run to completion",
-    "A data race (undefined behavior); the result may be below 2000",
-    "counter is always 1000, because only one thread wins",
-    "It does not compile, since counter is not atomic"
-   ],
-   "answer": 1,
-   "explanation": "`++counter` is load, add, store. Interleavings lose updates, and the unsynchronised concurrent write is formally undefined behavior.",
-   "sec": "s3"
-  },
-  {
-   "id": "races:1",
-   "type": "CONCEPT",
-   "topic": "Shared Data and Data Races",
-   "prompt": "Which of these is thread-safe without any extra synchronization?",
-   "options": [
-    "Two threads calling `push_back` on the same `std::vector`",
-    "Many threads only reading from the same const `std::vector`",
-    "One thread writing and another reading the same `int`",
-    "Two threads writing to the same `std::string`"
-   ],
-   "answer": 1,
-   "explanation": "Concurrent reads of data nobody modifies are safe. Any concurrent write plus access needs synchronization, including `push_back` on a standard container.",
-   "sec": "s3"
-  },
-  {
-   "id": "races:2",
-   "type": "CONCEPT",
-   "topic": "Shared Data and Data Races",
-   "prompt": "Why can `++counter` lose an update when two threads run it?",
-   "options": [
-    "It is three steps",
-    "It is slower than a plain addition",
-    "Integers cannot be shared",
-    "The compiler removes it"
-   ],
-   "answer": 0,
-   "explanation": "If both threads load before either stores, one increment is lost.",
-   "sec": "s3"
-  },
-  {
-   "id": "races:3",
-   "type": "CONCEPT",
-   "topic": "Shared Data and Data Races",
-   "prompt": "Which statement about a data race is correct?",
-   "options": [
-    "It is undefined behavior even if the output looks right",
-    "It only ever causes you to read a stale value",
-    "It needs three or more threads before it can occur",
-    "It cannot happen at all when there is only one core"
-   ],
-   "answer": 0,
-   "explanation": "The compiler assumes there are none, so the program has no defined meaning.",
-   "sec": "s3"
-  },
-  {
-   "id": "races:5",
-   "type": "CONCEPT",
-   "topic": "Shared Data and Data Races",
-   "prompt": "How does a race condition differ from a data race?",
-   "options": [
-    "It depends on timing",
-    "It is the same thing",
-    "It only involves deadlock",
-    "It needs a mutex"
-   ],
-   "answer": 0,
-   "explanation": "A data race is one specific kind of race condition: unsynchronized access.",
-   "sec": "invariants"
-  },
-  {
-   "id": "races:6",
-   "type": "CONCEPT",
-   "topic": "Shared Data and Data Races",
-   "prompt": "Which is the best way to be safe with shared data when it is possible?",
-   "options": [
-    "Do not share",
-    "Use a global lock",
-    "Make everything volatile",
-    "Use more threads"
-   ],
-   "answer": 0,
-   "explanation": "No sharing means no races and no waiting.",
-   "sec": "safe"
-  },
-  {
-   "id": "races:7",
-   "type": "CONCEPT",
-   "topic": "Shared Data and Data Races",
-   "prompt": "Is it safe for many threads to read the same `const` object at the same time?",
-   "options": [
-    "Yes, as long as nobody modifies it",
-    "No, even read-only access is never safe",
-    "Only if every reader takes a mutex first",
-    "Only when the program runs on a single core"
-   ],
-   "answer": 0,
-   "explanation": "Read-only sharing has no conflicting writes.",
-   "sec": "safe"
-  },
-  {
-   "id": "races:9",
-   "type": "CONCEPT",
-   "topic": "Shared Data and Data Races",
-   "prompt": "Why can a real race survive testing for a long time?",
-   "options": [
-    "The bad interleaving may occur once in thousands of runs",
-    "Races only exist in debug builds, never in release",
-    "The operating system prevents them while tests run",
-    "Tests always run on one core so races cannot happen"
-   ],
-   "answer": 0,
-   "explanation": "Timing-dependent bugs are rare and shift with load.",
-   "sec": "s3"
-  },
-  {
-   "id": "races:10",
-   "type": "CONCEPT",
-   "topic": "Shared Data and Data Races",
-   "prompt": "Four threads each add into their own slot of `part[t]`. Why is that safe?",
-   "options": [
-    "No two threads write the same memory",
-    "The compiler adds a lock",
-    "Arrays are atomic",
-    "The slots are volatile"
-   ],
-   "answer": 0,
-   "explanation": "Disjoint writes are not a data race. Merge after join.",
-   "sec": "strategies"
-  },
-  {
-   "id": "mutexes:0",
-   "type": "CONCEPT",
-   "topic": "Mutexes and Locking",
-   "prompt": "Which change makes that counter correct?",
-   "options": [
-    "Declare the counter as volatile int so that reads are fresh",
-    "Declare std::atomic<int> counter (or protect it with a mutex)",
-    "Declare the work function inline so the loop is optimized",
-    "Join the threads in the opposite order to avoid overlap"
-   ],
-   "answer": 1,
-   "explanation": "`volatile` gives neither atomicity nor ordering. An atomic makes each increment indivisible; a mutex serialises the critical section.",
-   "sec": "s4"
-  },
-  {
-   "id": "mutexes:1",
-   "type": "CONCEPT",
-   "topic": "Mutexes and Locking",
-   "prompt": "Why prefer `std::lock_guard` over calling `m.lock()` and `m.unlock()` yourself?",
-   "options": [
-    "It is faster than calling lock and unlock by hand each time",
-    "It unlocks automatically (RAII), even on early return or exception",
-    "It allows the same thread to lock the same mutex recursively",
-    "It avoids the need for a mutex object altogether"
-   ],
-   "answer": 1,
-   "explanation": "If code between `lock()` and `unlock()` throws or returns, a manual unlock is skipped and every other thread blocks forever.",
-   "sec": "s4"
-  },
-  {
-   "id": "mutexes:2",
-   "type": "CONCEPT",
-   "topic": "Mutexes and Locking",
-   "prompt": "Every member function of this shared stack locks a mutex internally. Why is the caller's code still racy?",
-   "code": "SafeStack<int> s;                 // shared by several threads\nif (!s.empty()) {\n    int v = s.top();\n    s.pop();\n    use(v);\n}",
-   "options": [
-    "The mutex is not recursive, so the calls block each other here",
-    "Each call is atomic but the sequence is not",
-    "lock_guard cannot protect a std::stack from concurrent use",
-    "empty() must be called twice before the result can be trusted fully"
-   ],
-   "answer": 1,
-   "explanation": "This is a check-then-act race built into the interface. The cure is to change the interface, not to add more locking inside the individual calls.",
-   "sec": "interface-races"
-  },
-  {
-   "id": "mutexes:3",
-   "type": "CONCEPT",
-   "topic": "Mutexes and Locking",
-   "prompt": "What is the best fix for that stack?",
-   "options": [
-    "Declare every method of the stack volatile to publish changes",
-    "Provide one try_pop() that checks, reads and removes under one lock",
-    "Call empty() twice to be sure that the stack has elements",
-    "Call notify_all() after each pop to wake the other threads"
-   ],
-   "answer": 1,
-   "explanation": "Offer whole operations rather than steps, so callers never need to check and act separately. `empty()` may remain as a hint, but its answer can be stale the moment it returns.",
-   "sec": "interface-races"
-  },
-  {
-   "id": "mutexes:4",
-   "type": "CONCEPT",
-   "topic": "Mutexes and Locking",
-   "prompt": "What happens if one thread locks a plain `std::mutex` a second time without unlocking it in between?",
-   "options": [
-    "The second lock is ignored and the thread continues",
-    "Undefined behaviour, in practice usually a deadlock",
-    "It always throws std::system_error from the second lock",
-    "It waits for a timeout and then continues running"
-   ],
-   "answer": 1,
-   "explanation": "A `std::mutex` is not re-lockable. Only `std::recursive_mutex` lets the owning thread lock again, which is usually a sign of a design problem.",
-   "sec": "mutex-types"
-  },
-  {
-   "id": "mutexes:5",
-   "type": "CONCEPT",
-   "topic": "Mutexes and Locking",
-   "prompt": "A public method `depositTwice()` locks a mutex and calls the public `deposit()`, which locks the same mutex. What is the cleaner fix than a `recursive_mutex`?",
-   "options": [
-    "Declare the shared data volatile so the changes become visible everywhere",
-    "Split into a locking public method and a private helper that assumes the lock",
-    "Make the mutex static so that it is shared by every call to the class",
-    "Unlock the mutex just before calling deposit() from depositTwice()"
-   ],
-   "answer": 1,
-   "explanation": "The locking public method calls a private `...Locked()` function that both public methods share. The lock is taken exactly once and the contract is explicit.",
-   "sec": "mutex-types"
-  },
-  {
-   "id": "mutexes:6",
-   "type": "CONCEPT",
-   "topic": "Mutexes and Locking",
-   "prompt": "When does a `std::shared_mutex` pay off compared with a plain `std::mutex`?",
-   "options": [
-    "Whenever there are two or more threads in the program",
-    "When many threads read for a while and writes are rare",
-    "When the critical section is a single increment of a counter",
-    "When threads must run in a fixed, predictable order"
-   ],
-   "answer": 1,
-   "explanation": "It costs more per lock than a `mutex`, so it only helps when readers dominate and each read holds the lock long enough to overlap with others.",
-   "sec": "mutex-types"
-  },
-  {
-   "id": "mutexes:7",
-   "type": "CONCEPT",
-   "topic": "Mutexes and Locking",
-   "prompt": "What does `std::call_once(flag, fn)` guarantee when eight threads call it at the same time?",
-   "options": [
-    "fn runs once for each calling thread, one after the other",
-    "fn runs exactly once; the other callers wait until it has finished",
-    "fn may run twice, but never more often than that in total",
-    "Nothing: you still need a mutex around the call as well"
-   ],
-   "answer": 1,
-   "explanation": "It is the standard thread-safe one-time initialization. The other threads block until the first call returns, then continue with the initialized state.",
-   "sec": "mutex-types"
-  },
-  {
-   "id": "mutexes:9",
-   "type": "CONCEPT",
-   "topic": "Mutexes and Locking",
-   "prompt": "What should NOT be done while holding a lock?",
-   "options": [
-    "Slow work such as file I/O or sleeping",
-    "Reading the shared data that the lock protects",
-    "Updating the shared data that the lock protects",
-    "Restoring the invariant before the lock is released"
-   ],
-   "answer": 0,
-   "explanation": "Everything under the lock blocks other threads, so keep it short.",
-   "sec": "granularity"
-  },
-  {
-   "id": "mutexes:10",
-   "type": "CONCEPT",
-   "topic": "Mutexes and Locking",
-   "prompt": "Which gives the shortest critical section?",
-   "options": [
-    "Compute outside, lock only",
-    "Lock for the whole function",
-    "Lock before computing",
-    "Lock for printing as well"
-   ],
-   "answer": 0,
-   "explanation": "Lock only the shared access.",
-   "sec": "granularity"
-  },
-  {
-   "id": "mutexes:13",
-   "type": "CONCEPT",
-   "topic": "Mutexes and Locking",
-   "prompt": "Why is `std::recursive_mutex` often a design smell?",
-   "options": [
-    "It hides code that re-enters with a broken invariant",
-    "It is slower than every other kind of mutex",
-    "It cannot be unlocked once it has been locked",
-    "It does not exist at all before C++20"
-   ],
-   "answer": 0,
-   "explanation": "Re-locking is usually a sign of a design problem, not a fix.",
-   "sec": "recursive"
-  },
-  {
-   "id": "deadlock:0",
-   "type": "CONCEPT",
-   "topic": "Deadlock",
-   "prompt": "Thread A locks `m1` then `m2`. Thread B locks `m2` then `m1`. What can happen, and what is the best fix?",
-   "options": [
-    "Nothing: mutexes are fair, so the threads simply take turns",
-    "Deadlock; fix with a fixed lock order or std::scoped_lock(m1, m2)",
-    "A data race; fix by declaring the protected data volatile",
-    "Starvation; fix by lowering one thread's priority a little"
-   ],
-   "answer": 1,
-   "explanation": "Each holds one lock and waits for the other: circular wait. Locking in the same order everywhere, or locking both at once with `scoped_lock`/`std::lock`, removes the cycle.",
-   "sec": "s5"
-  },
-  {
-   "id": "deadlock:1",
-   "type": "CONCEPT",
-   "topic": "Deadlock",
-   "prompt": "Which of these is NOT one of the four conditions required for a deadlock?",
-   "options": [
-    "Mutual exclusion: only one thread may hold the resource",
-    "Hold and wait: a thread holds one lock while requesting another",
-    "Circular wait: a cycle of threads each waiting for the next",
-    "All locks must be recursive so a thread can re-enter them"
-   ],
-   "answer": 3,
-   "explanation": "The four Coffman conditions are mutual exclusion, hold and wait, no preemption, and circular wait. Breaking any one of them prevents deadlock.",
-   "sec": "s5"
-  },
-  {
-   "id": "deadlock:2",
-   "type": "CONCEPT",
-   "topic": "Deadlock",
-   "prompt": "Can two threads deadlock without any mutex being involved?",
-   "options": [
-    "No: deadlock always needs at least one mutex to be involved somewhere",
-    "Yes: for example each thread joins the other, or waits in a future cycle",
-    "Only with atomics, when two threads spin waiting on each other",
-    "Only if one of the two threads has been detached earlier"
-   ],
-   "answer": 1,
-   "explanation": "Deadlock is a cycle of waiting. The guideline is general: do not wait for another thread if there is a chance it is waiting for you.",
-   "sec": "s5"
-  },
-  {
-   "id": "deadlock:3",
-   "type": "CONCEPT",
-   "topic": "Deadlock",
-   "prompt": "What does a lock hierarchy (levels on mutexes) give you?",
-   "options": [
-    "Faster locking than a plain mutex, thanks to cached lock levels",
-    "A thread may lock only lower levels than it holds, so cycles cannot form",
-    "Automatic unlocking at the end of the enclosing scope, like RAII",
-    "Fair scheduling between the threads that wait for the same lock"
-   ],
-   "answer": 1,
-   "explanation": "Runtime-checked ordering turns a rare, timing-dependent deadlock into a deterministic error you can find in testing.",
-   "sec": "s5"
-  },
-  {
-   "id": "deadlock:4",
-   "type": "CONCEPT",
-   "topic": "Deadlock",
-   "prompt": "Why should you not call user-supplied code (a callback, a virtual function) while holding a lock?",
-   "options": [
-    "It may take another lock or keep a pointer to the data",
-    "It is always slower than calling your own code",
-    "It cannot be copied into the critical section",
-    "It must always be declared noexcept to be called"
-   ],
-   "answer": 1,
-   "explanation": "You do not control what that code does. Never pass out references to protected data, and avoid holding a lock across calls to code you do not own.",
-   "sec": "s5"
-  },
-  {
-   "id": "deadlock:6",
-   "type": "CONCEPT",
-   "topic": "Deadlock",
-   "prompt": "What does a cycle in the wait-for graph mean?",
-   "options": [
-    "A deadlock",
-    "A livelock",
-    "A race",
-    "A spurious wakeup"
-   ],
-   "answer": 0,
-   "explanation": "Each thread in the cycle waits for the next one forever.",
-   "sec": "s5"
-  },
-  {
-   "id": "deadlock:7",
-   "type": "CONCEPT",
-   "topic": "Deadlock",
-   "prompt": "How does a global lock order prevent deadlock?",
-   "options": [
-    "It removes the circular wait",
-    "It removes mutual exclusion",
-    "It makes locks faster",
-    "It allows preemption"
-   ],
-   "answer": 0,
-   "explanation": "If everyone takes a before b, no cycle can form.",
-   "sec": "order"
-  },
-  {
-   "id": "deadlock:8",
-   "type": "CONCEPT",
-   "topic": "Deadlock",
-   "prompt": "What does `std::scoped_lock lk(a, b)` do?",
-   "options": [
-    "Locks both mutexes with a deadlock-avoidance algorithm",
-    "Locks a first and b second strictly in that order",
-    "Locks only the first mutex and ignores the second",
-    "Detaches the threads that are waiting for the locks"
-   ],
-   "answer": 0,
-   "explanation": "The argument order does not matter.",
-   "sec": "order"
-  },
-  {
-   "id": "deadlock:10",
-   "type": "CONCEPT",
-   "topic": "Deadlock",
-   "prompt": "Threads keep reacting to each other and use 100% CPU but make no progress. What is it?",
-   "options": [
-    "Livelock",
-    "Deadlock",
-    "A data race",
-    "Starvation"
-   ],
-   "answer": 0,
-   "explanation": "A deadlock is idle; a livelock is busy.",
-   "sec": "related"
-  },
-  {
-   "id": "deadlock:11",
-   "type": "CONCEPT",
-   "topic": "Deadlock",
-   "prompt": "How is livelock usually cured?",
-   "options": [
-    "Randomize the retry delay or impose an order",
-    "Add more threads so that somebody makes progress",
-    "Switch the mutexes to recursive mutexes everywhere",
-    "Declare the shared variables volatile instead"
-   ],
-   "answer": 0,
-   "explanation": "Breaking the symmetry lets one thread win.",
-   "sec": "related"
-  },
-  {
-   "id": "deadlock:12",
-   "type": "CONCEPT",
-   "topic": "Deadlock",
-   "prompt": "In a hung program all threads are blocked inside `lock()` and the CPU is at 0%. What is the likely problem?",
-   "options": [
-    "A deadlock",
-    "A livelock",
-    "A data race",
-    "A busy wait"
-   ],
-   "answer": 0,
-   "explanation": "Idle CPU with every thread waiting points to a deadlock or a lost wakeup.",
-   "sec": "debug"
-  },
-  {
-   "id": "condvars:0",
-   "type": "CONCEPT",
-   "topic": "Condition Variables and Debugging",
-   "prompt": "Why must `condition_variable::wait` be used with a predicate (or in a loop)?",
-   "options": [
-    "It makes wait faster by skipping the lock on the first check",
-    "Wake-ups can be spurious, and the condition may change again",
-    "The operating system refuses to wait without a predicate",
-    "Without a predicate, wait never returns to the caller"
-   ],
-   "answer": 1,
-   "explanation": "`cv.wait(lk, pred)` is shorthand for `while (!pred()) cv.wait(lk);`. A bare `wait` can return with the condition still false.",
-   "sec": "s7"
-  },
-  {
-   "id": "condvars:1",
-   "type": "CONCEPT",
-   "topic": "Condition Variables and Debugging",
-   "prompt": "Why does `condition_variable::wait` take a `std::unique_lock` rather than a `std::lock_guard`?",
-   "options": [
-    "unique_lock is faster than lock_guard in most situations",
-    "wait must unlock the mutex while sleeping, then relock on wake-up",
-    "lock_guard cannot lock a mutex, only adopt one",
-    "It is only a naming convention and either type would work"
-   ],
-   "answer": 1,
-   "explanation": "Unlocking while the thread sleeps is what lets the producer enter. `lock_guard` has no unlock operation.",
-   "sec": "s7"
-  },
-  {
-   "id": "condvars:2",
-   "type": "CONCEPT",
-   "topic": "Condition Variables and Debugging",
-   "prompt": "What is a \"lost wakeup\"?",
-   "options": [
-    "The operating system forgetting a waiting thread in its queue",
-    "A notification sent before the waiter slept, so it sleeps forever",
-    "A thread being woken up twice for one single event",
-    "A mutex being unlocked twice by mistake in the code"
-   ],
-   "answer": 1,
-   "explanation": "Changing the condition under the mutex makes \"check, then sleep\" atomic with respect to the update, which closes the window in which a notification can be missed.",
-   "sec": "s7"
-  },
-  {
-   "id": "condvars:3",
-   "type": "CONCEPT",
-   "topic": "Condition Variables and Debugging",
-   "prompt": "When is `notify_all()` needed instead of `notify_one()`?",
-   "options": [
-    "Never: notify_one is always enough",
-    "When several waiters can proceed, or at shutdown to wake everyone",
-    "Only when the waiting threads also use atomic variables for data",
-    "Only when the shared queue happens to be empty at that moment"
-   ],
-   "answer": 1,
-   "explanation": "`notify_one` wakes just one thread. For broadcast conditions such as \"stop requested\", all waiters must be woken.",
-   "sec": "s7"
-  },
-  {
-   "id": "condvars:4",
-   "type": "CONCEPT",
-   "topic": "Condition Variables and Debugging",
-   "prompt": "Is initialization of a function-local `static` variable thread-safe in C++11 and later?",
-   "options": [
-    "No: you must always add a mutex yourself around the static variable",
-    "Yes: it runs exactly once even if several threads reach it together",
-    "Only for primitive types such as int and double, not for classes",
-    "Only if the static variable is declared const as well"
-   ],
-   "answer": 1,
-   "explanation": "This \"magic statics\" guarantee is why the Meyers Singleton needs no explicit locking for its construction.",
-   "sec": "s11"
-  },
-  {
-   "id": "condvars:5",
-   "type": "CONCEPT",
-   "topic": "Condition Variables and Debugging",
-   "prompt": "How can you detect data races in a C++ program?",
-   "options": [
-    "Add more print statements to the code and rerun it often",
-    "Compile with ThreadSanitizer",
-    "Use -O3 so the compiler reorders the accesses safely",
-    "Declare every shared variable volatile"
-   ],
-   "answer": 1,
-   "explanation": "ThreadSanitizer instruments memory accesses and reports conflicting unsynchronised accesses with stack traces. Helgrind and DRD help with lock-order issues.",
-   "sec": "s11"
-  },
-  {
-   "id": "condvars:6",
-   "type": "CONCEPT",
-   "topic": "Condition Variables and Debugging",
-   "prompt": "Why can several threads printing with `std::cout << a << b << '\\n'` produce garbled lines?",
-   "options": [
-    "cout cannot be used from several threads at the same time",
-    "Each << is a separate operation, so output from threads can interleave",
-    "cout is buffered, which reorders the lines between the threads",
-    "False sharing corrupts the internal output buffer of the stream"
-   ],
-   "answer": 1,
-   "explanation": "The stream itself does not crash, but the pieces of different lines mix. Build the full string first and write it once, or protect output with a mutex.",
-   "sec": "s11"
-  },
-  {
-   "id": "condvars:8",
-   "type": "CONCEPT",
-   "topic": "Condition Variables and Debugging",
-   "prompt": "A waiter is woken but the predicate is false. What should it do?",
-   "options": [
-    "Go back to waiting",
-    "Continue with the work anyway",
-    "Throw an exception to the caller",
-    "Call notify on the condition variable"
-   ],
-   "answer": 0,
-   "explanation": "A wakeup is only a hint: the predicate decides.",
-   "sec": "predicate"
-  },
-  {
-   "id": "condvars:9",
-   "type": "CONCEPT",
-   "topic": "Condition Variables and Debugging",
-   "prompt": "Why must the condition be changed under the same mutex the waiter uses?",
-   "options": [
-    "A notification can be lost between the check and the sleep",
-    "It makes the notify call itself run faster",
-    "Because notify cannot be called without a lock",
-    "Because the condition is really a kind of mutex"
-   ],
-   "answer": 0,
-   "explanation": "The check-then-sleep must be atomic with respect to the update.",
-   "sec": "predicate"
-  },
-  {
-   "id": "condvars:11",
-   "type": "CONCEPT",
-   "topic": "Condition Variables and Debugging",
-   "prompt": "In a thread-safe queue, where does the consumer wait?",
-   "options": [
-    "`cv.wait(lk, [&]{ return !q.empty(); })`",
-    "In a loop that calls sleep_for repeatedly",
-    "On the thread id of the producer thread",
-    "On a raw atomic flag that it polls hard"
-   ],
-   "answer": 0,
-   "explanation": "Sleep on the condition variable with a predicate.",
-   "sec": "queue"
-  },
-  {
-   "id": "condvars:12",
-   "type": "CONCEPT",
-   "topic": "Condition Variables and Debugging",
-   "prompt": "A notify is sent before the consumer starts waiting. What saves the consumer from sleeping forever?",
-   "options": [
-    "It checks the predicate first and sees the item",
-    "The notify is queued by the condition variable",
-    "wait always returns once",
-    "The producer retries"
-   ],
-   "answer": 0,
-   "explanation": "A condition variable does not remember notifications; the predicate does.",
-   "sec": "timeline"
-  },
-  {
-   "id": "tasks:0",
-   "type": "CONCEPT",
-   "topic": "Futures, async and Promises",
-   "prompt": "What does this code do?",
-   "code": "std::async(std::launch::async, slowTask);   // returned future is discarded\ndoOtherWork();",
-   "options": [
-    "Runs slowTask in the background while doOtherWork runs at the same time",
-    "Effectively runs slowTask first: the temporary future waits in its destructor",
-    "It does not compile because the returned future is simply discarded",
-    "Runs doOtherWork first and slowTask only afterwards, one after the other"
-   ],
-   "answer": 1,
-   "explanation": "A future from `std::async` blocks in its destructor. Because the temporary is destroyed at the end of the statement, `doOtherWork` only starts after `slowTask` completes. Keep the future in a variable.",
-   "sec": "futures"
-  },
-  {
-   "id": "tasks:1",
-   "type": "CONCEPT",
-   "topic": "Futures, async and Promises",
-   "prompt": "What happens if the function run by `std::async` throws, and you later call `future.get()`?",
-   "options": [
-    "The program terminates immediately",
-    "get() rethrows the exception in the calling thread",
-    "The exception is silently dropped by the future",
-    "get() returns a default-constructed value"
-   ],
-   "answer": 1,
-   "explanation": "The exception is stored in the shared state and rethrown by `get()`. That makes futures the clean way to propagate errors out of worker threads.",
-   "sec": "futures"
-  },
-  {
-   "id": "tasks:2",
-   "type": "CONCEPT",
-   "topic": "Futures, async and Promises",
-   "prompt": "A `std::promise<int>` is destroyed without `set_value` or `set_exception` ever being called. What does `get()` on its future do?",
-   "options": [
-    "It blocks forever, waiting for a value that never comes",
-    "It throws std::future_error with broken_promise",
-    "It returns 0, the default value of the int",
-    "It terminates the program through std::terminate"
-   ],
-   "answer": 1,
-   "explanation": "The promise breaks and the future is made ready with an error, so the waiting thread is not left hanging.",
-   "sec": "signals"
-  },
-  {
-   "id": "tasks:3",
-   "type": "CONCEPT",
-   "topic": "Futures, async and Promises",
-   "prompt": "Which type lets several threads wait for the same result?",
-   "options": [
-    "`std::future`",
-    "`std::shared_future`",
-    "`std::packaged_task`",
-    "`std::once_flag`"
-   ],
-   "answer": 1,
-   "explanation": "`std::future` is move-only and can be read once. A `shared_future` is copyable, so every thread gets its own handle on the same result.",
-   "sec": "signals"
-  },
-  {
-   "id": "tasks:4",
-   "type": "CONCEPT",
-   "topic": "Futures, async and Promises",
-   "prompt": "What does `std::packaged_task<int(int)>` do?",
-   "options": [
-    "Runs a function on a new thread immediately when it is created",
-    "Wraps a callable and delivers its result into a future, to run later",
-    "Caches the return value of a function for repeated calls to it",
-    "Creates a whole thread pool around the given function object"
-   ],
-   "answer": 1,
-   "explanation": "It is a callable plus a future. A pool queues the task, a worker runs it, and the caller reads the result from the future.",
-   "sec": "signals"
-  },
-  {
-   "id": "tasks:5",
-   "type": "CONCEPT",
-   "topic": "Futures, async and Promises",
-   "prompt": "What happens to an exception thrown inside a plain `std::thread` function that escapes?",
-   "options": [
-    "`std::terminate` is called",
-    "It is rethrown in main automatically",
-    "It is silently ignored by the library",
-    "It is stored so that you can read it later"
-   ],
-   "answer": 0,
-   "explanation": "A task with a future is the way to carry it back.",
-   "sec": "why"
-  },
-  {
-   "id": "tasks:6",
-   "type": "CONCEPT",
-   "topic": "Futures, async and Promises",
-   "prompt": "Which launch policy guarantees that `std::async` runs on a new thread?",
-   "options": [
-    "`std::launch::async`",
-    "`std::launch::deferred`",
-    "The default policy",
-    "`std::launch::lazy`"
-   ],
-   "answer": 0,
-   "explanation": "The default may defer the call until get().",
-   "sec": "futures"
-  },
-  {
-   "id": "tasks:8",
-   "type": "CONCEPT",
-   "topic": "Futures, async and Promises",
-   "prompt": "What happens at the end of the statement `std::async(std::launch::async, work);` with the result discarded?",
-   "options": [
-    "The temporary future blocks until work() finishes",
-    "work() is cancelled before it has finished",
-    "The program terminates with an error message",
-    "work() keeps running quietly in the background"
-   ],
-   "answer": 0,
-   "explanation": "The future from async waits in its destructor.",
-   "sec": "destructor"
-  },
-  {
-   "id": "tasks:10",
-   "type": "CONCEPT",
-   "topic": "Futures, async and Promises",
-   "prompt": "What does a `std::promise` give you?",
-   "options": [
-    "The writing end of a one-shot channel to a future",
-    "A second thread that runs your function for you",
-    "A mutex that protects the shared result value",
-    "A repeating signal that you can send many times"
-   ],
-   "answer": 0,
-   "explanation": "set_value or set_exception once.",
-   "sec": "promise"
-  },
-  {
-   "id": "tasks:12",
-   "type": "CONCEPT",
-   "topic": "Futures, async and Promises",
-   "prompt": "What does `wait_for` return when the task has not finished within the time?",
-   "options": [
-    "`future_status::timeout`",
-    "`future_status::ready`, as if it had finished",
-    "It throws an exception to the caller",
-    "It cancels the task and returns the status"
-   ],
-   "answer": 0,
-   "explanation": "timeout means not ready yet; ask again or do other work.",
-   "sec": "timeouts"
-  },
-  {
-   "id": "pools:0",
-   "type": "CONCEPT",
-   "topic": "Thread Pools, Coordination and Parallel Algorithms",
-   "prompt": "In a thread pool worker loop, why is the task executed after releasing the queue mutex?",
-   "options": [
-    "It is only a style preference with no effect on the behavior",
-    "Otherwise the lock is held during the task, so only one task runs at a time",
-    "A mutex cannot be locked twice by the same worker thread in a row",
-    "Tasks must never use any locks of their own while they are running"
-   ],
-   "answer": 1,
-   "explanation": "Hold the lock only to pop the task. Running it outside the lock keeps workers parallel and avoids deadlocks if the task itself submits more work.",
-   "sec": "pool"
-  },
-  {
-   "id": "pools:1",
-   "type": "CONCEPT",
-   "topic": "Thread Pools, Coordination and Parallel Algorithms",
-   "prompt": "About how many worker threads should a pool for purely CPU-bound tasks have?",
-   "options": [
-    "One thread per queued task, however many there are",
-    "About std::thread::hardware_concurrency(), the core count",
-    "Exactly 100, as a round and reasonable number",
-    "Always exactly 1, so that tasks never overlap"
-   ],
-   "answer": 1,
-   "explanation": "More threads than cores only adds context switching (oversubscription). Threads that mostly wait on I/O can usefully outnumber the cores.",
-   "sec": "pool"
-  },
-  {
-   "id": "pools:2",
-   "type": "CONCEPT",
-   "topic": "Thread Pools, Coordination and Parallel Algorithms",
-   "prompt": "A pool task submits a subtask to the same pool and blocks waiting for it. With N workers all doing this, what can happen?",
-   "options": [
-    "Nothing: the OS adds threads when the pool needs more",
-    "Deadlock: all workers wait for subtasks no free worker can run",
-    "The pool grows automatically to make room for the subtasks",
-    "The subtasks run first, so everything finishes normally"
-   ],
-   "answer": 1,
-   "explanation": "Blocking a pool thread on work that needs the same pool can use up every worker. Avoid waiting inside pool tasks, or use a separate pool.",
-   "sec": "pool"
-  },
-  {
-   "id": "pools:3",
-   "type": "CONCEPT",
-   "topic": "Thread Pools, Coordination and Parallel Algorithms",
-   "prompt": "How does work stealing reduce lock contention compared with one shared queue?",
-   "options": [
-    "It uses more threads than a single shared queue would",
-    "Each worker pops its own deque; only idle workers steal from others",
-    "It removes the need for any synchronization between workers",
-    "It sorts the tasks by size before running any of them"
-   ],
-   "answer": 1,
-   "explanation": "Owners and thieves work at opposite ends of per-worker deques. The common case touches only local data, and stealing balances the load.",
-   "sec": "stealing"
-  },
-  {
-   "id": "pools:4",
-   "type": "CONCEPT",
-   "topic": "Thread Pools, Coordination and Parallel Algorithms",
-   "prompt": "How many worker threads suit I/O-bound tasks compared with CPU-bound ones?",
-   "options": [
-    "The same number: hardware_concurrency() for every workload",
-    "More than the core count, because threads mostly wait",
-    "Always exactly one, since I/O is sequential anyway",
-    "Fewer than the core count, to save memory on stacks"
-   ],
-   "answer": 1,
-   "explanation": "A blocked thread does not use a core, so more threads keep the cores busy. For CPU-bound work extra threads only add context switches.",
-   "sec": "stealing"
-  },
-  {
-   "id": "pools:5",
-   "type": "CONCEPT",
-   "topic": "Thread Pools, Coordination and Parallel Algorithms",
-   "prompt": "What is the difference between `std::latch` and `std::barrier`?",
-   "options": [
-    "There is no difference between them, only the name",
-    "A latch counts down once; a barrier is reusable every phase",
-    "A barrier is one-shot, while a latch can be reused",
-    "A latch is for processes, while a barrier is for threads"
-   ],
-   "answer": 1,
-   "explanation": "Once a latch reaches zero it stays open. A barrier resets itself for the next phase.",
-   "sec": "coordination"
-  },
-  {
-   "id": "pools:6",
-   "type": "CONCEPT",
-   "topic": "Thread Pools, Coordination and Parallel Algorithms",
-   "prompt": "A `std::counting_semaphore` is created with 2 permits and six threads each `acquire()`, work and `release()`. What is the maximum number of threads working at once?",
+   "id": "c-threads:4",
+   "type": "OUTPUT",
+   "topic": "Starting threads",
+   "prompt": "What does this print?",
+   "code": "int n = 0;\n{\n    std::jthread t([&] { n = 1; });\n}\nstd::cout << n;",
    "options": [
     "1",
+    "0",
+    "It terminates",
+    "0 or 1"
+   ],
+   "answer": 0,
+   "explanation": "`std::jthread` (C++20) joins in its destructor, so the thread has finished by the time the block ends."
+  },
+  {
+   "id": "c-threads:5",
+   "type": "COMPILE",
+   "topic": "Starting threads",
+   "prompt": "Does this compile?",
+   "code": "void bump(int& x) { ++x; }\n\nint main() {\n    int n = 0;\n    std::thread t(bump, n);\n    t.join();\n    std::cout << n;\n}",
+   "options": [
+    "No: thread copies its arguments, and a copy cannot bind to int&",
+    "Yes, it prints 1",
+    "Yes, it prints 0",
+    "Yes, but it is a data race"
+   ],
+   "answer": 0,
+   "explanation": "`std::thread` copies each argument into the new thread and passes the copy as an rvalue, which a non-const `int&` cannot bind to. Pass `std::ref(n)` to share the variable."
+  },
+  {
+   "id": "c-threads:6",
+   "type": "OUTPUT",
+   "topic": "Starting threads",
+   "prompt": "What does this print?",
+   "code": "void bump(int& x) { ++x; }\n\nint main() {\n    int n = 0;\n    std::thread t(bump, std::ref(n));\n    t.join();\n    std::cout << n;\n}",
+   "options": [
+    "1",
+    "0",
+    "It does not compile",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "`std::ref` wraps a reference that survives the copy, so `bump` changes `n` itself."
+  },
+  {
+   "id": "c-threads:7",
+   "type": "OUTPUT",
+   "topic": "Starting threads",
+   "prompt": "What does this print?",
+   "code": "thread_local int n = 0;\n\nint main() {\n    n = 5;\n    std::thread t([] { n += 1; std::cout << n; });\n    t.join();\n    std::cout << n;\n}",
+   "options": [
+    "15",
+    "66",
+    "65",
+    "16"
+   ],
+   "answer": 0,
+   "explanation": "Each thread has its own `thread_local n`, starting from its initializer 0. The new thread's copy becomes 1; main's stays 5."
+  },
+  {
+   "id": "c-threads:8",
+   "type": "TRUE_FALSE",
+   "topic": "Starting threads",
+   "prompt": "A detached thread that still runs when `main` returns is guaranteed to finish its work first.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "When `main` returns the program exits and detached threads are simply stopped. Keep a way to wait for work you care about."
+  },
+  {
+   "id": "c-races:2",
+   "type": "BUG",
+   "topic": "Data races",
+   "prompt": "What is wrong here?",
+   "code": "int counter = 0;\nstd::thread a([&] { for (int i = 0; i < 1000; ++i) ++counter; });\nstd::thread b([&] { for (int i = 0; i < 1000; ++i) ++counter; });\na.join(); b.join();",
+   "options": [
+    "Both threads write counter without synchronization: a data race",
+    "counter must be static",
+    "join must be called in reverse order",
+    "Nothing, it always ends at 2000"
+   ],
+   "answer": 0,
+   "explanation": "Unsynchronized writes from two threads are a data race, which is undefined behavior. Make `counter` a `std::atomic<int>` or lock a mutex around it."
+  },
+  {
+   "id": "c-races:3",
+   "type": "OUTPUT",
+   "topic": "Data races",
+   "prompt": "What does this print?",
+   "code": "std::atomic<int> c{0};\nstd::vector<std::thread> ts;\nfor (int i = 0; i < 4; ++i)\n    ts.emplace_back([&] { for (int k = 0; k < 1000; ++k) ++c; });\nfor (auto& t : ts) t.join();\nstd::cout << c;",
+   "options": [
+    "4000",
+    "Any number up to 4000",
+    "1000",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "`++` on an atomic is one indivisible read-modify-write, so no increment is lost."
+  },
+  {
+   "id": "c-races:4",
+   "type": "TRUE_FALSE",
+   "topic": "Data races",
+   "prompt": "Marking a shared `int` as `volatile` makes it safe to use from several threads.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "`volatile` only stops the compiler from removing accesses; it gives no atomicity and no ordering between threads. Use `std::atomic`."
+  },
+  {
+   "id": "c-races:5",
+   "type": "TRUE_FALSE",
+   "topic": "Data races",
+   "prompt": "Copying the same `shared_ptr` in two threads at once is safe, even though the object it points to is not protected.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explanation": "The reference count is updated atomically. Reading and writing the pointed-to object from two threads still needs its own synchronization."
+  },
+  {
+   "id": "c-locks:3",
+   "type": "BUG",
+   "topic": "Mutexes and condition variables",
+   "prompt": "These two functions run in two threads. What can go wrong?",
+   "code": "void transfer1() { std::lock_guard a(m1); std::lock_guard b(m2); }\nvoid transfer2() { std::lock_guard b(m2); std::lock_guard a(m1); }",
+   "options": [
+    "Deadlock: each thread can hold one mutex and wait for the other",
+    "A data race on m1",
+    "lock_guard cannot be nested",
+    "Nothing"
+   ],
+   "answer": 0,
+   "explanation": "Thread 1 holds `m1` and waits for `m2` while thread 2 holds `m2` and waits for `m1`. Write `std::scoped_lock lock(m1, m2);` in both."
+  },
+  {
+   "id": "c-locks:4",
+   "type": "OUTPUT",
+   "topic": "Mutexes and condition variables",
+   "prompt": "What does this print?",
+   "code": "std::mutex m;\nstd::unique_lock<std::mutex> l(m, std::defer_lock);\nstd::cout << l.owns_lock();\nl.lock();\nstd::cout << l.owns_lock();",
+   "options": [
+    "01",
+    "11",
+    "00",
+    "10"
+   ],
+   "answer": 0,
+   "explanation": "`std::defer_lock` makes the `unique_lock` take the mutex without locking it, so you can lock it later (or hand it to `std::lock`)."
+  },
+  {
+   "id": "c-locks:5",
+   "type": "OUTPUT",
+   "topic": "Mutexes and condition variables",
+   "prompt": "What does this print?",
+   "code": "std::once_flag once;\nint calls = 0;\nauto init = [&] { std::call_once(once, [&] { ++calls; }); };\nstd::thread a(init), b(init);\na.join(); b.join();\ninit();\nstd::cout << calls;",
+   "options": [
+    "1",
+    "3",
     "2",
-    "6",
-    "Unspecified"
-   ],
-   "answer": 1,
-   "explanation": "The semaphore counts permits: two threads get through and the others wait until a permit is released.",
-   "sec": "coordination"
-  },
-  {
-   "id": "pools:7",
-   "type": "CONCEPT",
-   "topic": "Thread Pools, Coordination and Parallel Algorithms",
-   "prompt": "What is the right way to stop a running `std::jthread`?",
-   "options": [
-    "Call kill() on the thread object, as one would with a process",
-    "Request a stop; the thread checks its stop_token and returns",
-    "detach() it and let it keep running until the program ends",
-    "Call std::terminate from some other thread to stop just it"
-   ],
-   "answer": 1,
-   "explanation": "Stopping is cooperative. The destructor of a `jthread` calls `request_stop()` and then joins.",
-   "sec": "coordination"
-  },
-  {
-   "id": "pools:8",
-   "type": "CONCEPT",
-   "topic": "Thread Pools, Coordination and Parallel Algorithms",
-   "prompt": "Why must the operation given to `std::reduce` be associative?",
-   "options": [
-    "It does not have to be: reduce always keeps the original order",
-    "The library may regroup operands across threads",
-    "Only so that the call compiles when an execution policy is given",
-    "Because reduce always runs on a graphics card, never on a CPU"
-   ],
-   "answer": 1,
-   "explanation": "Unlike `std::accumulate`, `reduce` is free to combine partial results in any grouping. (For floating-point sums the result may differ slightly.)",
-   "sec": "parallel"
-  },
-  {
-   "id": "pools:9",
-   "type": "CONCEPT",
-   "topic": "Thread Pools, Coordination and Parallel Algorithms",
-   "prompt": "What must be true of the callback passed to `std::for_each(std::execution::par, ...)`?",
-   "options": [
-    "It must be written as a lambda expression",
-    "It must be safe to call from several threads at once",
-    "It must be both noexcept and constexpr to be accepted",
-    "Nothing: the library adds all the locking itself"
-   ],
-   "answer": 1,
-   "explanation": "The library runs it on several threads, so an unsynchronised write to shared state is a data race (undefined behaviour).",
-   "sec": "parallel"
-  },
-  {
-   "id": "pools:12",
-   "type": "CONCEPT",
-   "topic": "Thread Pools, Coordination and Parallel Algorithms",
-   "prompt": "In work stealing, where does an idle worker take a task from?",
-   "options": [
-    "The back of another worker's deque",
-    "The front of one shared global queue",
-    "Its own deque, from the same end as before",
-    "A random thread's stack, chosen by the scheduler"
+    "1, 2 or 3"
    ],
    "answer": 0,
-   "explanation": "Owners pop at one end and thieves take at the other, so they rarely collide.",
-   "sec": "stealing"
+   "explanation": "`std::call_once` runs its function exactly once per flag, however many threads call it. A function-local `static` gives the same guarantee."
   },
   {
-   "id": "pools:13",
+   "id": "c-locks:8",
    "type": "CONCEPT",
-   "topic": "Thread Pools, Coordination and Parallel Algorithms",
-   "prompt": "How do you safely stop a worker thread?",
+   "topic": "Mutexes and condition variables",
+   "prompt": "Why does `cv.wait` take the lock as an argument?",
    "options": [
-    "Ask it to stop with a `stop_token`",
-    "Kill the thread from outside at any moment",
-    "Call detach on it so that it goes away",
-    "Destroy the mutex that the worker is using"
+    "It unlocks the mutex while sleeping and locks it again before returning",
+    "To check that the caller is the owner thread",
+    "It keeps the mutex locked so nobody else changes ready",
+    "It does not; the lock is only used for notify"
    ],
    "answer": 0,
-   "explanation": "There is no safe forced kill in standard C++.",
-   "sec": "cancel"
+   "explanation": "Waiting must release the mutex, or the notifying thread could never change `ready`. The wait gives it back before checking the condition again."
   },
   {
-   "id": "atomics:0",
-   "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "When is `std::atomic` NOT enough on its own?",
+   "id": "c-locks:9",
+   "type": "TRUE_FALSE",
+   "topic": "Mutexes and condition variables",
+   "prompt": "If a notification is sent before any thread is waiting, it is remembered for the next `wait`.",
    "options": [
-    "Incrementing a single shared counter from many threads",
-    "A flag that tells a worker thread to stop",
-    "An invariant over several variables that must change together",
-    "Publishing a pointer to data that is already finished"
-   ],
-   "answer": 2,
-   "explanation": "Atomics make operations on one variable indivisible. Updating two related variables consistently needs a mutex (or a single atomic holding both).",
-   "sec": "ops"
-  },
-  {
-   "id": "atomics:1",
-   "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "Is `volatile` a valid way to share a flag between threads in C++?",
-   "options": [
-    "Yes: it guarantees that other threads will see the new value at once",
-    "No: it gives no atomicity or ordering between threads; use std::atomic",
-    "Yes, but only for variables of type bool or char on most targets",
-    "Yes, but only on x86 processors with their strong memory ordering"
+    "True",
+    "False"
    ],
    "answer": 1,
-   "explanation": "Concurrent access to a `volatile` variable is still a data race. `volatile` is for memory-mapped hardware, not thread synchronization.",
-   "sec": "ops"
+   "explanation": "Notifications are not stored. That is another reason to wait with a predicate: a thread that comes late sees `ready == true` and does not sleep."
   },
   {
-   "id": "atomics:2",
-   "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "What does `compare_exchange_weak(expected, desired)` do when the current value is not equal to `expected`?",
+   "id": "c-futures:2",
+   "type": "OUTPUT",
+   "topic": "Futures and promises",
+   "prompt": "What does this print?",
+   "code": "auto f = std::async(std::launch::async, [] { return 6 * 7; });\nstd::cout << f.valid() << f.get() << f.valid();",
    "options": [
-    "Sets the value to desired anyway and returns true",
-    "Returns false and loads the current value into expected",
-    "Throws an exception to report the mismatch to the caller",
-    "Returns true and leaves expected completely unchanged"
-   ],
-   "answer": 1,
-   "explanation": "On failure it refreshes `expected` with the value it actually saw, so a retry loop can recompute from it.",
-   "sec": "cas"
-  },
-  {
-   "id": "atomics:3",
-   "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "Why is `compare_exchange_weak` normally used inside a loop?",
-   "options": [
-    "It is faster than a mutex, so it is preferred",
-    "It may fail spuriously even when the values match",
-    "It cannot be called more than once on the same atomic object",
-    "It blocks until the swap finally succeeds, like a lock does"
-   ],
-   "answer": 1,
-   "explanation": "`weak` is allowed to fail spuriously (cheaper on some CPUs). `compare_exchange_strong` fails only on a real mismatch.",
-   "sec": "cas"
-  },
-  {
-   "id": "atomics:4",
-   "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "What is the ABA problem?",
-   "options": [
-    "A CAS succeeds because the value is A again, though it went through B",
-    "Two threads sharing the same atomic variable at the same moment",
-    "A deadlock between two mutexes locked in opposite orders",
-    "A compiler bug that is triggered by the volatile keyword"
+    "1420",
+    "1421",
+    "420",
+    "0420"
    ],
    "answer": 0,
-   "explanation": "The value looks unchanged, so the CAS succeeds, but a node may have been freed and reused in between. Fix with a version counter or hazard pointers.",
-   "sec": "aba"
+   "explanation": "Since C++17 a `<<` chain runs left to right. After `get()` the future no longer holds a result, so `valid()` is false; a second `get()` would be undefined behavior."
   },
   {
-   "id": "atomics:5",
-   "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "Which standard atomic type is guaranteed to be lock-free?",
+   "id": "c-futures:3",
+   "type": "OUTPUT",
+   "topic": "Futures and promises",
+   "prompt": "What does this print?",
+   "code": "auto f = std::async(std::launch::async, []() -> int { throw std::runtime_error(\"boom\"); });\ntry { f.get(); }\ncatch (const std::exception& e) { std::cout << e.what(); }",
    "options": [
-    "`std::atomic<std::string>`",
-    "`std::atomic_flag`",
-    "`std::atomic<std::vector<int>>`",
-    "All of them"
-   ],
-   "answer": 1,
-   "explanation": "`std::atomic_flag` is the only type the standard requires to be lock-free. Others depend on the type and platform (`is_lock_free()`).",
-   "sec": "spin"
-  },
-  {
-   "id": "atomics:6",
-   "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "What is the difference between `x++` on an int and on a `std::atomic<int>` shared by two threads?",
-   "options": [
-    "The atomic increment is one indivisible step",
-    "The atomic one is slower and still races as before",
-    "There is no difference, since both are the same",
-    "The plain int increment is atomic on x86 anyway"
+    "boom",
+    "Nothing: the program terminates",
+    "Nothing: the exception is lost",
+    "std::exception"
    ],
    "answer": 0,
-   "explanation": "An atomic read-modify-write cannot be interleaved.",
-   "sec": "ops"
+   "explanation": "The exception escapes the task, is stored in the shared state, and `get()` rethrows it in the main thread."
   },
   {
-   "id": "atomics:8",
-   "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "When is a spinlock a bad idea?",
+   "id": "c-futures:4",
+   "type": "OUTPUT",
+   "topic": "Futures and promises",
+   "prompt": "What does this print?",
+   "code": "std::promise<int> p;\nstd::future<int> f = p.get_future();\nstd::thread t([&p] { p.set_value(9); });\nstd::cout << f.get();\nt.join();",
    "options": [
-    "When the lock holder can be descheduled",
-    "For very short critical sections of a few lines",
-    "On cores that are dedicated to the spinning threads",
-    "For protecting a single increment of a counter"
-   ],
-   "answer": 0,
-   "explanation": "Spinners burn CPU while the holder is not running.",
-   "sec": "spin"
-  },
-  {
-   "id": "atomics:9",
-   "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "What does `counter.exchange(9)` return?",
-   "options": [
-    "The previous value",
     "9",
-    "The new value of counter",
-    "Nothing"
+    "0",
+    "It deadlocks",
+    "Undefined behavior"
    ],
    "answer": 0,
-   "explanation": "exchange writes and returns the old value in one step.",
-   "sec": "ops"
+   "explanation": "A `promise` is the writing end of a future: `set_value` in one thread wakes up `get()` in the other."
   },
   {
-   "id": "atomics:10",
-   "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "Which operation is NOT made safe by `std::atomic<int>` alone?",
+   "id": "c-futures:5",
+   "type": "OUTPUT",
+   "topic": "Futures and promises",
+   "prompt": "What does this print?",
+   "code": "std::async(std::launch::async, [] {\n    std::this_thread::sleep_for(std::chrono::milliseconds(50));\n    std::cout << 'a';\n});\nstd::cout << 'b';",
    "options": [
-    "Keeping two atomics consistent with each other",
-    "A single increment of one atomic integer variable",
-    "A load of one atomic integer variable",
-    "A store to one atomic integer variable"
+    "ab",
+    "ba",
+    "ab or ba",
+    "b"
    ],
    "answer": 0,
-   "explanation": "An atomic protects one variable; an invariant over several needs a mutex.",
-   "sec": "ops"
+   "explanation": "The returned future is a temporary. A future from `std::async` waits for its task in its destructor, so the statement blocks until `a` is printed. Keep the future to really run in parallel."
   },
   {
-   "id": "atomics:11",
+   "id": "c-futures:6",
    "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "Why is the `expected` argument passed by reference to `compare_exchange`?",
+   "topic": "Futures and promises",
+   "prompt": "What can `std::async(f)` do when you pass no launch policy?",
    "options": [
-    "A failed attempt can write the current value back into it",
-    "To avoid a copy of a large object on each call",
-    "So that the function can change the desired value",
-    "It is not passed by reference in the standard"
+    "Run f on a new thread, or later on the thread that calls get()",
+    "Always start a new thread",
+    "Always run f immediately on this thread",
+    "Use a fixed thread pool"
    ],
    "answer": 0,
-   "explanation": "The failure path updates expected so the loop can recompute.",
-   "sec": "cas"
+   "explanation": "The default policy is `launch::async | launch::deferred`, and the library chooses. Deferred tasks run only when `get()` or `wait()` is called."
   },
   {
-   "id": "atomics:12",
-   "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "What does `atomic_flag::test_and_set` return?",
+   "id": "c-futures:7",
+   "type": "TRUE_FALSE",
+   "topic": "Futures and promises",
+   "prompt": "A `std::future` can be copied so that several threads wait for the same result.",
    "options": [
-    "The previous value of the flag",
-    "Whether the flag type is lock-free",
-    "The new value",
-    "Nothing"
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "`std::future` is move-only. Use `std::shared_future` (from `f.share()`) when several readers need the result."
+  },
+  {
+   "id": "c-atomics:1",
+   "type": "OUTPUT",
+   "topic": "Atomics",
+   "prompt": "What does this print?",
+   "code": "std::atomic<int> a{5};\nint old = a.fetch_add(3);\nstd::cout << old << a;",
+   "options": [
+    "58",
+    "88",
+    "55",
+    "85"
    ],
    "answer": 0,
-   "explanation": "A spinlock loops until it sees that the flag was previously clear.",
-   "sec": "spin"
+   "explanation": "`fetch_add` returns the value from before the addition, so `old` is 5 and `a` is now 8."
   },
   {
-   "id": "atomics:13",
-   "type": "CONCEPT",
-   "topic": "Atomics and Compare-and-Swap",
-   "prompt": "Which order is enough for `nextId.fetch_add(1)` used as a unique id generator?",
+   "id": "c-atomics:2",
+   "type": "OUTPUT",
+   "topic": "Atomics",
+   "prompt": "What does this print?",
+   "code": "std::atomic<int> a{1};\nint expected = 2;\nbool ok = a.compare_exchange_strong(expected, 7);\nstd::cout << ok << expected << a;",
    "options": [
-    "`relaxed`",
-    "`release`",
-    "`acquire`",
-    "None: atomics cannot do it"
+    "011",
+    "127",
+    "027",
+    "117"
    ],
    "answer": 0,
-   "explanation": "Only atomicity matters; no other data depends on the value.",
-   "sec": "practice"
+   "explanation": "`a` was not 2, so nothing is stored and the call returns false. On failure it writes the value it actually found into `expected`, ready for the next try in a loop."
   },
   {
-   "id": "memmodel:0",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "What is the default memory order of `std::atomic` operations, and what does it mean?",
+   "id": "c-atomics:3",
+   "type": "COMPILE",
+   "topic": "Atomics",
+   "prompt": "Does this compile?",
+   "code": "std::atomic<int> a{1};\nstd::atomic<int> b = a;",
    "options": [
-    "relaxed: there is no ordering between the threads",
-    "seq_cst: one global order for all threads (strongest, simplest)",
-    "acquire, which is applied to loads only by default in C++",
-    "release, which is applied to stores only by default in C++"
-   ],
-   "answer": 1,
-   "explanation": "Sequential consistency is the default because it is the easiest to reason about. Weaker orders are an optimisation that needs justification.",
-   "sec": "ordering"
-  },
-  {
-   "id": "memmodel:1",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "What does this guarantee?",
-   "code": "int data = 0;\nstd::atomic<bool> ready{false};\n\n// thread 1\ndata = 42;\nready.store(true, std::memory_order_release);\n\n// thread 2\nwhile (!ready.load(std::memory_order_acquire)) {}\nstd::cout << data;",
-   "options": [
-    "It may print 0 or 42, depending on how the threads are scheduled",
-    "It prints 42",
-    "It is a data race with undefined behavior on the shared data",
-    "It prints nothing because the consumer loop never ends"
-   ],
-   "answer": 1,
-   "explanation": "A release store paired with an acquire load that observes it creates a happens-before edge, so the write to `data` is visible. With relaxed ordering this would not be guaranteed.",
-   "sec": "ordering"
-  },
-  {
-   "id": "memmodel:2",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "Which pair of orders publishes data written before a store to a thread that reads the stored value?",
-   "options": [
-    "Both operations use relaxed",
-    "A release store and an acquire load",
-    "An acquire store and a release load",
-    "Only volatile reads and writes"
-   ],
-   "answer": 1,
-   "explanation": "The release store and acquire load synchronize-with each other, so earlier writes happen-before the reader's later reads.",
-   "sec": "ordering"
-  },
-  {
-   "id": "memmodel:3",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "A producer stores the flag with `release`, but the consumer loads it with `relaxed`. What is guaranteed about the data written before the store?",
-   "options": [
-    "It is visible, because the store was a release operation on the flag",
-    "Nothing: without an acquire on the reading side there is no ordering",
-    "It is guaranteed visible only if the data is declared volatile",
-    "The program does not compile when memory orders are mixed like this"
-   ],
-   "answer": 1,
-   "explanation": "Both sides must take part. A relaxed load does not synchronize, so reading the data afterwards can be a data race.",
-   "sec": "ordering"
-  },
-  {
-   "id": "memmodel:4",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "What does \"A happens-before B\" mean?",
-   "options": [
-    "A starts earlier than B in wall-clock time",
-    "A's effects are guaranteed to be visible to B",
-    "A and B run on the same processor core",
-    "A runs faster than B on the same machine"
-   ],
-   "answer": 1,
-   "explanation": "It is the memory model's visibility relation: program order within a thread, plus the edges created by synchronization (atomics, mutexes, join, futures).",
-   "sec": "ordering"
-  },
-  {
-   "id": "memmodel:5",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "Why can code with a wrong memory order seem to work on x86 and fail on ARM?",
-   "options": [
-    "x86 has no caches that could reorder the memory accesses",
-    "x86 already gives release/acquire ordering; ARM reorders more",
-    "ARM does not support atomic operations",
-    "Compilers only optimise code aggressively for ARM targets"
-   ],
-   "answer": 1,
-   "explanation": "The C++ memory model, not the machine you test on, defines correctness. x86 hides some missing orderings.",
-   "sec": "ordering"
-  },
-  {
-   "id": "memmodel:6",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "Which orders suit the decrement of a reference count where the thread that drops it to zero deletes the object?",
-   "options": [
-    "relaxed on both the increment and the decrement of the count",
-    "acq_rel, so the last thread sees all other writes before deleting",
-    "release only, applied to the load of the counter value",
-    "No atomic is needed for a reference count in C++"
-   ],
-   "answer": 1,
-   "explanation": "Increments can be relaxed, but the decrement must acquire what the other owners released before the object is destroyed.",
-   "sec": "patterns"
-  },
-  {
-   "id": "memmodel:7",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "Which memory order is normally enough for a statistics counter that nothing else depends on?",
-   "options": [
-    "`seq_cst`",
-    "`relaxed`",
-    "`acquire`",
-    "`release`"
-   ],
-   "answer": 1,
-   "explanation": "Only atomicity is needed: the final total is right and no other data is published through the counter.",
-   "sec": "patterns"
-  },
-  {
-   "id": "memmodel:8",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "Why does the two-lock queue keep a dummy node?",
-   "options": [
-    "To save memory when the queue is empty most of the time",
-    "A push touches only the tail and a pop only the head",
-    "To make the queue lock-free without any other change",
-    "To keep the elements stored in the queue sorted"
-   ],
-   "answer": 1,
-   "explanation": "With a permanent dummy node, head and tail never point at the same real node, so each end can have its own mutex.",
-   "sec": "structures"
-  },
-  {
-   "id": "memmodel:9",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "Why is a lock-free pop much harder to write than a lock-free push?",
-   "options": [
-    "Pop needs more arguments than push does, so it is slower",
-    "Another thread may free the node you read",
-    "Pop cannot use atomic operations, so it must use a mutex",
-    "Push is not lock-free either in this design, only pop is"
-   ],
-   "answer": 1,
-   "explanation": "Push only links a node you own. Pop reads and frees nodes other threads may still be using, which needs hazard pointers, epochs or counted pointers.",
-   "sec": "structures"
-  },
-  {
-   "id": "memmodel:10",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "What is the difference between lock-free and wait-free?",
-   "options": [
-    "There is no difference between the two terms, both mean lock-free",
-    "Lock-free: some thread always progresses; wait-free: all do, in bounded steps",
-    "Wait-free algorithms use mutexes to bound the waiting time for threads",
-    "Lock-free means that no atomic operations are used by the algorithm"
-   ],
-   "answer": 1,
-   "explanation": "Wait-free is the stronger guarantee: no thread can be starved indefinitely by others.",
-   "sec": "structures"
-  },
-  {
-   "id": "memmodel:11",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "Which of these can reorder memory operations between threads?",
-   "options": [
-    "The compiler, the CPU",
-    "Only the compiler",
-    "Only the CPU",
-    "Only the operating system"
+    "No: atomics cannot be copied",
+    "Yes, b is 1",
+    "Yes, but the copy is not atomic",
+    "Yes, b and a share storage"
    ],
    "answer": 0,
-   "explanation": "All three layers can change the order another thread observes.",
-   "sec": "reorder"
+   "explanation": "Copying would be two operations (a load and a store) on two objects, which could not be atomic together, so the copy constructor is deleted. Write `std::atomic<int> b{a.load()};`."
   },
   {
-   "id": "memmodel:14",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "Which of these creates a happens-before edge between threads?",
+   "id": "c-atomics:5",
+   "type": "OUTPUT",
+   "topic": "Atomics",
+   "prompt": "What does this print?",
+   "code": "std::atomic<bool> ready{false};\nint data = 0;\nstd::thread t([&] {\n    data = 42;\n    ready.store(true, std::memory_order_release);\n});\nwhile (!ready.load(std::memory_order_acquire)) {}\nstd::cout << data;\nt.join();",
    "options": [
-    "`join()` on the other thread",
-    "Reading a plain int twice",
-    "Calling `sleep_for`",
-    "Printing with `std::cout`"
+    "42",
+    "0",
+    "0 or 42",
+    "Undefined behavior"
    ],
    "answer": 0,
-   "explanation": "Joining synchronizes the end of the thread with the code after join.",
-   "sec": "happens"
+   "explanation": "The acquire load reads the value from the release store, so the write to `data` before it is visible. `data` itself needs no atomics."
   },
   {
-   "id": "memmodel:15",
+   "id": "c-atomics:6",
    "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "Inside a single thread, what gives happens-before?",
+   "topic": "Atomics",
+   "prompt": "In the program above, what changes if both operations use `memory_order_relaxed`?",
    "options": [
-    "Program order",
-    "The mutex",
-    "A memory fence only",
-    "Nothing"
+    "Reading data becomes a data race: relaxed orders nothing but the flag itself",
+    "Nothing, any atomic store publishes earlier writes",
+    "The loop never ends",
+    "It no longer compiles"
    ],
    "answer": 0,
-   "explanation": "Within one thread each statement happens-before the next.",
-   "sec": "happens"
+   "explanation": "Relaxed operations are atomic but create no happens-before relation, so the main thread may see `ready == true` and still read `data` concurrently with the write: undefined behavior."
   },
   {
-   "id": "memmodel:16",
-   "type": "CONCEPT",
-   "topic": "The Memory Model: Orders and Happens-Before",
-   "prompt": "What goes wrong in double-checked locking without release/acquire?",
+   "id": "c-atomics:7",
+   "type": "TRUE_FALSE",
+   "topic": "Atomics",
+   "prompt": "Operations on `std::atomic` without an explicit order use `memory_order_seq_cst`.",
    "options": [
-    "Another thread can see the pointer before the object is built",
-    "The mutex deadlocks the first time it is taken",
-    "The pointer stays null forever for every thread",
-    "The call to new throws an exception each time"
+    "True",
+    "False"
    ],
    "answer": 0,
-   "explanation": "The constructor's writes may not be visible yet.",
-   "sec": "dclp"
+   "explanation": "Sequential consistency is the default and the strongest order: all threads agree on one order of all such operations."
   },
   {
    "id": "strings:0",
@@ -6753,136 +5376,33 @@
    "explanation": "`std::exchange` hands over the pointer and sets the source's to `nullptr` in one step, so the source's destructor deletes nothing."
   },
   {
-   "id": "b:threads:0",
-   "topic": "Start and join",
-   "prompt": "Start a thread that runs `work`, then **wait for it to finish**.",
+   "id": "c-locks:2",
+   "topic": "Mutexes and condition variables",
+   "prompt": "Lock the mutex `m` until the end of the scope.",
    "answer": [
-    "std::thread t(work);",
-    "t.join();"
-   ],
-   "extra": [
-    "t.detach();",
-    "std::thread t = work;"
-   ],
-   "explanation": "`join()` blocks until the thread ends. A `std::thread` that is destroyed while still joinable calls `std::terminate`, so every thread must be joined or detached."
-  },
-  {
-   "id": "b:races:0",
-   "topic": "Atomic counter",
-   "prompt": "Declare `counter` as an **atomic int** that starts at 0, so two threads can increment it without a data race.",
-   "answer": [
-    "std::atomic<int>",
-    "counter{0};"
-   ],
-   "extra": [
-    "volatile int",
-    "std::mutex",
-    "counter(0);"
-   ],
-   "explanation": "`std::atomic<int>` makes each increment indivisible. `volatile` does not prevent data races in C++, and a `std::mutex` is not a counter."
-  },
-  {
-   "id": "b:mutexes:0",
-   "topic": "Scoped locking",
-   "prompt": "Lock the mutex `m` for the rest of the scope with an **RAII guard**.",
-   "answer": [
-    "std::lock_guard<std::mutex>",
+    "std::lock_guard",
+    "<std::mutex>",
     "lock(m);"
    ],
    "extra": [
     "m.lock();",
-    "std::unique_lock",
-    "std::mutex lock(m);"
+    "std::unique_ptr"
    ],
-   "explanation": "`std::lock_guard` locks in its constructor and unlocks in its destructor, so the mutex is released even if the code in the scope throws."
+   "explanation": "`std::lock_guard<std::mutex> lock(m);` locks now and unlocks when `lock` goes out of scope."
   },
   {
-   "id": "b:deadlock:0",
-   "topic": "Locking two mutexes",
-   "prompt": "Lock both mutexes `a` and `b` **at once**, in a way that cannot deadlock.",
+   "id": "c-locks:7",
+   "topic": "Mutexes and condition variables",
+   "prompt": "Wait on `cv` until `ready` is true.",
    "answer": [
-    "std::scoped_lock",
-    "lock(a, b);"
-   ],
-   "extra": [
-    "a.lock();",
-    "b.lock();",
-    "std::lock_guard"
-   ],
-   "explanation": "`std::scoped_lock` locks several mutexes with a deadlock-avoidance algorithm. Locking `a` then `b` by hand deadlocks if another thread locks them in the opposite order."
-  },
-  {
-   "id": "b:condvars:0",
-   "topic": "Waiting with a predicate",
-   "prompt": "Make a thread wait on `cv` (holding the lock `lk`) **until `ready` is true**.",
-   "answer": [
-    "cv.wait(lk,",
-    "[] { return ready; });"
+    "cv.wait(lock,",
+    "[&] { return ready; });"
    ],
    "extra": [
     "cv.notify_one();",
-    "[] { ready = true; });"
+    "m.lock();"
    ],
-   "explanation": "`wait(lk, pred)` re-checks the predicate after every wake-up, which protects against spurious wake-ups. `notify_one` is what the other thread calls."
-  },
-  {
-   "id": "b:tasks:0",
-   "topic": "async and future",
-   "prompt": "Run `compute` **asynchronously** and then fetch its result.",
-   "answer": [
-    "auto f = std::async(std::launch::async, compute);",
-    "int r = f.get();"
-   ],
-   "extra": [
-    "int r = f.wait();",
-    "std::thread f(compute);"
-   ],
-   "explanation": "`std::async` returns a `std::future`, and `get()` waits for and returns the value. `wait()` returns nothing, and a plain `std::thread` has no result to fetch."
-  },
-  {
-   "id": "b:pools:0",
-   "topic": "Parallel algorithm",
-   "prompt": "Add up all the elements of the vector `v` with a **parallel** algorithm.",
-   "answer": [
-    "std::reduce(std::execution::par,",
-    "v.begin(),",
-    "v.end());"
-   ],
-   "extra": [
-    "std::sort(std::execution::par,",
-    "std::execution::seq,"
-   ],
-   "explanation": "`std::reduce` with an execution policy may split the work across threads. `std::sort` would reorder the data instead of summing it."
-  },
-  {
-   "id": "b:atomics:0",
-   "topic": "Relaxed increment",
-   "prompt": "Atomically add 1 to `n`, using **relaxed** ordering (a plain statistics counter).",
-   "answer": [
-    "n.fetch_add(1,",
-    "std::memory_order_relaxed);"
-   ],
-   "extra": [
-    "std::memory_order_seq_cst);",
-    "n.store(1,",
-    "std::memory_order::relaxed);"
-   ],
-   "explanation": "`fetch_add` is the atomic read-modify-write. Relaxed ordering is enough when nobody else depends on the value to publish other data."
-  },
-  {
-   "id": "b:memmodel:0",
-   "topic": "Release store",
-   "prompt": "Publish the data written before this line: set the atomic flag `ready` to true with a **release** store.",
-   "answer": [
-    "ready.store(true,",
-    "std::memory_order_release);"
-   ],
-   "extra": [
-    "std::memory_order_acquire);",
-    "std::memory_order_relaxed);",
-    "ready.load("
-   ],
-   "explanation": "A release store pairs with an acquire load in the reader thread, so everything written before the store is visible once the reader sees `true`."
+   "explanation": "`cv.wait(lock, [&] { return ready; });` rechecks `ready` after every wake-up and only returns once it is true."
   },
   {
    "id": "b:strings:0",
@@ -6900,276 +5420,6 @@
   }
  ],
  "cards": [
-  {
-   "id": "threads-0",
-   "lesson": "threads",
-   "q": "What is the difference between a process and a thread?",
-   "a": "A process has its own address space; threads of one process share memory but each has its own stack and registers. Thread creation and switching are cheaper, communication is easy (shared memory) but needs synchronization."
-  },
-  {
-   "id": "threads-1",
-   "lesson": "threads",
-   "q": "What happens if a `std::thread` is destroyed while still joinable, and why?",
-   "a": "`std::terminate` is called. The alternatives are worse: an implicit `join` can hide long waits, and an implicit `detach` leaves a running thread using locals that may be gone (undefined behavior). So make the thread unjoinable on every path: join in an RAII guard, or use `std::jthread` (C++20), which joins automatically."
-  },
-  {
-   "id": "threads-2",
-   "lesson": "threads",
-   "q": "What happens if a `std::thread` is destroyed while still joinable, and why?",
-   "a": "`std::terminate` is called. The alternatives are worse: an implicit `join` can hide long waits, and an implicit `detach` leaves a running thread using locals that may be gone (undefined behavior). So make the thread unjoinable on every path: join in an RAII guard, or use `std::jthread` (C++20), which joins automatically."
-  },
-  {
-   "id": "races-0",
-   "lesson": "races",
-   "q": "What is a data race? Is it the same as a race condition?",
-   "a": "A data race is unsynchronised concurrent access to the same memory with at least one write: undefined behavior in C++. A race condition is the wider class of bugs where correctness depends on timing, which can exist even without a data race (two correctly locked steps that needed to be one atomic operation)."
-  },
-  {
-   "id": "races-1",
-   "lesson": "races",
-   "q": "Is a function-local `static` initialised thread-safely?",
-   "a": "Yes, since C++11 initialization happens exactly once even with concurrent callers (\"magic statics\"). That is why the Meyers Singleton is thread-safe. Using the object afterwards still needs its own synchronization."
-  },
-  {
-   "id": "races-2",
-   "lesson": "races",
-   "q": "Why is `++counter` not safe on two threads?",
-   "a": "It is three steps: load, add, store. If both threads load before either stores, one increment is lost. Use a mutex or `std::atomic`."
-  },
-  {
-   "id": "races-3",
-   "lesson": "races",
-   "q": "What are the three ways to share data safely?",
-   "a": "Do not share (each thread owns its data and results are merged), share but never modify (`const` data), or share and protect with a mutex or an atomic."
-  },
-  {
-   "id": "mutexes-0",
-   "lesson": "mutexes",
-   "q": "`lock_guard` vs `unique_lock` vs `scoped_lock`?",
-   "a": "`lock_guard`: simplest RAII lock for a scope. `unique_lock`: flexible (unlock/relock, deferred, movable) and needed by condition variables. `scoped_lock` (C++17): locks multiple mutexes at once with deadlock avoidance."
-  },
-  {
-   "id": "mutexes-1",
-   "lesson": "mutexes",
-   "q": "My class locks a mutex in every method. Is it thread-safe?",
-   "a": "Not necessarily. Each call is safe on its own, but a caller's sequence of calls is not atomic. The classic case is a shared stack: `if (!s.empty()) { v = s.top(); s.pop(); }` races, because another thread can pop between the check and the use. The cause is the interface (it is also true of a lock-free stack), so the fix is to provide whole operations such as `std::optional<T> try_pop()` that check and remove under one lock."
-  },
-  {
-   "id": "mutexes-2",
-   "lesson": "mutexes",
-   "q": "What does `std::scoped_lock` do?",
-   "a": "It locks several mutexes in one step with a deadlock-avoidance algorithm and unlocks them in its destructor. Use it whenever you need more than one lock."
-  },
-  {
-   "id": "mutexes-3",
-   "lesson": "mutexes",
-   "q": "When would you use `std::shared_mutex`?",
-   "a": "For read-mostly data: many readers take a `shared_lock` at the same time, a writer takes a `unique_lock` and excludes everyone. It only pays when reads greatly outnumber writes."
-  },
-  {
-   "id": "deadlock-0",
-   "lesson": "deadlock",
-   "q": "What is a deadlock and how do you prevent it?",
-   "a": "Threads wait for each other's locks forever. Needs mutual exclusion, hold-and-wait, no preemption and circular wait. Prevent with a consistent global lock order, `std::scoped_lock`/`std::lock` for multiple mutexes, short critical sections, no calls to foreign code under a lock, or `try_lock`."
-  },
-  {
-   "id": "deadlock-1",
-   "lesson": "deadlock",
-   "q": "Can threads deadlock without any mutex? What are the practical rules against deadlock?",
-   "a": "Yes: two threads that `join()` each other, or any cycle of waits on futures or condition variables. The rules all mean \"do not wait for a thread that might be waiting for you\": avoid nested locks (or take several with `scoped_lock`), never call user-supplied code or leak references to protected data while holding a lock, lock in a fixed order, and use a lock hierarchy so a wrong order is caught immediately at runtime."
-  },
-  {
-   "id": "deadlock-2",
-   "lesson": "deadlock",
-   "q": "What are the four Coffman conditions?",
-   "a": "Mutual exclusion, hold and wait, no preemption and circular wait. All four must hold for a deadlock; breaking any one prevents it. A global lock order breaks circular wait."
-  },
-  {
-   "id": "deadlock-3",
-   "lesson": "deadlock",
-   "q": "Why is `std::scoped_lock(a, b)` safe when two threads pass the mutexes in opposite orders?",
-   "a": "It takes the locks with a deadlock-avoidance algorithm (try-and-back-off or ordering), so the order of the arguments does not matter."
-  },
-  {
-   "id": "condvars-0",
-   "lesson": "condvars",
-   "q": "Why does `condition_variable::wait` need a predicate / a loop?",
-   "a": "Spurious wakeups (a thread may wake without a notification) and because the state may change again between the notification and the thread reacquiring the lock. The predicate re-checks the real condition."
-  },
-  {
-   "id": "condvars-1",
-   "lesson": "condvars",
-   "q": "Why must the shared condition be modified under the mutex?",
-   "a": "Otherwise the waiter could check the condition (false), then the notifier changes it and notifies, then the waiter goes to sleep: a lost wakeup. The mutex makes check-and-sleep atomic with respect to the update."
-  },
-  {
-   "id": "condvars-2",
-   "lesson": "condvars",
-   "q": "How would you find a data race in a large program?",
-   "a": "Build and run the tests with ThreadSanitizer (`-fsanitize=thread`), and Helgrind for lock-order problems; review shared state and make sure every access has a lock or is atomic; reduce sharing by design."
-  },
-  {
-   "id": "condvars-3",
-   "lesson": "condvars",
-   "q": "What is a spurious wakeup?",
-   "a": "A waiting thread can return from `wait` without anyone having notified it. That is why the wait is always paired with a predicate that is re-checked after each wakeup."
-  },
-  {
-   "id": "condvars-4",
-   "lesson": "condvars",
-   "q": "What does `wait` do with the mutex?",
-   "a": "It must be given a `unique_lock`. `wait` unlocks it while the thread sleeps and locks it again before returning, so the predicate is always checked under the lock."
-  },
-  {
-   "id": "tasks-0",
-   "lesson": "tasks",
-   "q": "`std::async` vs `std::thread`?",
-   "a": "`async` returns a `future` carrying the result and any exception, and may use a pool or defer execution (use `launch::async` to force a thread). `thread` gives raw control with no result channel. A future from `async` blocks in its destructor."
-  },
-  {
-   "id": "tasks-1",
-   "lesson": "tasks",
-   "q": "What are `promise`, `future` and `packaged_task`?",
-   "a": "A `promise` is the write end of a one-shot channel, a `future` the read end. A `packaged_task` wraps a callable and fulfils a future with its result or exception, which is how a pool returns results. A `shared_future` is a copyable read end for several waiters."
-  },
-  {
-   "id": "tasks-2",
-   "lesson": "tasks",
-   "q": "How would you signal several threads to start at the same moment?",
-   "a": "A `promise<void>` whose `shared_future` every thread waits on, or a `std::latch`/`barrier`. The promise is one-shot; for repeated signals use a condition variable."
-  },
-  {
-   "id": "tasks-3",
-   "lesson": "tasks",
-   "q": "Why does a discarded `std::async` future make the call synchronous?",
-   "a": "The future returned by `async` waits for its task in its destructor. A temporary is destroyed at the end of the statement, so the statement blocks until the task has finished."
-  },
-  {
-   "id": "tasks-4",
-   "lesson": "tasks",
-   "q": "How does an exception from a task reach the caller?",
-   "a": "It is caught inside the task, stored in the shared state, and rethrown by `future::get()`."
-  },
-  {
-   "id": "pools-0",
-   "lesson": "pools",
-   "q": "How would you signal several threads to start at the same moment?",
-   "a": "A `promise<void>` whose `shared_future` every thread waits on, or a `std::latch`/`barrier`. The promise is one-shot; for repeated signals use a condition variable."
-  },
-  {
-   "id": "pools-1",
-   "lesson": "pools",
-   "q": "Why is the task run outside the lock in a thread-pool worker?",
-   "a": "Otherwise only one task could run at a time, and the queue would stay locked while a task works. The worker takes the task under the lock, releases it, then runs the task."
-  },
-  {
-   "id": "pools-2",
-   "lesson": "pools",
-   "q": "How many threads should a pool have?",
-   "a": "About `hardware_concurrency()` for CPU-bound work (more means oversubscription and context switches), more for I/O-bound or blocking work. Use separate pools for mixed workloads."
-  },
-  {
-   "id": "pools-3",
-   "lesson": "pools",
-   "q": "What is work stealing?",
-   "a": "Each worker has its own deque of tasks and pops from it; an idle worker steals from the back of another's deque. Owners and thieves work at opposite ends, so contention is low and load balances automatically. It removes the single shared queue's lock as a bottleneck."
-  },
-  {
-   "id": "pools-4",
-   "lesson": "pools",
-   "q": "What is the difference between `latch` and `barrier`?",
-   "a": "A `latch` is a one-shot countdown: threads count down and others wait until it reaches zero. A `barrier` is reusable: a fixed group of threads waits for each other at the end of each phase, then all continue together."
-  },
-  {
-   "id": "pools-5",
-   "lesson": "pools",
-   "q": "What does a semaphore do that a mutex does not?",
-   "a": "A counting semaphore allows up to k threads in at once (a permit counter) and can be released by a different thread than the one that acquired it. A mutex is one owner at a time and must be unlocked by its owner."
-  },
-  {
-   "id": "pools-6",
-   "lesson": "pools",
-   "q": "How do you stop a thread cleanly?",
-   "a": "Cooperatively: ask it to stop and let it return. C++20 `std::jthread` passes a `std::stop_token` that the loop checks, and its destructor requests the stop and joins. There is no safe forced kill."
-  },
-  {
-   "id": "pools-7",
-   "lesson": "pools",
-   "q": "When is a parallel algorithm worth using, and what must you watch?",
-   "a": "For large inputs and non-trivial work per element. The callback must be thread-safe, `reduce` needs an associative operation, and small ranges are slower because of thread overhead. Without a parallel backend the call runs serially."
-  },
-  {
-   "id": "atomics-0",
-   "lesson": "atomics",
-   "q": "`std::atomic` vs mutex?",
-   "a": "An atomic makes operations on a single variable indivisible, usually lock-free and cheap. A mutex protects any critical section, including invariants over several variables, but may block. Use atomics for counters and flags, mutexes for compound state."
-  },
-  {
-   "id": "atomics-1",
-   "lesson": "atomics",
-   "q": "Is `volatile` a substitute for `atomic`?",
-   "a": "No. `volatile` prevents some compiler optimisations but gives no atomicity and no inter-thread ordering. Using it for synchronization is a data race."
-  },
-  {
-   "id": "atomics-2",
-   "lesson": "atomics",
-   "q": "`compare_exchange_weak` vs `strong`?",
-   "a": "Both set a value only if it still equals the expected one. `weak` may fail spuriously, so it belongs in a retry loop and is cheaper on some CPUs; `strong` fails only on a real mismatch and suits a single attempt. On failure they load the current value into `expected`."
-  },
-  {
-   "id": "atomics-3",
-   "lesson": "atomics",
-   "q": "What is the ABA problem?",
-   "a": "A CAS succeeds because the value is A again, but it went A to B to A in between, and the structure around it changed (for example a node was freed and reused). Fix with a version counter beside the pointer, or hazard pointers or epoch reclamation."
-  },
-  {
-   "id": "atomics-4",
-   "lesson": "atomics",
-   "q": "When is a spinlock appropriate?",
-   "a": "For very short critical sections on dedicated cores where waiting is shorter than a context switch. It burns CPU while waiting and is dangerous if the holder can be descheduled. Otherwise use a mutex."
-  },
-  {
-   "id": "memmodel-0",
-   "lesson": "memmodel",
-   "q": "What are the memory orders?",
-   "a": "`seq_cst` (default, strongest, one global order), `acquire`/`release` (pair a release store with an acquire load to publish data), `acq_rel` for read-modify-write, and `relaxed` (atomicity only). Start with the default; weaken only with a reason and a clear happens-before argument."
-  },
-  {
-   "id": "memmodel-1",
-   "lesson": "memmodel",
-   "q": "What does release/acquire guarantee?",
-   "a": "Everything the producer wrote before a release store is visible to a thread that reads the stored value with an acquire load. The pair synchronizes-with, which gives a happens-before edge, so the earlier plain writes are not a data race."
-  },
-  {
-   "id": "memmodel-2",
-   "lesson": "memmodel",
-   "q": "What does happens-before mean?",
-   "a": "If A happens-before B, then A's effects are visible to B. Within a thread it is program order; between threads it exists only through synchronization: atomics with matching orders, mutex unlock/lock, thread start and join, futures. Two conflicting accesses without a happens-before relation are a data race."
-  },
-  {
-   "id": "memmodel-3",
-   "lesson": "memmodel",
-   "q": "When is `relaxed` enough?",
-   "a": "When no other data depends on the atomic: a statistics counter, an id generator, a shutdown flag that carries no data. The final value is correct, but it orders nothing else."
-  },
-  {
-   "id": "memmodel-4",
-   "lesson": "memmodel",
-   "q": "Why can code with a wrong memory order work on x86 and fail on ARM?",
-   "a": "x86's hardware already orders ordinary loads and stores like release/acquire, so missing orderings are hidden. ARM and POWER reorder far more, so the same code can read stale data there. The C++ model, not the PC you tested on, defines correctness."
-  },
-  {
-   "id": "memmodel-5",
-   "lesson": "memmodel",
-   "q": "How is a reference count made thread-safe, and with which orders?",
-   "a": "With an atomic counter: increments can be relaxed, the decrement is `acq_rel` so the thread that drops it to zero sees all other threads' writes before it destroys the object. `shared_ptr`'s control block works this way."
-  },
-  {
-   "id": "memmodel-6",
-   "lesson": "memmodel",
-   "q": "Mutex, fine-grained locks or lock-free: how do you choose?",
-   "a": "Start with one mutex and measure. Split locks if contention shows up and the structure has independent parts (head and tail of a queue, buckets of a table). Go lock-free only for a proven bottleneck and with a known-correct design, because memory reclamation and ABA make it hard; an SPSC ring buffer is the one case simple enough to write confidently."
-  },
   {
    "id": "strings-0",
    "lesson": "strings",
@@ -7240,316 +5490,6 @@
    "cia": "C++ Concurrency in Action (Williams)"
   },
   "sections": {
-   "threads:s1": {
-    "t": "Why threads? The mental model",
-    "r": [
-     [
-      "cia",
-      "1.1 What is concurrency?",
-      "25 to 30"
-     ],
-     [
-      "cia",
-      "1.2.3 When not to use concurrency",
-      "32 to 33"
-     ],
-     [
-      "cia",
-      "3.3.2 to 3.3.3 Protecting rarely updated data (reader-writer lock); recursive locking",
-      "91 to 95"
-     ]
-    ]
-   },
-   "threads:s2": {
-    "t": "Your first thread",
-    "r": [
-     [
-      "emc",
-      "Item 37, Make std::threads unjoinable on all paths",
-      "268 to 276"
-     ],
-     [
-      "cia",
-      "2.1 Basic thread management (launching, joining, detaching, waiting in exceptional circumstances, running in the background)",
-      "40 to 47"
-     ],
-     [
-      "cia",
-      "2.2 Passing arguments to a thread function",
-      "47 to 50"
-     ],
-     [
-      "cia",
-      "2.3 Transferring ownership of a thread; 2.5 Identifying threads",
-      "50 to 53 and 57 to 59"
-     ]
-    ]
-   },
-   "races:s3": {
-    "t": "Shared data and data races",
-    "r": [
-     [
-      "cia",
-      "3.1 Problems with sharing data between threads (invariants, race conditions)",
-      "60 to 63"
-     ]
-    ]
-   },
-   "mutexes:s4": {
-    "t": "Mutexes: taking turns",
-    "r": [
-     [
-      "emc",
-      "Item 16, Make const member functions thread safe",
-      "121 to 127"
-     ],
-     [
-      "cia",
-      "3.2.1 to 3.2.3 Mutexes in C++, structuring code to protect data, race conditions inherent in interfaces",
-      "64 to 74"
-     ],
-     [
-      "cia",
-      "3.2.6 to 3.2.8 std::unique_lock, transferring mutex ownership, locking granularity",
-      "82 to 87"
-     ]
-    ]
-   },
-   "mutexes:interface-races": {
-    "t": "Races hidden in interfaces",
-    "r": [
-     [
-      "cia",
-      "3.2.1 to 3.2.3 Mutexes in C++, structuring code to protect data, race conditions inherent in interfaces",
-      "64 to 74"
-     ],
-     [
-      "cia",
-      "6.1 to 6.2.2 Designing for concurrency, a thread-safe stack and a queue with condition variables",
-      "197 to 206"
-     ]
-    ]
-   },
-   "mutexes:mutex-types": {
-    "t": "Other mutex types and call_once",
-    "r": [
-     [
-      "cia",
-      "3.3.1 Protecting shared data during initialization (std::call_once)",
-      "88 to 91"
-     ]
-    ]
-   },
-   "deadlock:s5": {
-    "t": "Deadlock",
-    "r": [
-     [
-      "cia",
-      "3.2.4 to 3.2.5 Deadlock: the problem, the solution and further guidelines",
-      "74 to 82"
-     ]
-    ]
-   },
-   "condvars:s7": {
-    "t": "Condition variables",
-    "r": [
-     [
-      "emc",
-      "Item 39, Consider void futures for one-shot event communication",
-      "280 to 289"
-     ],
-     [
-      "cia",
-      "4.1 Waiting for an event: condition variables and a thread-safe queue",
-      "96 to 104"
-     ],
-     [
-      "cia",
-      "6.1 to 6.2.2 Designing for concurrency, a thread-safe stack and a queue with condition variables",
-      "197 to 206"
-     ]
-    ]
-   },
-   "condvars:s11": {
-    "t": "Debugging and common bugs",
-    "r": [
-     [
-      "cia",
-      "11.1 Types of concurrency-related bugs, and 11.2.1 reviewing code to locate them",
-      "363 to 367"
-     ]
-    ]
-   },
-   "tasks:futures": {
-    "t": "std::async and std::future",
-    "r": [
-     [
-      "emc",
-      "Item 35, Prefer task-based programming to thread-based",
-      "259 to 263"
-     ],
-     [
-      "emc",
-      "Item 36, Specify std::launch::async if asynchronicity is essential",
-      "263 to 268"
-     ],
-     [
-      "emc",
-      "Item 38, Be aware of varying thread handle destructor behavior",
-      "276 to 280"
-     ],
-     [
-      "mv",
-      "Chapter 15 Move semantics in standard library types",
-      "229 to 250"
-     ]
-    ]
-   },
-   "tasks:signals": {
-    "t": "shared_future and packaged_task",
-    "r": [
-     [
-      "cia",
-      "4.2 Waiting for one-off events with futures (std::async, packaged_task, promise, shared_future)",
-      "104 to 115"
-     ]
-    ]
-   },
-   "tasks:why": {
-    "t": "Why tasks instead of raw threads",
-    "r": [
-     [
-      "cia",
-      "2.4 Choosing the number of threads at runtime",
-      "54 to 56"
-     ],
-     [
-      "cia",
-      "4.2 Waiting for one-off events with futures (std::async, packaged_task, promise, shared_future)",
-      "104 to 115"
-     ],
-     [
-      "cia",
-      "4.3 Waiting with a time limit",
-      "116 to 121"
-     ],
-     [
-      "cia",
-      "4.4.7 to 4.4.10 Latches and barriers (the Concurrency TS versions of C++20 std::latch and std::barrier)",
-      "141 to 147"
-     ],
-     [
-      "cia",
-      "8.1 Techniques for dividing work between threads",
-      "275 to 282"
-     ],
-     [
-      "cia",
-      "9.1 Thread pools (a simple pool, waiting for tasks, work stealing in 9.1.5)",
-      "324 to 337"
-     ],
-     [
-      "cia",
-      "9.2 Interrupting threads (the idea behind std::stop_token)",
-      "338 to 349"
-     ],
-     [
-      "cia",
-      "10.1 to 10.3 Parallel algorithms: execution policies and the parallel standard algorithms",
-      "350 to 362"
-     ]
-    ]
-   },
-   "pools:pool": {
-    "t": "Thread pools and the task queue",
-    "r": [
-     [
-      "cia",
-      "2.4 Choosing the number of threads at runtime",
-      "54 to 57"
-     ],
-     [
-      "cia",
-      "9.1.1 The simplest possible thread pool",
-      "324 to 326"
-     ]
-    ]
-   },
-   "pools:stealing": {
-    "t": "Work stealing",
-    "r": [
-     [
-      "cia",
-      "9.1.1 The simplest possible thread pool",
-      "324 to 326"
-     ]
-    ]
-   },
-   "atomics:ops": {
-    "t": "What an atomic is",
-    "r": [
-     [
-      "emc",
-      "Item 40, Use std::atomic for concurrency, volatile for special memory",
-      "289 to 297"
-     ],
-     [
-      "cia",
-      "5.1 Memory model basics (objects, memory locations, modification orders)",
-      "148 to 150"
-     ],
-     [
-      "cia",
-      "5.2 Atomic operations and types in C++ (atomic_flag, atomic<bool>, pointers, integers, free functions)",
-      "151 to 164"
-     ],
-     [
-      "cia",
-      "5.3 Synchronizing operations and enforcing ordering (synchronizes-with, happens-before, the memory orders, release sequences, fences)",
-      "165 to 196"
-     ],
-     [
-      "cia",
-      "6.2 Lock-based concurrent data structures (a thread-safe stack and queue, fine-grained locks)",
-      "199 to 216"
-     ],
-     [
-      "cia",
-      "7.1 to 7.3 Lock-free data structures: definitions, a lock-free stack, memory reclamation, the ABA problem",
-      "229 to 274"
-     ]
-    ]
-   },
-   "atomics:cas": {
-    "t": "Compare-and-swap",
-    "r": [
-     [
-      "emc",
-      "Item 40, Use std::atomic for concurrency, volatile for special memory",
-      "289 to 297"
-     ]
-    ]
-   },
-   "memmodel:ordering": {
-    "t": "Release and acquire",
-    "r": [
-     [
-      "cia",
-      "5.1 Memory model basics, and 5.3 Synchronizing operations through the memory ordering overview",
-      "148 to 151 and 165 to 170"
-     ]
-    ]
-   },
-   "memmodel:structures": {
-    "t": "Thread-safe data structures",
-    "r": [
-     [
-      "cia",
-      "6.1 to 6.2.2 Designing for concurrency, a thread-safe stack and a queue with condition variables",
-      "197 to 206"
-     ]
-    ]
-   },
    "strings:s1": {
     "t": "std::string and std::string_view",
     "r": [
@@ -7640,17 +5580,12 @@
   {
    "id": "concurrency",
    "title": "Concurrency and the Memory Model",
-   "blurb": "Threads, data races, mutexes, deadlock, condition variables, futures, atomics and memory orders.",
+   "blurb": "Threads, data races, locks, futures, atomics and memory orders.",
    "chapters": [
-    "s-threads",
-    "s-races",
-    "s-mutexes",
-    "s-deadlock",
-    "s-condvars",
-    "s-tasks",
-    "s-pools",
-    "s-atomics",
-    "s-memmodel"
+    "c-thr",
+    "c-sync",
+    "c-async",
+    "c-atom"
    ]
   },
   {
