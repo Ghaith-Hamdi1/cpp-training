@@ -25,7 +25,28 @@
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::cout << 'a' + 1;"], "options": ["98", "b", "a1", "It does not compile"], "answer": 0, "check": true,
               "why": "`'a'` is promoted to `int` (97) before the addition, so the result is the `int` 98, and `<<` prints it as a number." },
             { "t": "tf", "q": "`sizeof(int)` is 4 bytes on every platform the C++ standard allows.", "answer": false,
-              "why": "The standard only requires `int` to be at least 16 bits. 4 bytes is common, not guaranteed. Use `std::int32_t` when the width matters." }
+              "why": "The standard only requires `int` to be at least 16 bits. 4 bytes is common, not guaranteed. Use `std::int32_t` when the width matters." },
+            { "t": "fix", "check": true, "q": "This should print the average, `3.5`. Fix the line.", "line": 4, "out": "3.5",
+              "code": [
+                "int main() {",
+                "    int total = 7;",
+                "    int parts = 2;",
+                "    double avg = total / parts;",
+                "    std::cout << avg;",
+                "}"
+              ],
+              "accept": [
+                "double avg = static_cast<double>(total) / parts;",
+                "double avg = total / static_cast<double>(parts);",
+                "double avg = static_cast<double>(total) / static_cast<double>(parts);",
+                "double avg = (double)total / parts;",
+                "double avg = total / (double)parts;",
+                "double avg = double(total) / parts;",
+                "double avg = total / double(parts);",
+                "double avg = 1.0 * total / parts;",
+                "double avg = total * 1.0 / parts;"
+              ],
+              "why": "`total / parts` divides two ints, which truncates to 3 **before** the result is stored in a double. Convert one operand first: `static_cast<double>(total) / parts`.", "hint": "The division happens before the assignment." }
           ]
         },
         {
@@ -118,7 +139,25 @@
             { "t": "mcq", "kind": "bug", "q": "What is wrong here?", "code": ["std::vector<int> v{1, 2, 3};", "int& first = v[0];", "v.push_back(4);", "std::cout << first;"], "options": ["push_back may reallocate, so first refers to freed memory", "v[0] cannot be bound to a reference", "push_back invalidates only end()", "Nothing, it prints 1"], "answer": 0,
               "why": "When a vector grows past its capacity it moves its elements to a new buffer. Every reference, pointer and iterator into the old buffer dangles." },
             { "t": "build", "q": "Make `alias` a **reference** to the `int` named `x`.", "answer": ["int&", "alias", "= x;"], "extra": ["int*", "&x;"],
-              "why": "`int& alias = x;` A reference must be initialized, and from then on `alias` and `x` name the same object." }
+              "why": "`int& alias = x;` A reference must be initialized, and from then on `alias` and `x` name the same object." },
+            { "t": "fix", "check": true, "q": "`exchange` should swap its two arguments, so this prints `21`. Fix the line.", "line": 1, "out": "21",
+              "code": [
+                "void exchange(int a, int& b) {",
+                "    int t = a;",
+                "    a = b;",
+                "    b = t;",
+                "}",
+                "",
+                "int main() {",
+                "    int x = 1, y = 2;",
+                "    exchange(x, y);",
+                "    std::cout << x << y;",
+                "}"
+              ],
+              "accept": [
+                "void exchange(int& a, int& b) {"
+              ],
+              "why": "`a` was a copy, so writing to it never reached `x`. Both parameters must be references: `void exchange(int& a, int& b)`.", "hint": "Which parameter is still a copy?" }
           ]
         },
         {
@@ -248,7 +287,22 @@
             { "t": "tf", "q": "Two functions can be overloaded on their return type alone.", "answer": false,
               "why": "The return type is not part of overload resolution: `int f();` and `double f();` in the same scope is a redeclaration error." },
             { "t": "build", "q": "Declare a function `count` that takes a `std::string` **without copying it** and **without being able to change it**, returning `int`.", "answer": ["int", "count(const std::string&", "s);"], "extra": ["count(std::string&", "count(std::string"],
-              "why": "`int count(const std::string& s);` The reference avoids the copy and `const` promises the caller nothing changes." }
+              "why": "`int count(const std::string& s);` The reference avoids the copy and `const` promises the caller nothing changes." },
+            { "t": "fix", "check": true, "q": "`show` should accept a string literal. Fix the function.", "line": 1, "out": "hi",
+              "code": [
+                "void show(std::string& s) { std::cout << s; }",
+                "",
+                "int main() {",
+                "    show(\"hi\");",
+                "}"
+              ],
+              "accept": [
+                "void show(const std::string& s) { std::cout << s; }",
+                "void show(std::string const& s) { std::cout << s; }",
+                "void show(std::string s) { std::cout << s; }",
+                "void show(std::string_view s) { std::cout << s; }"
+              ],
+              "why": "`\"hi\"` becomes a temporary `std::string`, and a temporary cannot bind to a non-const `std::string&`. Take `const std::string&` (or `std::string_view`).", "hint": "A temporary cannot bind to a non-const reference." }
           ]
         },
         {
@@ -270,7 +324,22 @@
             { "t": "mcq", "kind": "compile", "q": "Which cast does **not** compile?", "code": ["double d = 1.5;", "int i = static_cast<int>(d);              // (1)", "int* p = static_cast<int*>(&d);           // (2)", "void* v = static_cast<void*>(&d);         // (3)", "double* q = static_cast<double*>(v);      // (4)"], "options": ["(2)", "(1)", "(3)", "(4)"], "answer": 0,
               "why": "`static_cast` cannot convert between unrelated pointer types. Going through `void*`, as in (3) and (4), is allowed." },
             { "t": "tf", "q": "In `int* const p = &x;`, you may write `*p = 5;`.", "answer": true,
-              "why": "`p` itself is const, so it cannot point elsewhere, but the `int` it points to is not const." }
+              "why": "`p` itself is const, so it cannot point elsewhere, but the `int` it points to is not const." },
+            { "t": "fix", "check": true, "q": "`print` takes a `const Counter&`. Make the call compile.", "line": 3, "out": "3",
+              "code": [
+                "struct Counter {",
+                "    int n = 3;",
+                "    int get() { return n; }",
+                "};",
+                "",
+                "void print(const Counter& c) { std::cout << c.get(); }",
+                "",
+                "int main() { print(Counter{}); }"
+              ],
+              "accept": [
+                "int get() const { return n; }"
+              ],
+              "why": "Through a `const Counter&` only `const` member functions can be called. `get` changes nothing, so mark it `const`.", "hint": "What does a member function need to be callable on a const object?" }
           ]
         },
         { "id": "f-fn-boss", "title": "Challenge: functions", "boss": [1, 3, 37, 125, 159] }

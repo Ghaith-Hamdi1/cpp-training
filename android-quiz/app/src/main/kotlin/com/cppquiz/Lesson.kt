@@ -117,6 +117,9 @@ sealed interface Step {
         override val id get() = ""
         override val retry get() = false
     }
+    data class Fix(val id0: String, val f: FixExercise, override val retry: Boolean = false) : Step {
+        override val id get() = id0
+    }
     data class PuzzleStep(val p: Puzzle, override val retry: Boolean = false) : Step {
         override val id get() = p.id
     }
@@ -125,6 +128,7 @@ sealed interface Step {
 /** Builds the step for an item id: a puzzle, a build exercise, or a quiz question. */
 fun stepFor(id: String, rnd: Random, retry: Boolean = false): Step {
     Content.puzzle(id)?.let { return Step.PuzzleStep(it, retry) }
+    Content.fix(id)?.let { return Step.Fix(id, it, retry) }
     val b = Content.build(id)
     return if (b != null) {
         Step.Build(RunB(id, b, (b.answer + b.extra).shuffled(rnd)), retry)
@@ -134,7 +138,7 @@ fun stepFor(id: String, rnd: Random, retry: Boolean = false): Step {
 }
 
 /** Where an exercise is: being answered, showing the "Almost there" sheet, or finished. */
-private enum class Phase { ANSWER, WRONG, DONE }
+internal enum class Phase { ANSWER, WRONG, DONE }
 
 /**
  * Runs a lesson. Each exercise follows the reference flow: Submit, then either the praise sheet with the
@@ -203,6 +207,7 @@ fun LessonRunner(
                     is Step.Quiz -> QuizStep(step.rq, step.retry, fx, { finishStep(step, it) }, ::next)
                     is Step.Build -> BuildStep(step.rb, step.retry, fx, { finishStep(step, it) }, ::next)
                     is Step.PuzzleStep -> PuzzleView(step.p, fx, { finishStep(step, it) }, ::next)
+                    is Step.Fix -> FixStep(step.id, step.f, step.retry, fx, { finishStep(step, it) }, ::next)
                 }
             }
         }
@@ -246,7 +251,7 @@ fun LessonTopBar(fraction: Float, onClose: () -> Unit, onFlag: (() -> Unit)? = n
 
 /** The prompt band above the code and answers. */
 @Composable
-private fun PromptBand(text: String, kicker: String?, retry: Boolean) {
+internal fun PromptBand(text: String, kicker: String?, retry: Boolean) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 18.dp, bottom = 16.dp)) {
         if (retry) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
@@ -397,10 +402,10 @@ private fun SpeechBubble(delayMs: Long, content: @Composable () -> Unit) {
  * The bottom sheet after Submit. [state] is RIGHT (praise and explanation, Continue), WRONG (Almost there,
  * Skip and Try again) or REVEALED (the answer and explanation after Skip, Continue).
  */
-private enum class Sheet { RIGHT, WRONG, REVEALED }
+internal enum class Sheet { RIGHT, WRONG, REVEALED }
 
 @Composable
-private fun AnswerSheet(
+internal fun AnswerSheet(
     state: Sheet, seed: String, hint: String?,
     onContinue: () -> Unit, onTryAgain: () -> Unit, onSkip: () -> Unit,
     body: @Composable () -> Unit,
@@ -458,7 +463,7 @@ private fun AnswerSheet(
 
 /** Places the answer sheet over the bottom of the step and slides it in. */
 @Composable
-private fun SheetHost(visible: Boolean, content: @Composable () -> Unit) {
+internal fun SheetHost(visible: Boolean, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(
             visible,
@@ -654,7 +659,7 @@ fun Caret() {
 }
 
 @Composable
-private fun ToolIcon(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun ToolIcon(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
     Icon(
         icon, label, tint = if (enabled) Color.White else C.Faint,
         modifier = Modifier.size(48.dp).clickable(enabled = enabled, onClick = onClick).padding(10.dp),

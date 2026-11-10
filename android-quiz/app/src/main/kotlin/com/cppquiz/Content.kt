@@ -18,6 +18,12 @@ data class Node(
 /** One step of an authored lesson: an explanation (with optional code) or an item id. */
 data class NodeStep(val info: String? = null, val code: String? = null, val item: String? = null, val trace: Trace? = null)
 
+/** Fix the code: [line] (0-based) of [code] is typed in again; any of [accept] is right (spacing is ignored). */
+data class FixExercise(
+    val topic: String, val prompt: String, val code: String, val line: Int,
+    val accept: List<String>, val explanation: String, val hint: String?,
+)
+
 /** A course: an ordered list of chapters (its sections). */
 data class Course(val id: String, val title: String, val blurb: String, val chapterIds: List<String>)
 
@@ -47,6 +53,7 @@ object Content {
     var chapters: List<Chapter> = emptyList(); private set
     private var questionById: Map<String, Question> = emptyMap()
     private var buildById: Map<String, BuildExercise> = emptyMap()
+    private var fixById: Map<String, FixExercise> = emptyMap()
     private var cardById: Map<String, RecapCard> = emptyMap()
     private var books: Map<String, String> = emptyMap()
     private var puzzleById: Map<String, Puzzle> = emptyMap()
@@ -71,6 +78,7 @@ object Content {
 
     fun question(id: String): Question = questionById.getValue(id)
     fun build(id: String): BuildExercise? = buildById[id]
+    fun fix(id: String): FixExercise? = fixById[id]
     fun card(id: String): RecapCard? = cardById[id]
     fun allCards(): List<RecapCard> = cardById.values.toList()
     fun puzzle(id: String): Puzzle? = puzzleById[id]
@@ -108,6 +116,13 @@ object Content {
             )
         }
         buildById = bs
+        val farr = root.optJSONArray("fixes")
+        fixById = if (farr == null) emptyMap() else (0 until farr.length()).map { farr.getJSONObject(it) }.associate { o ->
+            o.getString("id") to FixExercise(
+                o.getString("topic"), o.getString("prompt"), o.getString("code"), o.getInt("line"),
+                o.getJSONArray("accept").strings(), o.getString("explanation"), o.optString("hint").ifEmpty { null },
+            )
+        }
         val carr = root.getJSONArray("cards")
         cardById = (0 until carr.length()).map { carr.getJSONObject(it) }.associate {
             it.getString("id") to RecapCard(it.getString("id"), it.getString("q"), it.getString("a"))

@@ -124,6 +124,8 @@ fun splitRich(text: String, prompt: Boolean): List<Pair<Boolean, String>> {
     val sb = StringBuilder()
     segs.forEachIndexed { i, seg ->
         when {
+            // punctuation right after a code block belongs to the sentence before it, not on a line of its own
+            i % 2 == 0 && sb.isEmpty() && parts.isNotEmpty() && parts.last().first && seg.trim().matches(Regex("""^[?.:!,;]*$""")) -> {}
             i % 2 == 0 -> sb.append(seg)
             isBlockCode(seg) -> {
                 if (sb.isNotBlank()) parts += false to sb.toString()

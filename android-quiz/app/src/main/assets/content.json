@@ -18,7 +18,8 @@
       "f-arith:4",
       "f-arith:5",
       "f-arith:6",
-      "f-arith:7"
+      "f-arith:7",
+      "f-arith:8"
      ],
      "steps": [
       {
@@ -45,6 +46,9 @@
       },
       {
        "item": "f-arith:7"
+      },
+      {
+       "item": "f-arith:8"
       }
      ]
     },
@@ -168,7 +172,8 @@
       "f-alias:6",
       "f-alias:7",
       "f-alias:8",
-      "f-alias:9"
+      "f-alias:9",
+      "f-alias:10"
      ],
      "steps": [
       {
@@ -353,6 +358,9 @@
       },
       {
        "item": "f-alias:9"
+      },
+      {
+       "item": "f-alias:10"
       }
      ]
     },
@@ -726,7 +734,8 @@
       "f-overload:6",
       "f-overload:7",
       "f-overload:8",
-      "f-overload:9"
+      "f-overload:9",
+      "f-overload:10"
      ],
      "steps": [
       {
@@ -869,6 +878,9 @@
       },
       {
        "item": "f-overload:9"
+      },
+      {
+       "item": "f-overload:10"
       }
      ]
     },
@@ -884,7 +896,8 @@
       "f-casts:5",
       "f-casts:6",
       "f-casts:7",
-      "f-casts:8"
+      "f-casts:8",
+      "f-casts:9"
      ],
      "steps": [
       {
@@ -913,6 +926,9 @@
       },
       {
        "item": "f-casts:8"
+      },
+      {
+       "item": "f-casts:9"
       }
      ]
     },
@@ -953,7 +969,8 @@
       "c-order:6",
       "c-order:7",
       "c-order:8",
-      "c-order:9"
+      "c-order:9",
+      "c-order:10"
      ],
      "steps": [
       {
@@ -1060,6 +1077,9 @@
       },
       {
        "item": "c-order:9"
+      },
+      {
+       "item": "c-order:10"
       }
      ]
     },
@@ -1074,7 +1094,8 @@
       "c-implicit:3",
       "c-implicit:4",
       "c-implicit:5",
-      "c-implicit:6"
+      "c-implicit:6",
+      "c-implicit:7"
      ],
      "steps": [
       {
@@ -1097,6 +1118,9 @@
       },
       {
        "item": "c-implicit:6"
+      },
+      {
+       "item": "c-implicit:7"
       }
      ]
     },
@@ -1136,7 +1160,8 @@
       "c-copyctor:5",
       "c-copyctor:6",
       "c-copyctor:7",
-      "c-copyctor:8"
+      "c-copyctor:8",
+      "c-copyctor:9"
      ],
      "steps": [
       {
@@ -1165,6 +1190,9 @@
       },
       {
        "item": "c-copyctor:8"
+      },
+      {
+       "item": "c-copyctor:9"
       }
      ]
     },
@@ -1396,7 +1424,8 @@
       "s-containers:6",
       "s-containers:7",
       "s-containers:8",
-      "s-containers:9"
+      "s-containers:9",
+      "s-containers:10"
      ],
      "steps": [
       {
@@ -1636,6 +1665,9 @@
       },
       {
        "item": "s-containers:9"
+      },
+      {
+       "item": "s-containers:10"
       }
      ]
     },
@@ -1651,7 +1683,8 @@
       "s-algos:4",
       "s-algos:5",
       "s-algos:6",
-      "s-algos:7"
+      "s-algos:7",
+      "s-algos:8"
      ],
      "steps": [
       {
@@ -1677,6 +1710,9 @@
       },
       {
        "item": "s-algos:7"
+      },
+      {
+       "item": "s-algos:8"
       }
      ]
     },
@@ -1716,7 +1752,8 @@
       "s-tmpl:5",
       "s-tmpl:6",
       "s-tmpl:7",
-      "s-tmpl:8"
+      "s-tmpl:8",
+      "s-tmpl:9"
      ],
      "steps": [
       {
@@ -1745,6 +1782,9 @@
       },
       {
        "item": "s-tmpl:8"
+      },
+      {
+       "item": "s-tmpl:9"
       }
      ]
     },
@@ -1824,7 +1864,8 @@
       "r-unwind:6",
       "r-unwind:7",
       "r-unwind:8",
-      "r-unwind:9"
+      "r-unwind:9",
+      "r-unwind:10"
      ],
      "steps": [
       {
@@ -1937,6 +1978,9 @@
       },
       {
        "item": "r-unwind:9"
+      },
+      {
+       "item": "r-unwind:10"
       }
      ]
     },
@@ -2185,7 +2229,8 @@
       "m-write:5",
       "m-write:6",
       "m-write:7",
-      "m-write:8"
+      "m-write:8",
+      "m-write:9"
      ],
      "steps": [
       {
@@ -2214,6 +2259,9 @@
       },
       {
        "item": "m-write:8"
+      },
+      {
+       "item": "m-write:9"
       }
      ]
     },
@@ -2354,7 +2402,8 @@
       "m-unique:4",
       "m-unique:5",
       "m-unique:6",
-      "m-unique:7"
+      "m-unique:7",
+      "m-unique:8"
      ],
      "steps": [
       {
@@ -2483,6 +2532,9 @@
       },
       {
        "item": "m-unique:7"
+      },
+      {
+       "item": "m-unique:8"
       }
      ]
     },
@@ -2497,7 +2549,8 @@
       "m-shared:5",
       "m-shared:6",
       "m-shared:7",
-      "m-shared:8"
+      "m-shared:8",
+      "m-shared:9"
      ],
      "steps": [
       {
@@ -2807,6 +2860,9 @@
       },
       {
        "item": "m-shared:8"
+      },
+      {
+       "item": "m-shared:9"
       }
      ]
     }
@@ -3077,7 +3133,8 @@
       "c-locks:5",
       "c-locks:7",
       "c-locks:8",
-      "c-locks:9"
+      "c-locks:9",
+      "c-locks:10"
      ],
      "steps": [
       {
@@ -3109,6 +3166,9 @@
       },
       {
        "item": "c-locks:9"
+      },
+      {
+       "item": "c-locks:10"
       }
      ]
     }
@@ -6912,6 +6972,250 @@
     "std::string_view&&"
    ],
    "explanation": "`std::string_view` refers to the characters of `s` without owning them, so it is cheap to pass around. It must not outlive `s`."
+  }
+ ],
+ "fixes": [
+  {
+   "id": "f-arith:8",
+   "topic": "Integer arithmetic",
+   "prompt": "This should print the average, `3.5`. Fix the line.",
+   "code": "int main() {\n    int total = 7;\n    int parts = 2;\n    double avg = total / parts;\n    std::cout << avg;\n}",
+   "line": 3,
+   "accept": [
+    "double avg = static_cast<double>(total) / parts;",
+    "double avg = total / static_cast<double>(parts);",
+    "double avg = static_cast<double>(total) / static_cast<double>(parts);",
+    "double avg = (double)total / parts;",
+    "double avg = total / (double)parts;",
+    "double avg = double(total) / parts;",
+    "double avg = total / double(parts);",
+    "double avg = 1.0 * total / parts;",
+    "double avg = total * 1.0 / parts;"
+   ],
+   "explanation": "`total / parts` divides two ints, which truncates to 3 **before** the result is stored in a double. Convert one operand first: `static_cast<double>(total) / parts`.",
+   "hint": "The division happens before the assignment."
+  },
+  {
+   "id": "f-alias:10",
+   "topic": "References and pointers",
+   "prompt": "`exchange` should swap its two arguments, so this prints `21`. Fix the line.",
+   "code": "void exchange(int a, int& b) {\n    int t = a;\n    a = b;\n    b = t;\n}\n\nint main() {\n    int x = 1, y = 2;\n    exchange(x, y);\n    std::cout << x << y;\n}",
+   "line": 0,
+   "accept": [
+    "void exchange(int& a, int& b) {"
+   ],
+   "explanation": "`a` was a copy, so writing to it never reached `x`. Both parameters must be references: `void exchange(int& a, int& b)`.",
+   "hint": "Which parameter is still a copy?"
+  },
+  {
+   "id": "f-overload:10",
+   "topic": "Overloads and argument passing",
+   "prompt": "`show` should accept a string literal. Fix the function.",
+   "code": "void show(std::string& s) { std::cout << s; }\n\nint main() {\n    show(\"hi\");\n}",
+   "line": 0,
+   "accept": [
+    "void show(const std::string& s) { std::cout << s; }",
+    "void show(std::string const& s) { std::cout << s; }",
+    "void show(std::string s) { std::cout << s; }",
+    "void show(std::string_view s) { std::cout << s; }"
+   ],
+   "explanation": "`\"hi\"` becomes a temporary `std::string`, and a temporary cannot bind to a non-const `std::string&`. Take `const std::string&` (or `std::string_view`).",
+   "hint": "A temporary cannot bind to a non-const reference."
+  },
+  {
+   "id": "f-casts:9",
+   "topic": "const and casts",
+   "prompt": "`print` takes a `const Counter&`. Make the call compile.",
+   "code": "struct Counter {\n    int n = 3;\n    int get() { return n; }\n};\n\nvoid print(const Counter& c) { std::cout << c.get(); }\n\nint main() { print(Counter{}); }",
+   "line": 2,
+   "accept": [
+    "int get() const { return n; }"
+   ],
+   "explanation": "Through a `const Counter&` only `const` member functions can be called. `get` changes nothing, so mark it `const`.",
+   "hint": "What does a member function need to be callable on a const object?"
+  },
+  {
+   "id": "c-order:10",
+   "topic": "Construction order",
+   "prompt": "Deleting through `Base*` should run both destructors. Fix it.",
+   "code": "struct Base {\n    ~Base() { std::cout << \"~Base \"; }\n};\nstruct Derived : Base {\n    ~Derived() { std::cout << \"~Derived \"; }\n};\n\nint main() {\n    Base* p = new Derived;\n    delete p;\n}",
+   "line": 1,
+   "accept": [
+    "virtual ~Base() { std::cout << \"~Base \"; }"
+   ],
+   "explanation": "Without a virtual destructor, `delete p` only knows the static type `Base` (and is undefined behavior). `virtual ~Base()` makes the deletion find `~Derived` first.",
+   "hint": "Destruction through a base pointer needs dynamic dispatch too."
+  },
+  {
+   "id": "c-implicit:7",
+   "topic": "Implicit conversions and explicit",
+   "prompt": "The constructor is `explicit` on purpose. Fix the call instead.",
+   "code": "struct Meters {\n    explicit Meters(double v) : v(v) {}\n    double v;\n};\n\nvoid run(Meters m) { std::cout << m.v; }\n\nint main() {\n    run(2.5);\n}",
+   "line": 8,
+   "accept": [
+    "run(Meters(2.5));",
+    "run(Meters{2.5});",
+    "run(Meters{ 2.5 });",
+    "run(static_cast<Meters>(2.5));"
+   ],
+   "explanation": "An `explicit` constructor is not used for implicit conversions, so `2.5` cannot silently become `Meters`. Say it: `run(Meters{2.5})`.",
+   "hint": "Construct the Meters yourself."
+  },
+  {
+   "id": "c-copyctor:9",
+   "topic": "Copy or assignment?",
+   "prompt": "This copy constructor does not compile. Fix its signature.",
+   "code": "struct Box {\n    int v;\n    Box(int v) : v(v) {}\n    Box(Box other) : v(other.v) { std::cout << \"copy \"; }\n};\n\nint main() {\n    Box a(1);\n    Box b = a;\n    std::cout << b.v;\n}",
+   "line": 3,
+   "accept": [
+    "Box(const Box& other) : v(other.v) { std::cout << \"copy \"; }",
+    "Box(Box const& other) : v(other.v) { std::cout << \"copy \"; }",
+    "Box(Box& other) : v(other.v) { std::cout << \"copy \"; }"
+   ],
+   "explanation": "A copy constructor cannot take its argument by value: passing it would need a copy, which needs the copy constructor. Take `const Box&`.",
+   "hint": "How would the argument itself get copied?"
+  },
+  {
+   "id": "s-containers:10",
+   "topic": "Containers",
+   "prompt": "`lookup` takes the map by `const&`. Make it compile and print `4`.",
+   "code": "int lookup(const std::map<std::string, int>& m, const std::string& k) {\n    return m[k];\n}\n\nint main() {\n    std::map<std::string, int> m{{\"a\", 4}};\n    std::cout << lookup(m, \"a\");\n}",
+   "line": 1,
+   "accept": [
+    "return m.at(k);",
+    "return m.find(k)->second;",
+    "return m.count(k) ? m.at(k) : 0;",
+    "return m.contains(k) ? m.at(k) : 0;",
+    "return m.count(k) ? m.find(k)->second : 0;"
+   ],
+   "explanation": "`operator[]` may insert a missing key, so it does not exist on a const map. Use `at` (throws when missing) or `find`.",
+   "hint": "Which map lookups never insert?"
+  },
+  {
+   "id": "s-algos:8",
+   "topic": "Iterators and algorithms",
+   "prompt": "The sum of `0.5` and `1.5` is `2`, but this prints `1`. Fix it.",
+   "code": "int main() {\n    std::vector<double> v{0.5, 1.5};\n    std::cout << std::accumulate(v.begin(), v.end(), 0);\n}",
+   "line": 2,
+   "accept": [
+    "std::cout << std::accumulate(v.begin(), v.end(), 0.0);",
+    "std::cout << std::accumulate(v.begin(), v.end(), 0.);",
+    "std::cout << std::accumulate(v.begin(), v.end(), double(0));",
+    "std::cout << std::accumulate(v.begin(), v.end(), (double)0);",
+    "std::cout << std::accumulate(v.begin(), v.end(), 0.0f);"
+   ],
+   "explanation": "The initial value `0` makes the running total an `int`, truncating after every step (0 + 0.5 is 0, then 0 + 1.5 is 1). Start from `0.0`.",
+   "hint": "What type is the running total?"
+  },
+  {
+   "id": "s-tmpl:9",
+   "topic": "Function and class templates",
+   "prompt": "Make the template compile.",
+   "code": "struct S { using type = int; };\n\ntemplate <class T> void g() {\n    T::type x = 7;\n    std::cout << x;\n}\n\nint main() { g<S>(); }",
+   "line": 3,
+   "accept": [
+    "typename T::type x = 7;"
+   ],
+   "explanation": "Inside a template, `T::type` is assumed to name a value. `typename` tells the compiler it is a type.",
+   "hint": "Tell the compiler that T::type is a type."
+  },
+  {
+   "id": "r-unwind:10",
+   "topic": "Throwing, unwinding, catching",
+   "prompt": "This should print the real message, `disk full`. Fix the handler.",
+   "code": "int main() {\n    try {\n        throw std::runtime_error(\"disk full\");\n    } catch (std::exception e) {\n        std::cout << e.what();\n    }\n}",
+   "line": 3,
+   "accept": [
+    "} catch (const std::exception& e) {",
+    "} catch (std::exception const& e) {",
+    "} catch (std::exception& e) {",
+    "} catch (const std::runtime_error& e) {",
+    "} catch (std::runtime_error& e) {"
+   ],
+   "explanation": "Catching by value copies only the `std::exception` part (slicing), so `what()` gives the base class text. Catch by reference: `const std::exception&`.",
+   "hint": "What happens when a derived object is copied into a base?"
+  },
+  {
+   "id": "m-write:9",
+   "topic": "Writing move operations",
+   "prompt": "Growing the vector should move, not copy. Fix the move constructor.",
+   "code": "struct W {\n    W() = default;\n    W(const W&) { std::cout << 'c'; }\n    W(W&&) { std::cout << 'm'; }\n};\n\nint main() {\n    std::vector<W> v(1);\n    v.reserve(2);\n}",
+   "line": 3,
+   "accept": [
+    "W(W&&) noexcept { std::cout << 'm'; }"
+   ],
+   "explanation": "When a vector reallocates it only moves elements whose move constructor is `noexcept`; otherwise it copies to keep the strong exception guarantee.",
+   "hint": "What does the vector need to be promised?"
+  },
+  {
+   "id": "m-unique:8",
+   "topic": "unique_ptr",
+   "prompt": "Give the int to `b` so this prints `15`.",
+   "code": "int main() {\n    auto a = std::make_unique<int>(5);\n    auto b = a;\n    std::cout << (a == nullptr) << *b;\n}",
+   "line": 2,
+   "accept": [
+    "auto b = std::move(a);",
+    "std::unique_ptr<int> b = std::move(a);",
+    "auto b{std::move(a)};",
+    "std::unique_ptr<int> b(std::move(a));",
+    "std::unique_ptr<int> b{std::move(a)};"
+   ],
+   "explanation": "`unique_ptr` cannot be copied: there can only be one owner. `std::move(a)` transfers ownership and leaves `a` empty.",
+   "hint": "Ownership can be moved, not copied."
+  },
+  {
+   "id": "m-shared:9",
+   "topic": "shared_ptr and weak_ptr",
+   "prompt": "Neither node is ever destroyed. Fix the member so both say `bye`.",
+   "code": "struct Node {\n    std::shared_ptr<Node> other;\n    ~Node() { std::cout << \"bye \"; }\n};\n\nint main() {\n    auto a = std::make_shared<Node>();\n    auto b = std::make_shared<Node>();\n    a->other = b;\n    b->other = a;\n}",
+   "line": 1,
+   "accept": [
+    "std::weak_ptr<Node> other;"
+   ],
+   "explanation": "Each node owns the other, so neither count ever reaches zero: a cycle leaks. A `weak_ptr` back edge does not own, so both are freed.",
+   "hint": "Break the ownership cycle."
+  },
+  {
+   "id": "c-locks:10",
+   "topic": "Mutexes and condition variables",
+   "prompt": "This should always print `200000`. Fix the locking line.",
+   "code": "std::mutex m;\nint counter = 0;\n\nvoid work() {\n    for (int i = 0; i < 100000; ++i) {\n        std::lock_guard<std::mutex>(m);\n        ++counter;\n    }\n}\n\nint main() {\n    std::thread a(work), b(work);\n    a.join(); b.join();\n    std::cout << counter;\n}",
+   "line": 5,
+   "accept": [
+    "std::lock_guard<std::mutex> lock(m);",
+    "std::lock_guard<std::mutex> lk(m);",
+    "std::lock_guard<std::mutex> guard(m);",
+    "std::lock_guard<std::mutex> g(m);",
+    "std::lock_guard<std::mutex> l(m);",
+    "std::lock_guard lock(m);",
+    "std::lock_guard lk(m);",
+    "std::lock_guard guard(m);",
+    "std::lock_guard g(m);",
+    "std::lock_guard l(m);",
+    "std::scoped_lock lock(m);",
+    "std::scoped_lock lk(m);",
+    "std::scoped_lock guard(m);",
+    "std::scoped_lock g(m);",
+    "std::scoped_lock l(m);",
+    "std::unique_lock<std::mutex> lock(m);",
+    "std::unique_lock<std::mutex> lk(m);",
+    "std::unique_lock<std::mutex> guard(m);",
+    "std::unique_lock<std::mutex> g(m);",
+    "std::unique_lock<std::mutex> l(m);",
+    "std::unique_lock lock(m);",
+    "std::unique_lock lk(m);",
+    "std::unique_lock guard(m);",
+    "std::unique_lock g(m);",
+    "std::unique_lock l(m);",
+    "std::lock_guard<std::mutex> lock{m};",
+    "std::lock_guard<std::mutex> lk{m};",
+    "std::lock_guard lock{m};",
+    "std::lock_guard lk{m};",
+    "std::scoped_lock lock{m};",
+    "std::scoped_lock lk{m};"
+   ],
+   "explanation": "`std::lock_guard<std::mutex>(m);` does not lock `m`: it declares a new variable named `m`, which does not compile. A guard needs a name: `std::lock_guard<std::mutex> lock(m);`.",
+   "hint": "The guard needs its own name."
   }
  ],
  "cards": [

@@ -51,6 +51,21 @@ for (const course of sources) {
         if (!st.check || !st.code) return;
         checked++;
         const id = `${les.id}:${i}`;
+        if (st.t === 'fix') {
+          // the program as shown must be broken (no compile, or not the expected output), and every accepted
+          // line must fix it: it compiles and prints `out`, at -O0 and -O2
+          const withLine = (l) => st.code.map((c, k) => (k === st.line - 1 ? c.match(/^\s*/)[0] + l : c));
+          const broken = build(program(st.code), 0);
+          if (!broken.ce && broken.out === st.out) failures.push(`${id}: the code as shown already works`);
+          for (const acc of st.accept) {
+            const src = program(withLine(acc));
+            const a = build(src, 0);
+            if (a.ce) { failures.push(`${id}: accepted "${acc}" does not compile: ${a.err}`); continue; }
+            const b = build(src, 2);
+            if (a.out !== st.out || b.out !== st.out) failures.push(`${id}: accepted "${acc}" prints ${JSON.stringify(a.out)} / ${JSON.stringify(b.out)}, expected ${JSON.stringify(st.out)}`);
+          }
+          return;
+        }
         if (st.t === 'trace') {
           // a step-through must end with exactly what the program prints
           const want = st.frames.map((f) => f.print || '').join('');

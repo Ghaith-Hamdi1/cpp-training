@@ -50,7 +50,25 @@
             { "t": "tf", "q": "If a constructor throws, the destructor of that same object still runs.", "answer": false,
               "why": "An object whose constructor did not finish was never fully alive, so its destructor is not called. The members and bases already built are destroyed, though." },
             { "t": "build", "q": "Write a constructor for `Point` that sets members `x` and `y` with a **member initializer list**.", "answer": ["Point(int a, int b)", ": x(a), y(b)", "{}"], "extra": ["{ x = a; y = b; }", "= default;"],
-              "why": "`Point(int a, int b) : x(a), y(b) {}` initializes members directly instead of default-constructing them and then assigning." }
+              "why": "`Point(int a, int b) : x(a), y(b) {}` initializes members directly instead of default-constructing them and then assigning." },
+            { "t": "fix", "check": true, "q": "Deleting through `Base*` should run both destructors. Fix it.", "line": 2, "out": "~Derived ~Base ",
+              "code": [
+                "struct Base {",
+                "    ~Base() { std::cout << \"~Base \"; }",
+                "};",
+                "struct Derived : Base {",
+                "    ~Derived() { std::cout << \"~Derived \"; }",
+                "};",
+                "",
+                "int main() {",
+                "    Base* p = new Derived;",
+                "    delete p;",
+                "}"
+              ],
+              "accept": [
+                "virtual ~Base() { std::cout << \"~Base \"; }"
+              ],
+              "why": "Without a virtual destructor, `delete p` only knows the static type `Base` (and is undefined behavior). `virtual ~Base()` makes the deletion find `~Derived` first.", "hint": "Destruction through a base pointer needs dynamic dispatch too." }
           ]
         },
         {
@@ -69,7 +87,27 @@
             { "t": "tf", "q": "A constructor with default arguments, like `S(int a, int b = 0)`, can act as an implicit conversion from `int`.", "answer": true,
               "why": "Anything callable with one argument counts. Mark it `explicit` if you do not want `S s = 5;` to work." },
             { "t": "mcq", "kind": "concept", "q": "Why is `explicit operator bool() const` preferred over plain `operator bool()` for a handle class?", "options": ["It still works in `if (h)`, but stops `h + 1` or `int x = h` from compiling", "It makes the conversion faster", "It lets the class be used as a map key", "It is required for the class to be copyable"], "answer": 0,
-              "why": "Contextual conversions (`if`, `while`, `!`, `&&`) may use an explicit `operator bool`; arithmetic and assignments may not." }
+              "why": "Contextual conversions (`if`, `while`, `!`, `&&`) may use an explicit `operator bool`; arithmetic and assignments may not." },
+            { "t": "fix", "check": true, "q": "The constructor is `explicit` on purpose. Fix the call instead.", "line": 9, "out": "2.5",
+              "code": [
+                "struct Meters {",
+                "    explicit Meters(double v) : v(v) {}",
+                "    double v;",
+                "};",
+                "",
+                "void run(Meters m) { std::cout << m.v; }",
+                "",
+                "int main() {",
+                "    run(2.5);",
+                "}"
+              ],
+              "accept": [
+                "run(Meters(2.5));",
+                "run(Meters{2.5});",
+                "run(Meters{ 2.5 });",
+                "run(static_cast<Meters>(2.5));"
+              ],
+              "why": "An `explicit` constructor is not used for implicit conversions, so `2.5` cannot silently become `Meters`. Say it: `run(Meters{2.5})`.", "hint": "Construct the Meters yourself." }
           ]
         },
         { "id": "c-build-boss", "title": "Challenge: construction", "boss": [13, 16, 17, 49] }
@@ -99,7 +137,27 @@
             { "t": "tf", "q": "Declaring a destructor stops the compiler from generating a move constructor.", "answer": true,
               "why": "A user-declared destructor (or copy operation) suppresses the implicit move operations, so moves silently fall back to copies. That is the rule of five." },
             { "t": "mcq", "kind": "concept", "q": "What does the rule of zero recommend?", "options": ["Hold resources in members that manage themselves, and declare none of the five special functions", "Write all five special functions in every class", "Never copy objects", "Make every destructor virtual"], "answer": 0,
-              "why": "With `std::vector`, `std::string` and `std::unique_ptr` members, the compiler-generated copies, moves and destructor are already correct." }
+              "why": "With `std::vector`, `std::string` and `std::unique_ptr` members, the compiler-generated copies, moves and destructor are already correct." },
+            { "t": "fix", "check": true, "q": "This copy constructor does not compile. Fix its signature.", "line": 4, "out": "copy 1",
+              "code": [
+                "struct Box {",
+                "    int v;",
+                "    Box(int v) : v(v) {}",
+                "    Box(Box other) : v(other.v) { std::cout << \"copy \"; }",
+                "};",
+                "",
+                "int main() {",
+                "    Box a(1);",
+                "    Box b = a;",
+                "    std::cout << b.v;",
+                "}"
+              ],
+              "accept": [
+                "Box(const Box& other) : v(other.v) { std::cout << \"copy \"; }",
+                "Box(Box const& other) : v(other.v) { std::cout << \"copy \"; }",
+                "Box(Box& other) : v(other.v) { std::cout << \"copy \"; }"
+              ],
+              "why": "A copy constructor cannot take its argument by value: passing it would need a copy, which needs the copy constructor. Take `const Box&`.", "hint": "How would the argument itself get copied?" }
           ]
         },
         {

@@ -252,6 +252,31 @@
               ],
               "answer": 0,
               "why": "Destructors run during unwinding; a second exception in flight calls `std::terminate`. They are also `noexcept` by default, so even outside unwinding a throw terminates."
+            },
+            {
+              "t": "fix",
+              "check": true,
+              "q": "This should print the real message, `disk full`. Fix the handler.",
+              "code": [
+                "int main() {",
+                "    try {",
+                "        throw std::runtime_error(\"disk full\");",
+                "    } catch (std::exception e) {",
+                "        std::cout << e.what();",
+                "    }",
+                "}"
+              ],
+              "line": 4,
+              "accept": [
+                "} catch (const std::exception& e) {",
+                "} catch (std::exception const& e) {",
+                "} catch (std::exception& e) {",
+                "} catch (const std::runtime_error& e) {",
+                "} catch (std::runtime_error& e) {"
+              ],
+              "out": "disk full",
+              "why": "Catching by value copies only the `std::exception` part (slicing), so `what()` gives the base class text. Catch by reference: `const std::exception&`.",
+              "hint": "What happens when a derived object is copied into a base?"
             }
           ]
         },

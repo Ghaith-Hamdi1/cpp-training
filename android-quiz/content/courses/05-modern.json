@@ -49,7 +49,24 @@
             { "t": "tf", "q": "A defaulted move constructor is noexcept when every member's move constructor is noexcept.", "answer": true,
               "why": "Defaulted special members are `noexcept` exactly when the operations they call are. That is one more reason to prefer the rule of zero." },
             { "t": "build", "q": "Write a **noexcept** move constructor for `Buffer` that takes the pointer `data` and leaves the source empty.", "answer": ["Buffer(Buffer&& o)", "noexcept", ": data(std::exchange(o.data, nullptr))", "{}"], "extra": [": data(o.data)", "const"],
-              "why": "`std::exchange` hands over the pointer and sets the source's to `nullptr` in one step, so the source's destructor deletes nothing." }
+              "why": "`std::exchange` hands over the pointer and sets the source's to `nullptr` in one step, so the source's destructor deletes nothing." },
+            { "t": "fix", "check": true, "q": "Growing the vector should move, not copy. Fix the move constructor.", "line": 4, "out": "m",
+              "code": [
+                "struct W {",
+                "    W() = default;",
+                "    W(const W&) { std::cout << 'c'; }",
+                "    W(W&&) { std::cout << 'm'; }",
+                "};",
+                "",
+                "int main() {",
+                "    std::vector<W> v(1);",
+                "    v.reserve(2);",
+                "}"
+              ],
+              "accept": [
+                "W(W&&) noexcept { std::cout << 'm'; }"
+              ],
+              "why": "When a vector reallocates it only moves elements whose move constructor is `noexcept`; otherwise it copies to keep the strong exception guarantee.", "hint": "What does the vector need to be promised?" }
           ]
         },
         {
@@ -141,7 +158,23 @@
             { "t": "mcq", "kind": "bug", "q": "What is wrong here?", "code": ["Widget* raw = new Widget;", "std::unique_ptr<Widget> a(raw);", "std::unique_ptr<Widget> b(raw);"], "options": ["Both believe they own raw, so it is deleted twice", "b steals the object from a", "Nothing, unique_ptr detects the duplicate", "raw leaks"], "answer": 0,
               "why": "A `unique_ptr` cannot know another one holds the same pointer. Create objects with `std::make_unique` and never hand one raw pointer to two owners." },
             { "t": "tf", "q": "With the default deleter, `sizeof(std::unique_ptr<int>)` is the same as `sizeof(int*)`.", "answer": true,
-              "why": "The default deleter is an empty class stored with no space cost, so a `unique_ptr` is as cheap as a raw pointer." }
+              "why": "The default deleter is an empty class stored with no space cost, so a `unique_ptr` is as cheap as a raw pointer." },
+            { "t": "fix", "check": true, "q": "Give the int to `b` so this prints `15`.", "line": 3, "out": "15",
+              "code": [
+                "int main() {",
+                "    auto a = std::make_unique<int>(5);",
+                "    auto b = a;",
+                "    std::cout << (a == nullptr) << *b;",
+                "}"
+              ],
+              "accept": [
+                "auto b = std::move(a);",
+                "std::unique_ptr<int> b = std::move(a);",
+                "auto b{std::move(a)};",
+                "std::unique_ptr<int> b(std::move(a));",
+                "std::unique_ptr<int> b{std::move(a)};"
+              ],
+              "why": "`unique_ptr` cannot be copied: there can only be one owner. `std::move(a)` transfers ownership and leaves `a` empty.", "hint": "Ownership can be moved, not copied." }
           ]
         },
         {
@@ -185,7 +218,25 @@
             { "t": "mcq", "kind": "bug", "q": "What is wrong here?", "code": ["T* raw = new T;", "std::shared_ptr<T> a(raw);", "std::shared_ptr<T> b(raw);"], "options": ["Two control blocks, so the object is deleted twice", "b increments a's count", "It does not compile", "Nothing"], "answer": 0,
               "why": "Each `shared_ptr` built from a raw pointer starts its own count at 1. Copy `a` instead (`auto b = a;`), or use `std::make_shared`." },
             { "t": "tf", "q": "Copying the same shared_ptr in two threads is safe, but the object it points to is not protected by it.", "answer": true,
-              "why": "The reference count is atomic. Reads and writes of the pointed-to object still need their own synchronization." }
+              "why": "The reference count is atomic. Reads and writes of the pointed-to object still need their own synchronization." },
+            { "t": "fix", "check": true, "q": "Neither node is ever destroyed. Fix the member so both say `bye`.", "line": 2, "out": "bye bye ",
+              "code": [
+                "struct Node {",
+                "    std::shared_ptr<Node> other;",
+                "    ~Node() { std::cout << \"bye \"; }",
+                "};",
+                "",
+                "int main() {",
+                "    auto a = std::make_shared<Node>();",
+                "    auto b = std::make_shared<Node>();",
+                "    a->other = b;",
+                "    b->other = a;",
+                "}"
+              ],
+              "accept": [
+                "std::weak_ptr<Node> other;"
+              ],
+              "why": "Each node owns the other, so neither count ever reaches zero: a cycle leaks. A `weak_ptr` back edge does not own, so both are freed.", "hint": "Break the ownership cycle." }
           ]
         }
       ]

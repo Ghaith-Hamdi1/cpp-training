@@ -65,6 +65,8 @@ const extras = JSON.parse(readFileSync(join(repo, 'tools', 'data', 'android-extr
 const usedSections = new Set();
 
 const builds = [];
+const fixes = [];
+const NL = String.fromCharCode(10);
 // ---- Courses -------------------------------------------------------------------------------------------------
 // Authored courses (android-quiz/content/courses/*.json) come first; the rest are imported from the site quizzes
 // (tools/data/android-imported-courses.json) without the questions listed under "drop".
@@ -121,6 +123,14 @@ for (const course of authored) {
         const id = `${les.id}:${i}`;
         if (st.t === 'explain') {
           steps.push({ info: st.text, code: st.code ? st.code.join('\n') : undefined });
+        } else if (st.t === 'fix') {
+          // fix the code: one line of the program is typed in; any of the accepted lines is right
+          const line = st.line - 1;
+          if (!(line >= 0 && line < st.code.length)) problems.push(`${id}: fix line ${st.line} is outside the code`);
+          if (!st.accept || !st.accept.length) problems.push(`${id}: fix needs accepted answers`);
+          if (!st.why) problems.push(`${id}: no explanation`);
+          fixes.push({ id, topic: les.title, prompt: st.q, code: st.code.join(NL), line, accept: st.accept, explanation: st.why, ...(st.hint ? { hint: st.hint } : {}) });
+          steps.push({ item: id }); items.push(id);
         } else if (st.t === 'trace') {
           steps.push({ trace: traceOf(st, id, problems) });
         } else if (st.t === 'build') {
@@ -262,7 +272,7 @@ if (existsSync(traceFile)) {
     traces[node] = list.map((st, i) => traceOf(st, `${node}:trace${i}`, problems));
   }
 }
-const json = JSON.stringify({ chapters, questions, builds, cards: cardList, readMore, courses, traces }, null, 1) + '\n';
+const json = JSON.stringify({ chapters, questions, builds, fixes, cards: cardList, readMore, courses, traces }, null, 1) + '\n';
 
 // The puzzles of the boss nodes, with the licence that goes with them. The leading #include lines are dropped
 // from the code, since the app shows only the part that matters.

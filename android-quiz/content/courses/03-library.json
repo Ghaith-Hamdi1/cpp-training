@@ -92,7 +92,26 @@
             { "t": "mcq", "kind": "bug", "q": "What is wrong with this loop?", "code": ["for (auto it = v.begin(); it != v.end(); ++it)", "    if (*it % 2 == 0)", "        v.erase(it);"], "options": ["erase invalidates it, so ++it is undefined behavior", "It skips the first element", "erase cannot take an iterator", "Nothing"], "answer": 0,
               "why": "After `erase(it)`, `it` is invalid. Use `it = v.erase(it);` without incrementing, or simply `std::erase_if(v, ...)`." },
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::vector<int> v;", "v.reserve(10);", "v.push_back(1);", "std::cout << v.size() << ' ' << (v.capacity() >= 10);"], "options": ["1 1", "10 1", "11 1", "1 0"], "answer": 0, "check": true,
-              "why": "`reserve` sets aside room without creating elements; only `resize` changes the size." }
+              "why": "`reserve` sets aside room without creating elements; only `resize` changes the size." },
+            { "t": "fix", "check": true, "q": "`lookup` takes the map by `const&`. Make it compile and print `4`.", "line": 2, "out": "4",
+              "code": [
+                "int lookup(const std::map<std::string, int>& m, const std::string& k) {",
+                "    return m[k];",
+                "}",
+                "",
+                "int main() {",
+                "    std::map<std::string, int> m{{\"a\", 4}};",
+                "    std::cout << lookup(m, \"a\");",
+                "}"
+              ],
+              "accept": [
+                "return m.at(k);",
+                "return m.find(k)->second;",
+                "return m.count(k) ? m.at(k) : 0;",
+                "return m.contains(k) ? m.at(k) : 0;",
+                "return m.count(k) ? m.find(k)->second : 0;"
+              ],
+              "why": "`operator[]` may insert a missing key, so it does not exist on a const map. Use `at` (throws when missing) or `find`.", "hint": "Which map lookups never insert?" }
           ]
         },
         {
@@ -113,7 +132,22 @@
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::vector<int> v{5, 1, 4, 2};", "std::partial_sort(v.begin(), v.begin() + 2, v.end());", "std::cout << v[0] << v[1];"], "options": ["12", "15", "54", "45"], "answer": 0, "check": true,
               "why": "`partial_sort` puts the smallest N elements, sorted, at the front, which is cheaper than sorting everything when you need a top N." },
             { "t": "tf", "q": "`std::sort` works on a `std::list`.", "answer": false,
-              "why": "`std::sort` needs random-access iterators, which `std::list` does not have. Use the member function `list::sort()`." }
+              "why": "`std::sort` needs random-access iterators, which `std::list` does not have. Use the member function `list::sort()`." },
+            { "t": "fix", "check": true, "q": "The sum of `0.5` and `1.5` is `2`, but this prints `1`. Fix it.", "line": 3, "out": "2",
+              "code": [
+                "int main() {",
+                "    std::vector<double> v{0.5, 1.5};",
+                "    std::cout << std::accumulate(v.begin(), v.end(), 0);",
+                "}"
+              ],
+              "accept": [
+                "std::cout << std::accumulate(v.begin(), v.end(), 0.0);",
+                "std::cout << std::accumulate(v.begin(), v.end(), 0.);",
+                "std::cout << std::accumulate(v.begin(), v.end(), double(0));",
+                "std::cout << std::accumulate(v.begin(), v.end(), (double)0);",
+                "std::cout << std::accumulate(v.begin(), v.end(), 0.0f);"
+              ],
+              "why": "The initial value `0` makes the running total an `int`, truncating after every step (0 + 0.5 is 0, then 0 + 1.5 is 1). Start from `0.0`.", "hint": "What type is the running total?" }
           ]
         },
         { "id": "s-cont-boss", "title": "Challenge: containers", "boss": [35, 135, 207, 158] }
@@ -143,7 +177,22 @@
             { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::pair p{1, 2.5};", "std::vector v{1, 2, 3};", "std::cout << std::is_same_v<decltype(p), std::pair<int, double>> << v.size();"], "options": ["13", "03", "11", "It does not compile"], "answer": 0, "check": true,
               "why": "Class template argument deduction (C++17) works out `pair<int, double>` and `vector<int>` from the initializers." },
             { "t": "mcq", "kind": "compile", "q": "Why does this not compile?", "code": ["struct S { using type = int; };", "", "template <class T> void g() { T::type x = 0; }", "", "int main() { g<S>(); }"], "options": ["T::type is a dependent name and needs typename", "S::type is private", "x must be static", "Templates cannot declare locals"], "answer": 0, "check": true,
-              "why": "Inside a template the compiler assumes `T::type` names a value unless you write `typename T::type`." }
+              "why": "Inside a template the compiler assumes `T::type` names a value unless you write `typename T::type`." },
+            { "t": "fix", "check": true, "q": "Make the template compile.", "line": 4, "out": "7",
+              "code": [
+                "struct S { using type = int; };",
+                "",
+                "template <class T> void g() {",
+                "    T::type x = 7;",
+                "    std::cout << x;",
+                "}",
+                "",
+                "int main() { g<S>(); }"
+              ],
+              "accept": [
+                "typename T::type x = 7;"
+              ],
+              "why": "Inside a template, `T::type` is assumed to name a value. `typename` tells the compiler it is a type.", "hint": "Tell the compiler that T::type is a type." }
           ]
         },
         {

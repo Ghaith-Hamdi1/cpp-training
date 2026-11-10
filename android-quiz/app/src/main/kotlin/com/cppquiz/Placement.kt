@@ -43,7 +43,7 @@ object Placement {
     fun questionIds(ch: Chapter, rnd: Random): List<String> {
         val pool = ch.nodes.map { n ->
             n.items.filter {
-                Content.build(it) == null && Content.puzzle(it) == null && !it.startsWith("v:") &&
+                Content.build(it) == null && Content.fix(it) == null && Content.puzzle(it) == null && !it.startsWith("v:") &&
                     Content.question(it).type != QType.TRUE_FALSE
             }
         }.filter { it.isNotEmpty() }.shuffled(rnd)
