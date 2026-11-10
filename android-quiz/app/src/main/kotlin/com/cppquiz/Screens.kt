@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -330,6 +331,7 @@ private fun DailyGoalCard(store: Store) {
 fun PracticeScreen(
     store: Store, onStartMistakes: () -> Unit, onStartNode: (String) -> Unit, onStartCards: () -> Unit,
     onEndless: (String) -> Unit = {},
+    onCheatSheet: () -> Unit = {},
 ) {
     val n = store.missed.size
     val due = store.dueCards().size
@@ -372,6 +374,10 @@ fun PracticeScreen(
                 Icons.Rounded.Style, C.Cyan, "Recap cards",
                 if (due > 0) "$due due today" else "None due", Modifier.weight(1f),
                 onClick = if (due > 0) onStartCards else null,
+            )
+            ModeCard(
+                Icons.AutoMirrored.Rounded.MenuBook, C.Lavender, "Cheat sheet",
+                Content.course(Content.currentCourse)?.title ?: "", Modifier.weight(1f), onClick = onCheatSheet,
             )
         }
         Spacer(Modifier.height(26.dp))
@@ -467,6 +473,8 @@ fun ProfileScreen(store: Store, onPlacement: () -> Unit) {
                 ProfileStat(Icons.Rounded.School, C.Lavender, "${store.completed.count { id -> Content.allNodes.any { it.id == id } }}/${Content.allNodes.size}", "LESSONS", Modifier.weight(1f))
             }
             Spacer(Modifier.height(28.dp))
+            AchievementsCard(store)
+            Spacer(Modifier.height(28.dp))
             SectionTitle("Settings", Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
             Raised(Modifier.fillMaxWidth()) {
@@ -491,6 +499,10 @@ fun ProfileScreen(store: Store, onPlacement: () -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
             SoundCard()
+            Spacer(Modifier.height(14.dp))
+            HeartsCard(store)
+            Spacer(Modifier.height(14.dp))
+            BackupCard()
             Spacer(Modifier.height(14.dp))
             ReminderCard()
             Spacer(Modifier.height(14.dp))

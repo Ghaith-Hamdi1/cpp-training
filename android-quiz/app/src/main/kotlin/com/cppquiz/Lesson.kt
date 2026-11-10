@@ -50,6 +50,7 @@ import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -62,6 +63,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -144,8 +146,14 @@ fun LessonRunner(
     onQuit: () -> Unit,
     onDone: (results: List<Pair<String, Boolean>>, recovered: List<String>) -> Unit,
     allowRetry: Boolean = true,
+    /** Hearts left, or null when this run does not use hearts. */
+    hearts: Int? = null,
+    onMiss: () -> Unit = {},
+    outOfHearts: (@Composable (onQuit: () -> Unit) -> Unit)? = null,
 ) {
     val fx = LocalFx.current
+    val heartsNow by rememberUpdatedState(hearts)
+    var noHearts by remember { mutableStateOf(false) }
     val all = remember { mutableStateListOf<Step>().apply { addAll(steps) } }
     var idx by remember { mutableIntStateOf(0) }
     var confirmQuit by remember { mutableStateOf(false) }
@@ -161,10 +169,13 @@ fun LessonRunner(
         } else {
             results += step.id to firstTryOk
             if (!firstTryOk && step !is Step.PuzzleStep) missedIds += step.id
+            if (!firstTryOk && heartsNow != null) onMiss()
         }
     }
 
     fun next() {
+        // with no hearts left the lesson cannot go on to the next exercise
+        if (heartsNow == 0 && idx + 1 < all.size) { noHearts = true; return }
         if (allowRetry && idx + 1 >= all.size && !retriesAdded && missedIds.isNotEmpty()) {
             retriesAdded = true
             val rnd = Random(System.nanoTime())
@@ -176,7 +187,7 @@ fun LessonRunner(
     val progress by animateFloatAsState(idx / all.size.toFloat(), tween(450, easing = FastOutSlowInEasing), label = "progress")
     Box(Modifier.fillMaxSize().background(C.Bg)) {
         Column(Modifier.fillMaxSize()) {
-            LessonTopBar(progress, onClose = { confirmQuit = true }, onFlag = { report = true })
+            LessonTopBar(progress, onClose = { confirmQuit = true }, onFlag = { report = true }, hearts = hearts)
             AnimatedContent(
                 targetState = idx,
                 transitionSpec = {
@@ -197,6 +208,7 @@ fun LessonRunner(
         }
         if (confirmQuit) QuitSheet(onCancel = { confirmQuit = false }, onQuit = onQuit)
         if (report) ReportSheet(all[idx].id, onClose = { report = false })
+        if (noHearts && outOfHearts != null) outOfHearts(onQuit)
     }
 }
 
@@ -204,7 +216,7 @@ fun LessonRunner(
 
 /** Top bar of a lesson: close, progress and the report flag. */
 @Composable
-fun LessonTopBar(fraction: Float, onClose: () -> Unit, onFlag: (() -> Unit)? = null) {
+fun LessonTopBar(fraction: Float, onClose: () -> Unit, onFlag: (() -> Unit)? = null, hearts: Int? = null) {
     Row(
         Modifier.fillMaxWidth().background(C.Bar).padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -213,6 +225,17 @@ fun LessonTopBar(fraction: Float, onClose: () -> Unit, onFlag: (() -> Unit)? = n
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f)) { ProgressPill(fraction, height = 8.dp) }
         Spacer(Modifier.width(8.dp))
+        if (hearts != null) {
+            val beat = remember { Animatable(1f) }
+            LaunchedEffect(hearts) { beat.snapTo(1.35f); beat.animateTo(1f, spring(0.35f, 400f)) }
+            Icon(
+                Icons.Rounded.Favorite, "Hearts", tint = if (hearts > 0) C.RedStrong else C.Faint,
+                modifier = Modifier.size(24.dp).graphicsLayer { scaleX = beat.value; scaleY = beat.value },
+            )
+            Spacer(Modifier.width(4.dp))
+            Text("$hearts", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(4.dp))
+        }
         if (onFlag != null) {
             Icon(Icons.Outlined.Flag, "Report", tint = C.Dim, modifier = Modifier.size(44.dp).clickable(onClick = onFlag).padding(9.dp))
         } else {

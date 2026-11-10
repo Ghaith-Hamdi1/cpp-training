@@ -16,6 +16,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -96,6 +99,18 @@ private fun App(store: Store) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var placementRows by remember { mutableStateOf<List<PlacementRow>?>(null) }
     var endless by remember { mutableStateOf<String?>(null) }
+    var onboarding by remember { mutableStateOf(!store.onboarded && store.activities == 0 && !store.placementDone) }
+    var noHearts by remember { mutableStateOf(false) }
+    var badges by remember { mutableStateOf<List<Badge>?>(null) }
+    var cheat by remember { mutableStateOf(false) }
+    val home = session == null && result == null && showChapter == null && endless == null && placementRows == null && deck == null && !onboarding
+    LaunchedEffect(home) {
+        if (home) Achievements.check(store, ctx).takeIf { it.isNotEmpty() }?.let { badges = it }
+    }
+    fun openNode(id: String) {
+        if (store.heartsOn && id !in store.completed && store.hearts() == 0) noHearts = true else session = nodeSession(id)
+    }
+    fun refillReview() { noHearts = false; session = reviewSession(store, Content.allItems, Content.allItems, 8) }
 
     val s = session
     val r = result
@@ -103,6 +118,18 @@ private fun App(store: Store) {
     val dk = deck
     val pr = placementRows
     when {
+        badges != null -> {
+            BackHandler { badges = null }
+            BadgeUnlocked(badges!!) { badges = null }
+        }
+        onboarding -> {
+            BackHandler { }
+            Onboarding(store) { placement -> onboarding = false; if (placement) session = placementSession() }
+        }
+        cheat -> {
+            BackHandler { cheat = false }
+            CheatSheet(Content.currentCourse) { cheat = false }
+        }
         endless != null -> {
             BackHandler { }
             EndlessRun(endless!!) { pts -> store.addXp(pts / 10); endless = null }
@@ -130,7 +157,11 @@ private fun App(store: Store) {
         }
         s != null -> {
             BackHandler { }
+            val useHearts = remember(s) { store.heartsOn && s.placement == null && s.nodeId != null && s.nodeId !in store.completed }
             LessonRunner(
+                hearts = if (useHearts) store.hearts() else null,
+                onMiss = { store.loseHeart() },
+                outOfHearts = { quit -> OutOfHearts(store, onPractice = { refillReview() }, onClose = quit) },
                 steps = s.steps,
                 onQuit = { session = null },
                 allowRetry = s.placement == null,
@@ -166,7 +197,7 @@ private fun App(store: Store) {
                 when (tab) {
                     0 -> LearnScreen(
                         store,
-                        onNode = { session = nodeSession(it) },
+                        onNode = { openNode(it) },
                         onPracticeChapter = { ch ->
                             val items = ch.nodes.flatMap { it.items }
                             session = reviewSession(store, items, items, 8)
@@ -179,7 +210,8 @@ private fun App(store: Store) {
                         onStartMistakes = {
                             session = reviewSession(store, Content.allItems, Content.allItems, 10)
                         },
-                        onStartNode = { session = nodeSession(it) },
+                        onStartNode = { openNode(it) },
+                        onCheatSheet = { cheat = true },
                         onStartCards = { deck = store.dueCards().mapNotNull { Content.card(it) }.shuffled() },
                         onEndless = { endless = it },
                     )
@@ -187,6 +219,15 @@ private fun App(store: Store) {
                 }
             }
             BottomNav(tab) { tab = it }
+        }
+        if (noHearts) { BackHandler { noHearts = false }; OutOfHearts(store, onPractice = { refillReview() }, onClose = { noHearts = false }) }
+        if (store.frozeNotice > 0) {
+            val d = store.frozeNotice
+            NoticeSheet(
+                Icons.Rounded.AcUnit, C.Cyan, "Streak saved",
+                "A streak freeze covered $d missed day${if (d == 1) "" else "s"}, so your **${store.liveStreak}-day streak** lives on. Freezes left: ${store.freezes}.",
+                "Nice", { store.frozeNotice = 0 }, onSecondary = { store.frozeNotice = 0 },
+            )
         }
         if (activity) { BackHandler { activity = false }; ActivitySheet(store) { activity = false } }
         if (overview) { BackHandler { overview = false }; CourseOverview(store, onClose = { overview = false }, onSwitch = { picker = true }) }
