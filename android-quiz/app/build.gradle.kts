@@ -18,7 +18,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 shrinks and optimizes the code and drops unused resources (about 20 MB down to a few MB).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // a personal app: sign release builds with the debug key so they install like the debug APK
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {

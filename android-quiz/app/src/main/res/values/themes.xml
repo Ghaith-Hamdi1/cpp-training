@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.CppQuiz" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.CppQuiz" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- the app's background from the first frame, so there is no white flash on start -->
+        <item name="android:windowBackground">@color/icon_bg</item>
+    </style>
 </resources>

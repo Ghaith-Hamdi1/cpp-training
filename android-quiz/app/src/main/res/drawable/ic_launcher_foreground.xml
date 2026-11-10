@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Our own mark: a raised purple tile with { ++ }, in the app's colours. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#6338B4" android:pathData="M40,30h28a14,14 0,0 1,14 14v26a14,14 0,0 1,-14 14h-28a14,14 0,0 1,-14 -14v-26a14,14 0,0 1,14 -14z" />
+    <path android:fillColor="#8D60E2" android:pathData="M40,26h28a14,14 0,0 1,14 14v24a14,14 0,0 1,-14 14h-28a14,14 0,0 1,-14 -14v-24a14,14 0,0 1,14 -14z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M43,37C38.5,37 39,40 39,44.5L39,47C39,49.5 37.5,52 35,52C37.5,52 39,54.5 39,57L39,59.5C39,64 38.5,67 43,67" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M65,37C69.5,37 69,40 69,44.5L69,47C69,49.5 70.5,52 73,52C70.5,52 69,54.5 69,57L69,59.5C69,64 69.5,67 65,67" />
+    <path android:strokeColor="#2EC5F2" android:strokeWidth="3.2" android:strokeLineCap="round"
+        android:pathData="M45.5,52h6M48.5,49v6M56.5,52h6M59.5,49v6" />
+</vector>
