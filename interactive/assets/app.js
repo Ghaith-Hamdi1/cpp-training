@@ -162,7 +162,7 @@
 
   function buildHeader(kind) {
     const cur = document.body.dataset.topic;
-    const links = '<a href="today.html"' + (kind === 'today' ? ' class="cur"' : '') + '>Today\'s plan</a>' + '<a href="study-checklist.html"' + (kind === 'checklist' ? ' class="cur"' : '') + '>Study checklist</a>' +
+    const links = '<a href="today.html"' + (kind === 'today' ? ' class="cur"' : '') + '>Today\'s plan</a>' + '<a href="study-checklist.html"' + (kind === 'checklist' ? ' class="cur"' : '') + '>Study checklist</a>' + '<a href="courses.html"' + (kind === 'courses' ? ' class="cur"' : '') + '>App courses</a>' +
       '<a href="review.html"' + (kind === 'review' ? ' class="cur"' : '') + '>Review my mistakes</a>' +
       '<a href="assess.html"' + (kind === 'assess' ? ' class="cur"' : '') + '>Level check</a>' +
       '<a href="mock-interview.html"' + (kind === 'mock' ? ' class="cur"' : '') + '>Mock questions</a>' +
@@ -1695,6 +1695,6 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* optional */ });
   }
 
-  window.CT = Object.assign(window.CT || {}, { quizData: {}, TOPICS, stepper, threadsim, memsim, puzzles, quiz, review, assess, mock, highlight, fmt, esc });
+  window.CT = Object.assign(window.CT || {}, { quizData: {}, TOPICS, stepper, threadsim, memsim, puzzles, quiz, review, assess, mock, highlight, fmt, esc, mdLite });
   boot();
 })();

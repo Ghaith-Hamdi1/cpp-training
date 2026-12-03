@@ -1,0 +1,112 @@
+/* App Courses (courses.html): the Android app's courses, lesson player, step-throughs and endless practice. */
+
+body[data-kind="courses"] main.solo { max-width: 980px; }
+.ac-hero h1 { margin-bottom: 6px; }
+.ac-hero p { color: var(--muted); margin-top: 0; }
+.ac-crumb { font-size: 0.9rem; margin-bottom: 14px; }
+.ac-crumb a { text-decoration: none; }
+.ac-bar { height: 7px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.ac-bar > span { display: block; height: 100%; background: var(--accent); transition: width 0.35s ease; }
+
+/* home */
+.ac-courses { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin: 18px 0 28px; }
+.ac-course { cursor: pointer; text-decoration: none; color: inherit; }
+.ac-course .ac-bar { margin-top: 6px; }
+.ac-course .count { font-size: 0.82rem; color: var(--muted); }
+.ac-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+.ac-tools select { font: inherit; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+.ac-note { color: var(--muted); font-size: 0.9rem; }
+
+/* course page */
+.ac-section { margin: 26px 0 8px; }
+.ac-section h2 { margin: 0 0 2px; font-size: 1.2rem; }
+.ac-section p { margin: 0 0 10px; color: var(--muted); font-size: 0.92rem; }
+.ac-lessons { display: grid; gap: 8px; }
+.ac-lesson { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); color: var(--fg); text-decoration: none; transition: border-color 0.12s; }
+.ac-lesson:hover { border-color: var(--accent); }
+.ac-lesson .dot { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--code-bg); border: 1.5px solid var(--border); font: 700 0.8rem var(--mono); color: var(--muted); }
+.ac-lesson.done .dot { background: var(--good); border-color: var(--good); color: var(--bg); }
+.ac-lesson .t { flex: 1; font-weight: 600; }
+.ac-lesson .k { font-size: 0.8rem; color: var(--muted); }
+.ac-lesson.boss .k { color: var(--warn); font-weight: 700; }
+
+/* lesson player */
+.ac-top { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.ac-top .ac-bar { flex: 1; }
+.ac-top .x { background: none; border: 0; color: var(--muted); font-size: 1.4rem; cursor: pointer; padding: 0 4px; line-height: 1; }
+.ac-kicker { color: var(--muted); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 6px; }
+.ac-step { animation: ac-in 0.28s ease; }
+@keyframes ac-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+.ac-explain p { font-size: 1.12rem; line-height: 1.7; }
+.ac-foot { display: flex; gap: 10px; align-items: center; margin-top: 22px; flex-wrap: wrap; }
+.ac-foot .grow { flex: 1; }
+.ac-hint { color: var(--muted); font-size: 0.85rem; }
+.ac-fb { margin-top: 14px; }
+.ac-fb .why { animation: ac-up 0.25s ease; }
+@keyframes ac-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.opt.out { opacity: 0.4; text-decoration: line-through; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.ac-code { margin: 12px 0; }
+.ac-code pre { margin: 0; }
+figure.code.ac-code pre code .chg { display: inline-block; width: 100%; background: var(--warn-soft); box-shadow: -6px 0 0 var(--warn-soft), 6px 0 0 var(--warn-soft); }
+
+/* build */
+.ac-build { min-height: 58px; padding: 12px; border: 1.5px dashed var(--border); border-radius: var(--radius-sm); background: var(--code-bg); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ac-build.right { border: 1.5px solid var(--good); }
+.ac-build.wrong { border: 1.5px solid var(--bad); }
+.ac-tiles { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+.ac-tile { font: 600 0.95rem var(--mono); padding: 9px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--card); color: var(--fg); cursor: pointer; }
+.ac-tile:hover:not(:disabled) { border-color: var(--accent); }
+.ac-tile:disabled { visibility: hidden; }
+.ac-build .ac-tile { background: var(--card); }
+
+/* fix the code */
+.ac-fix { font: 0.95rem/1.6 var(--mono); background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; overflow-x: auto; }
+.ac-fix .ln { white-space: pre; min-height: 1.6em; }
+.ac-fix .ed { display: flex; align-items: center; margin: 3px 0; }
+.ac-fix input { flex: 1; font: inherit; color: var(--fg); background: var(--card); border: 2px solid var(--accent); border-radius: 6px; padding: 3px 8px; outline: none; min-width: 0; }
+.ac-fix input.right { border-color: var(--good); }
+.ac-fix input.wrong { border-color: var(--bad); }
+
+/* puzzles */
+.ac-modes { display: grid; gap: 8px; margin: 14px 0; }
+.ac-modes label { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--card); cursor: pointer; }
+.ac-modes label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.ac-modes input[type="text"] { flex: 1; font: inherit; font-family: var(--mono); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--code-bg); color: var(--fg); }
+.ac-expl p { margin: 8px 0; }
+
+/* step-through */
+.ac-trace { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 820px) { .ac-trace { grid-template-columns: 1fr; } }
+.ac-lines { font: 0.92rem/1.65 var(--mono); background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 0; overflow-x: auto; }
+.ac-lines .ln { white-space: pre; padding: 0 14px; border-left: 3px solid transparent; transition: background 0.25s, border-color 0.25s; }
+.ac-lines .ln.cur { background: color-mix(in srgb, var(--accent) 22%, transparent); border-left-color: var(--accent); }
+.ac-say { font-size: 1.05rem; line-height: 1.6; min-height: 3.2em; margin: 0 0 12px; animation: ac-up 0.25s ease; }
+.ac-mem { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.ac-mem.one { grid-template-columns: 1fr; }
+.ac-col { display: grid; gap: 10px; align-content: start; }
+.ac-group { border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 8px 10px; animation: ac-up 0.25s ease; }
+.ac-group .g { font: 700 0.75rem var(--mono); color: var(--muted); margin-bottom: 4px; }
+.ac-box { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.ac-box .l { flex: 1; font: 0.88rem var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-box .v { min-width: 34px; text-align: center; font: 0.85rem var(--mono); padding: 2px 8px; border-radius: 6px; background: var(--code-bg); border: 2px solid var(--border); transition: border-color 0.3s; }
+.ac-box .v.ptr { color: var(--accent); }
+.ac-box .v.chg { border-color: var(--tip); }
+.ac-arrows { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.ac-arrows path { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; animation: ac-fade 0.4s ease; }
+.ac-arrows path.head { fill: var(--accent); stroke: none; }
+@keyframes ac-fade { from { opacity: 0; } to { opacity: 1; } }
+.ac-console { margin-top: 14px; font: 0.92rem var(--mono); background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; min-height: 2.6em; white-space: pre-wrap; }
+.ac-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+
+/* endless */
+.ac-hud { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.ac-hud .hearts { color: var(--bad); font-size: 1.2rem; letter-spacing: 2px; }
+.ac-hud .score { font: 700 1.3rem var(--mono); margin-left: auto; }
+.ac-hud .mult { font: 700 0.85rem var(--mono); color: var(--muted); }
+.ac-hud .mult.on { color: var(--warn); }
+.ac-done { text-align: center; padding: 30px 0; }
+.ac-done .big { font-size: 3rem; font-weight: 750; margin: 6px 0; }
+
+/* C++ is read symbol by symbol here: no << or -> ligatures */
+body[data-kind="courses"] code, body[data-kind="courses"] pre, .ac-lines, .ac-fix, .ac-fix input, .ac-tile { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
