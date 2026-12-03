@@ -1243,6 +1243,478 @@
    ]
   },
   {
+   "id": "c-virtual",
+   "course": "classes",
+   "title": "3. Inheritance and virtual",
+   "desc": "Dynamic dispatch, slicing, override pitfalls and the vtable.",
+   "ready": true,
+   "nodes": [
+    {
+     "id": "virtual:0",
+     "title": "Dynamic dispatch",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "virtual:0:3",
+      "virtual:0:4",
+      "virtual:0:5",
+      "virtual:0:6",
+      "virtual:0:7",
+      "virtual:0:8",
+      "virtual:0:9"
+     ],
+     "steps": [
+      {
+       "info": "By default C++ picks the function to call **at compile time**, from the type of the pointer or reference. This is called **static binding**."
+      },
+      {
+       "info": "Mark a member function `virtual` and the choice moves to **run time**: the real type of the object decides. This is **dynamic binding**."
+      },
+      {
+       "trace": {
+        "title": "See how a virtual call finds the right function.",
+        "code": "struct Animal {\n    virtual void speak() { std::cout << \"...\"; }\n    void name() { std::cout << \"Animal\"; }\n};\nstruct Dog : Animal {\n    void speak() override { std::cout << \"Woof\"; }\n    void name() { std::cout << \"Dog\"; }\n};\n\nint main() {\n    Dog d;\n    Animal* p = &d;\n    p->speak();\n    p->name();\n}",
+        "frames": [
+         {
+          "line": 11,
+          "say": "`Animal` has a virtual function, so every `Animal` and `Dog` carries a hidden **vptr**. In a `Dog` it points at `Dog`'s vtable.",
+          "boxes": [
+           {
+            "g": "d: Dog",
+            "l": "vptr",
+            "v": "",
+            "to": "vtable Dog:speak"
+           },
+           {
+            "g": "vtable Dog",
+            "l": "speak",
+            "v": "Dog::speak"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 12,
+          "say": "`p` has the static type `Animal*`, but points at a `Dog`.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "d: Dog:vptr"
+           },
+           {
+            "g": "d: Dog",
+            "l": "vptr",
+            "v": "",
+            "to": "vtable Dog:speak"
+           },
+           {
+            "g": "vtable Dog",
+            "l": "speak",
+            "v": "Dog::speak"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 13,
+          "say": "`speak` is virtual: follow `p` to the object, its vptr to the vtable, and call what is there.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "d: Dog:vptr"
+           },
+           {
+            "g": "d: Dog",
+            "l": "vptr",
+            "v": "",
+            "to": "vtable Dog:speak"
+           },
+           {
+            "g": "vtable Dog",
+            "l": "speak",
+            "v": "Dog::speak"
+           }
+          ],
+          "out": "Woof"
+         },
+         {
+          "line": 14,
+          "say": "`name` is not virtual: the compiler picks `Animal::name` from the type of `p` and never looks at the object. Only `vtable` entries are chosen at run time.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "p",
+            "v": "",
+            "to": "d: Dog:vptr"
+           },
+           {
+            "g": "d: Dog",
+            "l": "vptr",
+            "v": "",
+            "to": "vtable Dog:speak"
+           },
+           {
+            "g": "vtable Dog",
+            "l": "speak",
+            "v": "Dog::speak"
+           }
+          ],
+          "out": "WoofAnimal"
+         }
+        ]
+       }
+      },
+      {
+       "item": "virtual:0:3"
+      },
+      {
+       "item": "virtual:0:4"
+      },
+      {
+       "item": "virtual:0:5"
+      },
+      {
+       "item": "virtual:0:6"
+      },
+      {
+       "item": "virtual:0:7"
+      },
+      {
+       "item": "virtual:0:8"
+      },
+      {
+       "item": "virtual:0:9"
+      }
+     ]
+    },
+    {
+     "id": "virtual:1",
+     "title": "Slicing and overriding",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "virtual:1:3",
+      "virtual:1:4",
+      "virtual:1:5",
+      "virtual:1:6",
+      "virtual:1:7",
+      "virtual:1:8"
+     ],
+     "steps": [
+      {
+       "info": "Virtual dispatch needs a **pointer or a reference**. Copy a `Dog` into an `Animal` by value and the Dog part is sliced off."
+      },
+      {
+       "info": "Once a function is virtual, every override down the chain is virtual too, even without the keyword. The call reaches the **final overrider**."
+      },
+      {
+       "trace": {
+        "title": "See slicing happen in memory.",
+        "code": "struct Animal {\n    virtual const char* kind() { return \"Animal\"; }\n};\nstruct Dog : Animal {\n    const char* kind() override { return \"Dog\"; }\n};\n\nint main() {\n    Dog d;\n    Animal a = d;\n    Animal& r = d;\n    std::cout << a.kind() << ' ' << r.kind();\n}",
+        "frames": [
+         {
+          "line": 9,
+          "say": "`d` is a `Dog`; its vptr points at `Dog`'s vtable.",
+          "boxes": [
+           {
+            "g": "d: Dog",
+            "l": "vptr",
+            "v": "",
+            "to": "vtable Dog:kind"
+           },
+           {
+            "g": "vtable Dog",
+            "l": "kind",
+            "v": "Dog::kind"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 10,
+          "say": "Copying into an `Animal` builds a brand-new `Animal` from the `Animal` part of `d`. Its vptr is set by `Animal`'s constructor: the Dog part is **sliced** off.",
+          "boxes": [
+           {
+            "g": "d: Dog",
+            "l": "vptr",
+            "v": "",
+            "to": "vtable Dog:kind"
+           },
+           {
+            "g": "vtable Dog",
+            "l": "kind",
+            "v": "Dog::kind"
+           },
+           {
+            "g": "a: Animal",
+            "l": "vptr",
+            "v": "",
+            "to": "vtable Animal:kind"
+           },
+           {
+            "g": "vtable Animal",
+            "l": "kind",
+            "v": "Animal::kind"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 11,
+          "say": "A reference copies nothing: `r` is the `Dog` itself.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "r",
+            "v": "",
+            "to": "d: Dog:vptr"
+           },
+           {
+            "g": "d: Dog",
+            "l": "vptr",
+            "v": "",
+            "to": "vtable Dog:kind"
+           },
+           {
+            "g": "vtable Dog",
+            "l": "kind",
+            "v": "Dog::kind"
+           },
+           {
+            "g": "a: Animal",
+            "l": "vptr",
+            "v": "",
+            "to": "vtable Animal:kind"
+           },
+           {
+            "g": "vtable Animal",
+            "l": "kind",
+            "v": "Animal::kind"
+           }
+          ],
+          "out": ""
+         },
+         {
+          "line": 12,
+          "say": "`a` really is an `Animal`; `r` reaches `Dog::kind` through the Dog's vptr.",
+          "boxes": [
+           {
+            "g": "main()",
+            "l": "r",
+            "v": "",
+            "to": "d: Dog:vptr"
+           },
+           {
+            "g": "d: Dog",
+            "l": "vptr",
+            "v": "",
+            "to": "vtable Dog:kind"
+           },
+           {
+            "g": "vtable Dog",
+            "l": "kind",
+            "v": "Dog::kind"
+           },
+           {
+            "g": "a: Animal",
+            "l": "vptr",
+            "v": "",
+            "to": "vtable Animal:kind"
+           },
+           {
+            "g": "vtable Animal",
+            "l": "kind",
+            "v": "Animal::kind"
+           }
+          ],
+          "out": "Animal Dog"
+         }
+        ]
+       }
+      },
+      {
+       "item": "virtual:1:3"
+      },
+      {
+       "item": "virtual:1:4"
+      },
+      {
+       "item": "virtual:1:5"
+      },
+      {
+       "item": "virtual:1:6"
+      },
+      {
+       "item": "virtual:1:7"
+      },
+      {
+       "item": "virtual:1:8"
+      }
+     ]
+    },
+    {
+     "id": "virtual:2",
+     "title": "Override pitfalls",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "virtual:2:2",
+      "virtual:2:3",
+      "virtual:2:4",
+      "virtual:2:5",
+      "virtual:2:6",
+      "virtual:2:7",
+      "virtual:2:8",
+      "virtual:2:9",
+      "virtual:2:10",
+      "virtual:2:11",
+      "virtual:2:12"
+     ],
+     "steps": [
+      {
+       "info": "`override` asks the compiler to check that you really override a base virtual. A wrong signature becomes a **compile error** instead of a silent bug."
+      },
+      {
+       "info": "Watch for a different `const`, different parameter types, hidden names, and default arguments, which are bound at **compile time**."
+      },
+      {
+       "item": "virtual:2:2"
+      },
+      {
+       "item": "virtual:2:3"
+      },
+      {
+       "item": "virtual:2:4"
+      },
+      {
+       "item": "virtual:2:5"
+      },
+      {
+       "item": "virtual:2:6"
+      },
+      {
+       "item": "virtual:2:7"
+      },
+      {
+       "item": "virtual:2:8"
+      },
+      {
+       "item": "virtual:2:9"
+      },
+      {
+       "item": "virtual:2:10"
+      },
+      {
+       "item": "virtual:2:11"
+      },
+      {
+       "item": "virtual:2:12"
+      }
+     ]
+    },
+    {
+     "id": "virtual:3",
+     "title": "Constructors and destructors",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "virtual:3:2",
+      "virtual:3:3",
+      "virtual:3:4",
+      "virtual:3:5",
+      "virtual:3:6",
+      "virtual:3:7",
+      "virtual:3:8",
+      "virtual:3:9",
+      "virtual:3:10"
+     ],
+     "steps": [
+      {
+       "info": "While a constructor or destructor runs, the object is only the class being built or torn down, so virtual calls **do not reach** derived overrides."
+      },
+      {
+       "info": "A polymorphic base class needs a **virtual destructor**. Deleting a derived object through a base pointer without one is undefined behavior."
+      },
+      {
+       "item": "virtual:3:2"
+      },
+      {
+       "item": "virtual:3:3"
+      },
+      {
+       "item": "virtual:3:4"
+      },
+      {
+       "item": "virtual:3:5"
+      },
+      {
+       "item": "virtual:3:6"
+      },
+      {
+       "item": "virtual:3:7"
+      },
+      {
+       "item": "virtual:3:8"
+      },
+      {
+       "item": "virtual:3:9"
+      },
+      {
+       "item": "virtual:3:10"
+      }
+     ]
+    },
+    {
+     "id": "virtual:4",
+     "title": "Abstract classes and internals",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "virtual:4:2",
+      "virtual:4:3",
+      "virtual:4:4",
+      "virtual:4:5",
+      "virtual:4:6",
+      "virtual:4:7",
+      "virtual:4:8"
+     ],
+     "steps": [
+      {
+       "info": "`= 0` makes a function **pure virtual** and the class **abstract**: it cannot be instantiated, only used through pointers and references."
+      },
+      {
+       "info": "Under the hood each object holds a hidden **vptr** pointing to a per-class **vtable**. The cost is about one pointer per object and one indirect call."
+      },
+      {
+       "item": "virtual:4:2"
+      },
+      {
+       "item": "virtual:4:3"
+      },
+      {
+       "item": "virtual:4:4"
+      },
+      {
+       "item": "virtual:4:5"
+      },
+      {
+       "item": "virtual:4:6"
+      },
+      {
+       "item": "virtual:4:7"
+      },
+      {
+       "item": "virtual:4:8"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "s-call",
    "course": "library",
    "title": "1. Lambdas and callables",
@@ -4463,6 +4935,509 @@
    "explanation": "Named return value optimization may remove the move entirely; if not, the returned local is treated as an rvalue first, so the move constructor is chosen."
   },
   {
+   "id": "virtual:0:3",
+   "type": "CONCEPT",
+   "topic": "Dynamic dispatch",
+   "prompt": "What does marking a member function virtual do?",
+   "options": [
+    "Chooses the function to call from the object's dynamic type at run time",
+    "Makes the function run faster by inlining it",
+    "Forces derived classes to override it",
+    "Lets the function be called without an object"
+   ],
+   "answer": 0,
+   "explanation": "virtual enables run-time (dynamic) dispatch: the call is resolved from the real type of the object, not the declared type of the pointer/reference. It does not force overriding (that is = 0) and it usually costs a bit of speed."
+  },
+  {
+   "id": "virtual:0:4",
+   "type": "OUTPUT",
+   "topic": "Dynamic dispatch",
+   "prompt": "What does this print?",
+   "code": "struct Animal {\n    void speak() {\n        std::cout << \"Animal\";\n    }\n};\nstruct Dog : Animal {\n    void speak() {\n        std::cout << \"Dog\";\n    }\n};\n\nint main() {\n    Dog d;\n    Animal* p = &d;\n    p->speak();\n}",
+   "options": [
+    "Animal",
+    "Dog",
+    "AnimalDog",
+    "Compile error"
+   ],
+   "answer": 0,
+   "explanation": "speak() is not virtual, so the call is resolved at compile time from the static type of the pointer (Animal*). This is static binding. The object really is a Dog, but the compiler never looks."
+  },
+  {
+   "id": "virtual:0:5",
+   "type": "OUTPUT",
+   "topic": "Dynamic dispatch",
+   "prompt": "What does this print?",
+   "code": "struct Animal {\n    virtual void speak() {\n        std::cout << \"Animal\";\n    }\n};\nstruct Dog : Animal {\n    void speak() override {\n        std::cout << \"Dog\";\n    }\n};\n\nint main() {\n    Dog d;\n    Animal* p = &d;\n    p->speak();\n}",
+   "options": [
+    "Dog",
+    "Animal",
+    "AnimalDog",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "speak() is virtual, so the call goes through the object's vptr to the vtable and finds Dog::speak at run time. This is dynamic binding: the dynamic type (Dog) decides, not the pointer type."
+  },
+  {
+   "id": "virtual:0:7",
+   "type": "OUTPUT",
+   "topic": "Dynamic dispatch",
+   "prompt": "What does this print?",
+   "code": "struct Animal {\n    virtual void speak() {\n        std::cout << \"Animal\";\n    }\n};\nstruct Dog : Animal {\n    void speak() override {\n        std::cout << \"Dog\";\n    }\n};\n\nvoid talk(Animal& a) { a.speak(); }\n\nint main() {\n    Dog d;\n    talk(d);\n}",
+   "options": [
+    "Dog",
+    "Animal",
+    "Compile error",
+    "Nothing is printed"
+   ],
+   "answer": 0,
+   "explanation": "Virtual dispatch works through references exactly like through pointers. The reference refers to the real Dog object, so Dog::speak runs."
+  },
+  {
+   "id": "virtual:0:8",
+   "type": "OUTPUT",
+   "topic": "Dynamic dispatch",
+   "prompt": "What does this print?",
+   "code": "struct A {\n    virtual void f() {\n        std::cout << \"A\";\n    }\n};\nstruct B : A {\n    void f() {\n        std::cout << \"B\";\n    }\n};\nstruct C : B {\n    void f() {\n        std::cout << \"C\";\n    }\n};\n\nint main() {\n    C c;\n    A* p = &c;\n    p->f();\n}",
+   "options": [
+    "C",
+    "A",
+    "B",
+    "Compile error"
+   ],
+   "answer": 0,
+   "explanation": "Once a function is virtual in A, every function in a derived class with the same signature is virtual too, even without the keyword (and even without override). p->f() reaches the final overrider, C::f."
+  },
+  {
+   "id": "virtual:0:9",
+   "type": "OUTPUT",
+   "topic": "Dynamic dispatch",
+   "prompt": "What does this print?",
+   "code": "struct Animal {\n    virtual void speak() {\n        std::cout << \"Animal\";\n    }\n};\nstruct Dog : Animal {\n    void speak() override {\n        std::cout << \"Dog\";\n    }\n};\n\nint main() {\n    Dog d;\n    Animal* p = &d;\n    p->Animal::speak();\n}",
+   "options": [
+    "Animal",
+    "Dog",
+    "AnimalDog",
+    "Compile error"
+   ],
+   "answer": 0,
+   "explanation": "A qualified name (Animal::speak) disables virtual dispatch and calls that exact function. This is how an override calls its base version: Base::f()."
+  },
+  {
+   "id": "virtual:1:3",
+   "type": "OUTPUT",
+   "topic": "Slicing and overriding",
+   "prompt": "What does this print?",
+   "code": "struct Animal {\n    virtual void speak() {\n        std::cout << \"Animal\";\n    }\n};\nstruct Dog : Animal {\n    void speak() override {\n        std::cout << \"Dog\";\n    }\n};\n\nint main() {\n    Dog d;\n    Animal a = d;\n    a.speak();\n}",
+   "options": [
+    "Animal",
+    "Dog",
+    "Compile error",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "Animal a = d copy-constructs an Animal from the Animal part of d: object slicing. a is a real Animal with Animal's vptr, so there is nothing 'Dog' left to dispatch to. Virtual only helps with pointers and references."
+  },
+  {
+   "id": "virtual:1:4",
+   "type": "OUTPUT",
+   "topic": "Slicing and overriding",
+   "prompt": "What does this print?",
+   "code": "struct Animal {\n    virtual void speak() {\n        std::cout << \"Animal\";\n    }\n};\nstruct Dog : Animal {\n    void speak() override {\n        std::cout << \"Dog\";\n    }\n};\n\nvoid talk(Animal a) { a.speak(); }\n\nint main() {\n    Dog d;\n    talk(d);\n}",
+   "options": [
+    "Animal",
+    "Dog",
+    "Compile error",
+    "AnimalDog"
+   ],
+   "answer": 0,
+   "explanation": "The parameter is taken by value, so the Dog is sliced into an Animal when it is copied in. Take polymorphic arguments by reference or pointer (Animal& / const Animal&)."
+  },
+  {
+   "id": "virtual:1:6",
+   "type": "OUTPUT",
+   "topic": "Slicing and overriding",
+   "prompt": "What does this print?",
+   "code": "struct Animal {\n    virtual void speak() {\n        std::cout << \"Animal\";\n    }\n};\nstruct Dog : Animal {\n    void speak() override {\n        std::cout << \"Dog\";\n    }\n};\n\nint main() {\n    std::vector<Animal> v;\n    v.push_back(Dog());\n    v[0].speak();\n}",
+   "options": [
+    "Animal",
+    "Dog",
+    "Compile error",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "std::vector<Animal> stores Animal objects by value, so the Dog is sliced on push_back. For polymorphism use std::vector<std::unique_ptr<Animal>> (or pointers/references)."
+  },
+  {
+   "id": "virtual:1:7",
+   "type": "OUTPUT",
+   "topic": "Slicing and overriding",
+   "prompt": "What does this print?",
+   "code": "struct A {\n    virtual void f() {\n        std::cout << \"A\";\n    }\n};\nstruct B : A {\n    void f() override {\n        std::cout << \"B\";\n    }\n};\nstruct C : B { };\n\nint main() {\n    C c;\n    A* p = &c;\n    p->f();\n}",
+   "options": [
+    "B",
+    "A",
+    "C",
+    "Compile error"
+   ],
+   "answer": 0,
+   "explanation": "C does not override f, so its vtable entry for f points at the nearest overrider up the chain: B::f."
+  },
+  {
+   "id": "virtual:1:8",
+   "type": "TRUE_FALSE",
+   "topic": "Slicing and overriding",
+   "prompt": "If Base::f() is virtual, a Derived::f() with the same signature is virtual even without the virtual keyword.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explanation": "Virtualness is inherited by any function that overrides a virtual one. Writing virtual or override on Derived::f is optional but good style (prefer override)."
+  },
+  {
+   "id": "virtual:2:2",
+   "type": "CONCEPT",
+   "topic": "Override pitfalls",
+   "prompt": "What does the override specifier do?",
+   "options": [
+    "Asks the compiler to verify the function really overrides a base virtual, and errors if not",
+    "Makes a non-virtual function virtual",
+    "Prevents any further overriding",
+    "Changes the generated code to be faster"
+   ],
+   "answer": 0,
+   "explanation": "override does not change behavior. It is a safety check that turns silent mistakes (wrong signature, missing const, typo, base not virtual) into compile errors. final is what prevents further overriding."
+  },
+  {
+   "id": "virtual:2:3",
+   "type": "OUTPUT",
+   "topic": "Override pitfalls",
+   "prompt": "What does this print?",
+   "code": "struct A {\n    virtual void f(int) {\n        std::cout << \"A::f(int)\";\n    }\n};\nstruct B : A {\n    void f(double) {\n        std::cout << \"B::f(double)\";\n    }\n};\n\nint main() {\n    B b;\n    A* p = &b;\n    p->f(1);\n}",
+   "options": [
+    "A::f(int)",
+    "B::f(double)",
+    "Compile error",
+    "Both lines are printed"
+   ],
+   "answer": 0,
+   "explanation": "B::f(double) has a different signature, so it does not override A::f(int); it is a new function. Through an A* only A's interface is seen. Marking it override would have caught this."
+  },
+  {
+   "id": "virtual:2:4",
+   "type": "OUTPUT",
+   "topic": "Override pitfalls",
+   "prompt": "What does this print?",
+   "code": "struct A {\n    virtual void f() const {\n        std::cout << \"A \";\n    }\n};\nstruct B : A {\n    void f() {\n        std::cout << \"B \";\n    }\n};\n\nint main() {\n    B b;\n    A& r = b;\n    r.f();\n    b.f();\n}",
+   "options": [
+    "A B ",
+    "B B ",
+    "A A ",
+    "Compile error"
+   ],
+   "answer": 0,
+   "explanation": "const is part of the signature. B::f() (non-const) does not override A::f() const. r.f() uses A's version; b.f() uses B's. With override, the compiler would reject B::f."
+  },
+  {
+   "id": "virtual:2:6",
+   "type": "OUTPUT",
+   "topic": "Override pitfalls",
+   "prompt": "What does this print?",
+   "code": "struct A {\n    virtual void f(int x = 1) {\n        std::cout << \"A\" << x;\n    }\n};\nstruct B : A {\n    void f(int x = 2) override {\n        std::cout << \"B\" << x;\n    }\n};\n\nint main() {\n    B b;\n    A* p = &b;\n    p->f();\n}",
+   "options": [
+    "B1",
+    "B2",
+    "A1",
+    "A2"
+   ],
+   "answer": 0,
+   "explanation": "The function body is chosen at run time (B::f), but default arguments are bound at compile time from the static type (A*), so x = 1. Avoid different defaults on overrides."
+  },
+  {
+   "id": "virtual:2:7",
+   "type": "OUTPUT",
+   "topic": "Override pitfalls",
+   "prompt": "What does this print?",
+   "code": "struct A {\n    int x = 1;\n    virtual int get() { return x; }\n};\nstruct B : A {\n    int x = 2;\n    int get() override { return x; }\n};\n\nint main() {\n    B b;\n    A* p = &b;\n    std::cout << p->x << p->get();\n}",
+   "options": [
+    "12",
+    "22",
+    "11",
+    "21"
+   ],
+   "answer": 0,
+   "explanation": "Only member functions can be virtual. p->x is looked up statically in A (1). p->get() dispatches to B::get, which returns B::x (2)."
+  },
+  {
+   "id": "virtual:2:8",
+   "type": "OUTPUT",
+   "topic": "Override pitfalls",
+   "prompt": "What does this print?",
+   "code": "class Base {\npublic:\n    void run() { step(); }\nprivate:\n    virtual void step() { std::cout << \"Base\"; }\n};\nclass Derived : public Base {\nprivate:\n    void step() override { std::cout << \"Derived\"; }\n};\n\nint main() {\n    Derived d;\n    d.run();\n}",
+   "options": [
+    "Derived",
+    "Base",
+    "Compile error",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "Access control is checked statically, dispatch happens at run time. Base::run may call its own private virtual, and the override is selected dynamically. This is the Non-Virtual Interface idiom."
+  },
+  {
+   "id": "virtual:2:9",
+   "type": "CONCEPT",
+   "topic": "Override pitfalls",
+   "prompt": "What does final on a virtual function (void f() final;) mean?",
+   "options": [
+    "Classes derived further cannot override it",
+    "The function cannot be called on derived objects",
+    "The function becomes pure virtual",
+    "The function is bound at compile time and not virtual"
+   ],
+   "answer": 0,
+   "explanation": "final stops overriding in further derived classes. The compiler can often devirtualize calls to final functions. final on a class forbids deriving from it at all."
+  },
+  {
+   "id": "virtual:2:10",
+   "type": "BUG",
+   "topic": "Override pitfalls",
+   "prompt": "What is wrong with this code?",
+   "code": "struct Base {\n    virtual void f();\n};\nstruct Derived : Base {\n    void f() const override;\n};",
+   "options": [
+    "Derived::f is const, so it does not override Base::f and override makes this a compile error",
+    "override cannot be used with const",
+    "Base::f must be pure virtual",
+    "Nothing, this compiles and Derived::f overrides Base::f"
+   ],
+   "answer": 0,
+   "explanation": "const is part of the signature. Without override this would silently create an unrelated function. That is exactly the bug override exists to catch."
+  },
+  {
+   "id": "virtual:2:11",
+   "type": "BUG",
+   "topic": "Override pitfalls",
+   "prompt": "What is wrong with this code?",
+   "code": "struct B { virtual void f() { } };\nstruct D : B {\n    void f(int) { }\n};\n\nint main() {\n    D d;\n    d.f();\n}",
+   "options": [
+    "D::f(int) hides B::f(), so d.f() does not compile",
+    "f must be declared override",
+    "B::f must be pure virtual",
+    "Nothing, d.f() calls B::f()"
+   ],
+   "answer": 0,
+   "explanation": "A function in a derived class hides every base function with the same name, whatever the signature. Fix with using B::f; inside D (or call d.B::f())."
+  },
+  {
+   "id": "virtual:2:12",
+   "type": "TRUE_FALSE",
+   "topic": "Override pitfalls",
+   "prompt": "A virtual function can be private, and a derived class can still override it.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explanation": "Access control only affects who can name the function, not whether it can be overridden. Private virtuals are used in the Non-Virtual Interface idiom."
+  },
+  {
+   "id": "virtual:3:2",
+   "type": "OUTPUT",
+   "topic": "Constructors and destructors",
+   "prompt": "What does this print?",
+   "code": "struct Base {\n    Base() { init(); }\n    virtual void init() { std::cout << \"Base::init \"; }\n};\nstruct Derived : Base {\n    Derived() {}\n    void init() override { std::cout << \"Derived::init \"; }\n};\n\nint main() { Derived d; }",
+   "options": [
+    "Base::init ",
+    "Derived::init ",
+    "Base::init Derived::init ",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "While Base's constructor runs, the object is only a Base (the Derived part does not exist yet), so virtual calls resolve to Base's version. Never rely on virtual dispatch inside constructors."
+  },
+  {
+   "id": "virtual:3:3",
+   "type": "OUTPUT",
+   "topic": "Constructors and destructors",
+   "prompt": "What does this print?",
+   "code": "struct Base {\n    virtual void who() { std::cout << \"Base \"; }\n    ~Base() { who(); }\n};\nstruct Derived : Base {\n    void who() override { std::cout << \"Derived \"; }\n};\n\nint main() { Derived d; }",
+   "options": [
+    "Base ",
+    "Derived ",
+    "Derived Base ",
+    "Nothing is printed"
+   ],
+   "answer": 0,
+   "explanation": "Derived is destroyed first, then Base's destructor runs. At that point the object is a Base again, so who() resolves to Base::who. Same rule as constructors, in reverse."
+  },
+  {
+   "id": "virtual:3:4",
+   "type": "OUTPUT",
+   "topic": "Constructors and destructors",
+   "prompt": "What does this print?",
+   "code": "struct Base {\n    ~Base()    {\n        std::cout << \"~Base \";\n    }\n};\nstruct Derived : Base {\n    ~Derived() {\n        std::cout << \"~Derived \";\n    }\n};\n\nint main() {\n    Base* p = new Derived;\n    delete p;\n}",
+   "options": [
+    "Undefined behavior (typically only ~Base is printed)",
+    "~Derived ~Base ",
+    "~Base ~Derived ",
+    "Compile error"
+   ],
+   "answer": 0,
+   "explanation": "Deleting a derived object through a base pointer with a non-virtual destructor is undefined behavior. In practice only ~Base runs, so Derived's resources leak. Make the base destructor virtual."
+  },
+  {
+   "id": "virtual:3:6",
+   "type": "OUTPUT",
+   "topic": "Constructors and destructors",
+   "prompt": "What does this print?",
+   "code": "struct Base {\n    virtual ~Base() {\n        std::cout << \"~Base \";\n    }\n};\nstruct Derived : Base {\n    ~Derived() {\n        std::cout << \"~Derived \";\n    }\n};\n\nint main() {\n    Base* p = new Derived;\n    delete p;\n}",
+   "options": [
+    "~Derived ~Base ",
+    "~Base ",
+    "~Base ~Derived ",
+    "~Derived "
+   ],
+   "answer": 0,
+   "explanation": "With a virtual destructor, delete p dispatches to ~Derived, which runs its body and then automatically chains to ~Base. Destruction order is the reverse of construction: derived first, then base."
+  },
+  {
+   "id": "virtual:3:7",
+   "type": "CONCEPT",
+   "topic": "Constructors and destructors",
+   "prompt": "When must a base class destructor be virtual?",
+   "options": [
+    "When objects may be deleted through a pointer to the base class",
+    "Whenever the class has any data members",
+    "Only when the class has no virtual functions",
+    "Only for classes with a user-written constructor"
+   ],
+   "answer": 0,
+   "explanation": "If you delete a derived object through Base* and ~Base is not virtual, behavior is undefined. Rule: a class meant to be a polymorphic base gets a public virtual destructor (or a protected non-virtual one if not deleted through the base)."
+  },
+  {
+   "id": "virtual:3:8",
+   "type": "BUG",
+   "topic": "Constructors and destructors",
+   "prompt": "What is wrong with this code?",
+   "code": "struct Shape {\n    virtual double area() const = 0;\n};\nstruct Circle : Shape {\n    double r = 1;\n    std::vector<int> cache;\n    double area() const override { return 3.14 * r * r; }\n};\n\nint main() {\n    std::unique_ptr<Shape> s = std::make_unique<Circle>();\n}",
+   "options": [
+    "Shape has no virtual destructor, so destroying a Circle through Shape is undefined behavior",
+    "make_unique cannot create a derived type",
+    "area must not be const",
+    "Circle must declare its own constructor"
+   ],
+   "answer": 0,
+   "explanation": "unique_ptr<Shape> deletes through a Shape*. Without virtual ~Shape(), Circle's destructor (and its vector member) may never run. Add virtual ~Shape() = default; to Shape."
+  },
+  {
+   "id": "virtual:3:9",
+   "type": "BUG",
+   "topic": "Constructors and destructors",
+   "prompt": "What is wrong with this code?",
+   "code": "struct Base {\n    Base() { init(); }\n    virtual void init() = 0;\n};\nstruct Derived : Base {\n    void init() override { }\n};\n\nint main() { Derived d; }",
+   "options": [
+    "Base's constructor calls a pure virtual function while the object is only a Base: undefined behavior (usually a crash or link error)",
+    "init must be public in Derived",
+    "Derived needs a virtual destructor",
+    "Nothing, Derived::init is called"
+   ],
+   "answer": 0,
+   "explanation": "During Base's construction the dynamic type is Base, and Base::init is pure with no body to call. Typical result: 'pure virtual function called' at run time or a linker error. Use a separate init step or a factory function."
+  },
+  {
+   "id": "virtual:3:10",
+   "type": "TRUE_FALSE",
+   "topic": "Constructors and destructors",
+   "prompt": "A constructor can be declared virtual.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "Constructors cannot be virtual: the object does not exist yet, so there is no vptr to dispatch through. Use a virtual clone() or a factory function instead."
+  },
+  {
+   "id": "virtual:4:2",
+   "type": "COMPILE",
+   "topic": "Abstract classes and internals",
+   "prompt": "Does this compile? If so, what does it print?",
+   "code": "struct Shape {\n    virtual double area() const = 0;\n};\n\nint main() {\n    Shape s;\n    std::cout << \"ok\";\n}",
+   "options": [
+    "It does not compile",
+    "ok",
+    "0",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "A class with a pure virtual function is abstract and cannot be instantiated. You can still use Shape* and Shape& to refer to concrete derived objects."
+  },
+  {
+   "id": "virtual:4:3",
+   "type": "CONCEPT",
+   "topic": "Abstract classes and internals",
+   "prompt": "What is the effect of declaring virtual void draw() = 0; in a class?",
+   "options": [
+    "The class becomes abstract; concrete derived classes must override draw to be instantiable",
+    "draw gets a default body of zero statements",
+    "draw can only be called once",
+    "The class can no longer be used through pointers"
+   ],
+   "answer": 0,
+   "explanation": "= 0 makes the function pure virtual and the class abstract. Derived classes that do not override all pure virtuals stay abstract. A pure virtual function may still have a definition that derived overrides can call."
+  },
+  {
+   "id": "virtual:4:5",
+   "type": "CONCEPT",
+   "topic": "Abstract classes and internals",
+   "prompt": "How do compilers typically implement virtual dispatch?",
+   "options": [
+    "Each polymorphic object holds a hidden vptr pointing to its class's vtable of function pointers",
+    "Each object stores a full copy of every virtual function",
+    "The compiler searches the class hierarchy by name at run time",
+    "A global table maps object addresses to class names"
+   ],
+   "answer": 0,
+   "explanation": "Typical implementation: one vtable per class (an array of function pointers) and one hidden vptr per object. A virtual call loads the vptr, indexes the vtable and calls through the pointer. This costs one pointer per object and one indirect call."
+  },
+  {
+   "id": "virtual:4:6",
+   "type": "CONCEPT",
+   "topic": "Abstract classes and internals",
+   "prompt": "Which are the typical costs of adding a virtual function to a class?",
+   "options": [
+    "An extra hidden pointer per object and an indirect call that is harder to inline",
+    "Every member function becomes slower",
+    "The class can no longer have constructors",
+    "A full copy of the base class is stored in each derived object"
+   ],
+   "answer": 0,
+   "explanation": "Cost is small: sizeof grows by about one pointer and virtual calls are indirect (often not inlined). Non-virtual calls are unaffected. Don't make everything virtual by reflex, only what is meant to be overridden."
+  },
+  {
+   "id": "virtual:4:7",
+   "type": "TRUE_FALSE",
+   "topic": "Abstract classes and internals",
+   "prompt": "A pure virtual function may also have a definition.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explanation": "A pure virtual function can be defined out of class and called with a qualified name, e.g. Base::f(). A pure virtual destructor must have a definition."
+  },
+  {
+   "id": "virtual:4:8",
+   "type": "TRUE_FALSE",
+   "topic": "Abstract classes and internals",
+   "prompt": "A static member function can be virtual.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "Static functions have no this pointer and no object, so there is nothing to dispatch on. virtual applies only to non-static member functions."
+  },
+  {
    "id": "s-lambda:3",
    "type": "OUTPUT",
    "topic": "Lambdas",
@@ -6852,6 +7827,90 @@
    "explanation": "`Point(int a, int b) : x(a), y(b) {}` initializes members directly instead of default-constructing them and then assigning."
   },
   {
+   "id": "virtual:0:6",
+   "topic": "Dynamic dispatch",
+   "prompt": "Complete the declaration so `speak` is a **virtual** function in `Animal`.",
+   "answer": [
+    "virtual",
+    "void",
+    "speak()",
+    "{ }"
+   ],
+   "extra": [
+    "static",
+    "override"
+   ],
+   "explanation": "`virtual` goes in front of the return type. `override` belongs in the derived class, and `static` functions can never be virtual."
+  },
+  {
+   "id": "virtual:1:5",
+   "topic": "Slicing and overriding",
+   "prompt": "Write the member in `Dog` that **overrides** `speak` and lets the compiler verify it.",
+   "answer": [
+    "void",
+    "speak()",
+    "override",
+    "{ }"
+   ],
+   "extra": [
+    "virtual",
+    "const"
+   ],
+   "explanation": "`override` goes after the parameter list. Adding `const` would change the signature and break the override, which is exactly what `override` helps catch."
+  },
+  {
+   "id": "virtual:2:5",
+   "topic": "Override pitfalls",
+   "prompt": "`Base` declares `virtual void f() const;`. Write the matching override in `Derived`.",
+   "answer": [
+    "void",
+    "f()",
+    "const",
+    "override",
+    ";"
+   ],
+   "extra": [
+    "virtual",
+    "= 0"
+   ],
+   "explanation": "The override must repeat `const`, since it is part of the signature, and then `override` follows it."
+  },
+  {
+   "id": "virtual:3:5",
+   "topic": "Constructors and destructors",
+   "prompt": "Declare a **virtual destructor** for `Base`, using the compiler's default body.",
+   "answer": [
+    "virtual",
+    "~Base()",
+    "= default",
+    ";"
+   ],
+   "extra": [
+    "override",
+    "{ }",
+    "static"
+   ],
+   "explanation": "A polymorphic base needs `virtual ~Base()`. `= default` keeps the normal destruction behavior without writing a body."
+  },
+  {
+   "id": "virtual:4:4",
+   "topic": "Abstract classes and internals",
+   "prompt": "Declare a **pure virtual** function `area` that returns `double` and does not modify the object.",
+   "answer": [
+    "virtual",
+    "double",
+    "area()",
+    "const",
+    "= 0",
+    ";"
+   ],
+   "extra": [
+    "override",
+    "void"
+   ],
+   "explanation": "`= 0` after `const` makes the function pure virtual, so the class becomes abstract."
+  },
+  {
    "id": "s-lambda:9",
    "topic": "Lambdas",
    "prompt": "Write a lambda `twice` that takes an `int` and returns it doubled.",
@@ -7343,7 +8402,8 @@
    "blurb": "Construction order, copy control, inheritance and virtual dispatch.",
    "chapters": [
     "c-build",
-    "c-copy"
+    "c-copy",
+    "c-virtual"
    ]
   },
   {
@@ -7396,229 +8456,5 @@
    ]
   }
  ],
- "traces": {
-  "virtual:0": [
-   {
-    "title": "See how a virtual call finds the right function.",
-    "code": "struct Animal {\n    virtual void speak() { std::cout << \"...\"; }\n    void name() { std::cout << \"Animal\"; }\n};\nstruct Dog : Animal {\n    void speak() override { std::cout << \"Woof\"; }\n    void name() { std::cout << \"Dog\"; }\n};\n\nint main() {\n    Dog d;\n    Animal* p = &d;\n    p->speak();\n    p->name();\n}",
-    "frames": [
-     {
-      "line": 11,
-      "say": "`Animal` has a virtual function, so every `Animal` and `Dog` carries a hidden **vptr**. In a `Dog` it points at `Dog`'s vtable.",
-      "boxes": [
-       {
-        "g": "d: Dog",
-        "l": "vptr",
-        "v": "",
-        "to": "vtable Dog:speak"
-       },
-       {
-        "g": "vtable Dog",
-        "l": "speak",
-        "v": "Dog::speak"
-       }
-      ],
-      "out": ""
-     },
-     {
-      "line": 12,
-      "say": "`p` has the static type `Animal*`, but points at a `Dog`.",
-      "boxes": [
-       {
-        "g": "main()",
-        "l": "p",
-        "v": "",
-        "to": "d: Dog:vptr"
-       },
-       {
-        "g": "d: Dog",
-        "l": "vptr",
-        "v": "",
-        "to": "vtable Dog:speak"
-       },
-       {
-        "g": "vtable Dog",
-        "l": "speak",
-        "v": "Dog::speak"
-       }
-      ],
-      "out": ""
-     },
-     {
-      "line": 13,
-      "say": "`speak` is virtual: follow `p` to the object, its vptr to the vtable, and call what is there.",
-      "boxes": [
-       {
-        "g": "main()",
-        "l": "p",
-        "v": "",
-        "to": "d: Dog:vptr"
-       },
-       {
-        "g": "d: Dog",
-        "l": "vptr",
-        "v": "",
-        "to": "vtable Dog:speak"
-       },
-       {
-        "g": "vtable Dog",
-        "l": "speak",
-        "v": "Dog::speak"
-       }
-      ],
-      "out": "Woof"
-     },
-     {
-      "line": 14,
-      "say": "`name` is not virtual: the compiler picks `Animal::name` from the type of `p` and never looks at the object. Only `vtable` entries are chosen at run time.",
-      "boxes": [
-       {
-        "g": "main()",
-        "l": "p",
-        "v": "",
-        "to": "d: Dog:vptr"
-       },
-       {
-        "g": "d: Dog",
-        "l": "vptr",
-        "v": "",
-        "to": "vtable Dog:speak"
-       },
-       {
-        "g": "vtable Dog",
-        "l": "speak",
-        "v": "Dog::speak"
-       }
-      ],
-      "out": "WoofAnimal"
-     }
-    ]
-   }
-  ],
-  "virtual:1": [
-   {
-    "title": "See slicing happen in memory.",
-    "code": "struct Animal {\n    virtual const char* kind() { return \"Animal\"; }\n};\nstruct Dog : Animal {\n    const char* kind() override { return \"Dog\"; }\n};\n\nint main() {\n    Dog d;\n    Animal a = d;\n    Animal& r = d;\n    std::cout << a.kind() << ' ' << r.kind();\n}",
-    "frames": [
-     {
-      "line": 9,
-      "say": "`d` is a `Dog`; its vptr points at `Dog`'s vtable.",
-      "boxes": [
-       {
-        "g": "d: Dog",
-        "l": "vptr",
-        "v": "",
-        "to": "vtable Dog:kind"
-       },
-       {
-        "g": "vtable Dog",
-        "l": "kind",
-        "v": "Dog::kind"
-       }
-      ],
-      "out": ""
-     },
-     {
-      "line": 10,
-      "say": "Copying into an `Animal` builds a brand-new `Animal` from the `Animal` part of `d`. Its vptr is set by `Animal`'s constructor: the Dog part is **sliced** off.",
-      "boxes": [
-       {
-        "g": "d: Dog",
-        "l": "vptr",
-        "v": "",
-        "to": "vtable Dog:kind"
-       },
-       {
-        "g": "vtable Dog",
-        "l": "kind",
-        "v": "Dog::kind"
-       },
-       {
-        "g": "a: Animal",
-        "l": "vptr",
-        "v": "",
-        "to": "vtable Animal:kind"
-       },
-       {
-        "g": "vtable Animal",
-        "l": "kind",
-        "v": "Animal::kind"
-       }
-      ],
-      "out": ""
-     },
-     {
-      "line": 11,
-      "say": "A reference copies nothing: `r` is the `Dog` itself.",
-      "boxes": [
-       {
-        "g": "main()",
-        "l": "r",
-        "v": "",
-        "to": "d: Dog:vptr"
-       },
-       {
-        "g": "d: Dog",
-        "l": "vptr",
-        "v": "",
-        "to": "vtable Dog:kind"
-       },
-       {
-        "g": "vtable Dog",
-        "l": "kind",
-        "v": "Dog::kind"
-       },
-       {
-        "g": "a: Animal",
-        "l": "vptr",
-        "v": "",
-        "to": "vtable Animal:kind"
-       },
-       {
-        "g": "vtable Animal",
-        "l": "kind",
-        "v": "Animal::kind"
-       }
-      ],
-      "out": ""
-     },
-     {
-      "line": 12,
-      "say": "`a` really is an `Animal`; `r` reaches `Dog::kind` through the Dog's vptr.",
-      "boxes": [
-       {
-        "g": "main()",
-        "l": "r",
-        "v": "",
-        "to": "d: Dog:vptr"
-       },
-       {
-        "g": "d: Dog",
-        "l": "vptr",
-        "v": "",
-        "to": "vtable Dog:kind"
-       },
-       {
-        "g": "vtable Dog",
-        "l": "kind",
-        "v": "Dog::kind"
-       },
-       {
-        "g": "a: Animal",
-        "l": "vptr",
-        "v": "",
-        "to": "vtable Animal:kind"
-       },
-       {
-        "g": "vtable Animal",
-        "l": "kind",
-        "v": "Animal::kind"
-       }
-      ],
-      "out": "Animal Dog"
-     }
-    ]
-   }
-  ]
- }
+ "traces": {}
 }

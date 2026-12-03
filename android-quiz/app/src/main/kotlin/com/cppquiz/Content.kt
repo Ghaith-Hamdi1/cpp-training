@@ -103,10 +103,8 @@ object Content {
                 sec = if (o.has("sec")) o.getString("sec") else null,
             )
         }
-        virtualQuestions.forEachIndexed { i, q -> qs["v:$i"] = q }
         questionById = qs
         val bs = HashMap<String, BuildExercise>()
-        virtualBuilds.forEachIndexed { i, b -> bs["vb:$i"] = b }
         val barr = root.getJSONArray("builds")
         for (i in 0 until barr.length()) {
             val o = barr.getJSONObject(i)
@@ -174,15 +172,10 @@ object Content {
                 )
             }
             Chapter(c.getString("id"), c.getString("title"), list, c.getBoolean("ready"), c.optString("course"), c.optString("desc"))
-        }.toMutableList().also { list ->
-            // The virtual-functions deep dive closes the classes course.
-            val n = list.count { it.course == "classes" }
-            list.add(list.indexOfLast { it.course == "classes" } + 1, Chapter("c-virtual", "${n + 1}. Inheritance and virtual", virtualNodes.map { withTraces(it, root.optJSONObject("traces")) }, true, "classes", "Dynamic dispatch, slicing, override pitfalls and the vtable."))
         }
         val cs = root.getJSONArray("courses")
         courses = (0 until cs.length()).map { cs.getJSONObject(it) }.map { o ->
-            val ids = o.getJSONArray("chapters").strings().toMutableList()
-            if (o.getString("id") == "classes") ids += "c-virtual"
+            val ids = o.getJSONArray("chapters").strings()
             Course(o.getString("id"), o.getString("title"), o.getString("blurb"), ids)
         }
     }
@@ -205,55 +198,3 @@ object Content {
     private fun JSONArray.strings(): List<String> = (0 until length()).map { getString(it) }
 }
 
-private fun v(vararg ids: Int) = ids.map { if (it >= 1000) "vb:${it - 1000}" else "v:$it" }
-
-/** The virtual-functions deep dive, built from the hand-written questions and build exercises. */
-/** Puts a lesson's step-throughs after its intro slides, before its questions. */
-private fun withTraces(node: Node, traces: JSONObject?): Node {
-    val list = traces?.optJSONArray(node.id) ?: return node
-    val walks = (0 until list.length()).map { NodeStep(trace = Trace.parse(list.getJSONObject(it))) }
-    return node.copy(steps = node.intro.map { NodeStep(info = it) } + walks + node.items.map { NodeStep(item = it) })
-}
-
-private val virtualNodes = listOf(
-    Node(
-        "virtual:0", "Virtual: dynamic dispatch",
-        listOf(
-            "By default C++ picks the function to call **at compile time**, from the type of the pointer or reference. This is called **static binding**.",
-            "Mark a member function `virtual` and the choice moves to **run time**: the real type of the object decides. This is **dynamic binding**.",
-        ),
-        v(19, 0, 1, 1000, 2, 6, 8),
-    ),
-    Node(
-        "virtual:1", "Virtual: slicing and overriding",
-        listOf(
-            "Virtual dispatch needs a **pointer or a reference**. Copy a `Dog` into an `Animal` by value and the Dog part is sliced off.",
-            "Once a function is virtual, every override down the chain is virtual too, even without the keyword. The call reaches the **final overrider**.",
-        ),
-        v(3, 4, 1001, 5, 7, 32),
-    ),
-    Node(
-        "virtual:2", "Virtual: override pitfalls",
-        listOf(
-            "`override` asks the compiler to check that you really override a base virtual. A wrong signature becomes a **compile error** instead of a silent bug.",
-            "Watch for a different `const`, different parameter types, hidden names, and default arguments, which are bound at **compile time**.",
-        ),
-        v(21, 9, 10, 1002, 11, 12, 13, 22, 27, 28, 30),
-    ),
-    Node(
-        "virtual:3", "Virtual: constructors and destructors",
-        listOf(
-            "While a constructor or destructor runs, the object is only the class being built or torn down, so virtual calls **do not reach** derived overrides.",
-            "A polymorphic base class needs a **virtual destructor**. Deleting a derived object through a base pointer without one is undefined behavior.",
-        ),
-        v(14, 15, 16, 1003, 17, 23, 26, 29, 31),
-    ),
-    Node(
-        "virtual:4", "Virtual: abstract classes and internals",
-        listOf(
-            "`= 0` makes a function **pure virtual** and the class **abstract**: it cannot be instantiated, only used through pointers and references.",
-            "Under the hood each object holds a hidden **vptr** pointing to a per-class **vtable**. The cost is about one pointer per object and one indirect call.",
-        ),
-        v(18, 25, 1004, 20, 24, 33, 34),
-    ),
-)
