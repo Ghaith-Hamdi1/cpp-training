@@ -3,7 +3,8 @@
  * app and this page show the same, compiler-checked lessons. Progress is saved in this browser (cpptrain:app:*).
  *
  * Layout: a course tree on the left, an editor (code with line numbers, a debugger line, change markers) in the
- * middle with a terminal under it, a side panel for the question, the watch window or the task, a status bar. */
+ * middle with a terminal and a problems list under it, a side panel for the question, the watch window or the
+ * task, and a status bar. Code runs on Compiler Explorer (godbolt.org), which needs a network connection. */
 (function () {
   'use strict';
   const A = window.CT && window.CT.app;
@@ -17,6 +18,7 @@
   const put = (k, v) => { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
   const done = () => new Set(get('done', []));
   const markDone = (id) => { const d = done(); d.add(id); put('done', Array.from(d)); };
+  const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 
   // ---------------------------------------------------------------- data lookups
   const qById = new Map(A.questions.map((q) => [q.id, q]));
@@ -27,51 +29,174 @@
   const courseNodes = (c) => c.chapters.flatMap((id) => (chById.get(id) || { nodes: [] }).nodes);
   const allNodes = A.chapters.flatMap((c) => c.nodes);
   const nodeById = new Map(allNodes.map((n) => [n.id, n]));
+  const nodeOfItem = new Map();
+  allNodes.forEach((n) => n.items.forEach((i) => nodeOfItem.set(i, n)));
   const chapterOf = (nodeId) => A.chapters.find((c) => c.nodes.some((n) => n.id === nodeId));
   const courseOf = (nodeId) => { const ch = chapterOf(nodeId); return ch && A.courses.find((c) => c.id === ch.course); };
   const KIND = { OUTPUT: 'Guess the output', CONCEPT: 'Concept', BUG: 'Spot the bug', TRUE_FALSE: 'True or false', COMPILE: 'Will it compile?' };
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const para = (t) => t.split(/\n\s*\n/).map((p) => '<p>' + fmt(p).replace(/\n/g, '<br>') + '</p>').join('');
-  const figure = (src) => '<figure class="code"><pre><code>' + highlight(src) + '</code></pre></figure>';
   const go = (h) => { location.hash = h; };
+
+  // ---------------------------------------------------------------- study progress: XP, daily goal, streak, spaced review
+  const INTERVALS = [1, 3, 7, 14, 30];
+  const P = {
+    xp: () => get('xp', 0),
+    addXp: (n) => put('xp', get('xp', 0) + Math.max(0, Math.round(n))),
+    goal: () => get('goal', 1),
+    days: () => get('days', {}),
+    countToday: () => { const d = P.days(); d[today()] = (d[today()] || 0) + 1; put('days', d); },
+    doneToday: () => P.days()[today()] || 0,
+    streak: () => {
+      const d = P.days(), g = P.goal();
+      let t = today();
+      if ((d[t] || 0) < g) t--;
+      let n = 0;
+      while ((d[t] || 0) >= g) { n++; t--; }
+      return n;
+    },
+    srs: () => get('srs', {}),
+    /** A first answer to an item: a miss puts it in the review list (due now); a right answer in review moves it up a box. */
+    record: (id, ok, inReview) => {
+      const s = P.srs();
+      if (!ok) s[id] = { box: 0, due: inReview ? today() + 1 : today() };
+      else if (s[id]) {
+        const box = s[id].box + 1;
+        if (box >= INTERVALS.length) delete s[id]; else s[id] = { box, due: today() + INTERVALS[box] };
+      }
+      put('srs', s);
+      if (ok) P.addXp(10);
+    },
+    due: () => Object.entries(P.srs()).filter(([id, v]) => v.due <= today() && itemStep(id)).map(([id]) => id),
+  };
+
+  // ---------------------------------------------------------------- compiling on Compiler Explorer
+  const HEADERS = ['iostream', 'string', 'vector', 'memory', 'utility', 'algorithm', 'numeric', 'map', 'set', 'unordered_map', 'unordered_set',
+    'optional', 'variant', 'functional', 'string_view', 'array', 'type_traits', 'cstring', 'climits', 'cstdint', 'stdexcept', 'limits',
+    'list', 'deque', 'span', 'tuple', 'sstream', 'iterator', 'thread', 'mutex', 'atomic', 'future', 'concepts', 'chrono',
+    'condition_variable', 'shared_mutex', 'exception', 'typeinfo', 'initializer_list', 'cmath', 'cassert', 'cstdlib', 'cstdio', 'iomanip', 'queue', 'stack', 'bitset', 'regex']
+    .map((h) => '#include <' + h + '>');
+  const COMPILER = 'g132';
+  const FLAGS = '-std=c++20 -O1 -pthread';
+  const stripAnsi = (s) => s.replace(/\x1b\[[0-9;]*[mK]/g, '');
+  /** Compiles and runs a snippet: common headers are added, and a main() around it when it has none. */
+  async function compileRun(src) {
+    const hasMain = /\bint\s+main\s*\(/.test(src);
+    const text = HEADERS.join('\n') + '\n' + (hasMain ? src : 'int main() {\n' + src + '\n}') + '\n';
+    const offset = HEADERS.length + (hasMain ? 0 : 1);
+    const r = await fetch('https://godbolt.org/api/compiler/' + COMPILER + '/compile', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ source: text, lang: 'c++', options: { userArguments: FLAGS, executeParameters: { args: [], stdin: '' },
+        compilerOptions: { executorRequest: true }, filters: { execute: true }, tools: [], libraries: [] }, allowStoreCodeDebug: false }),
+    });
+    if (!r.ok) throw new Error('Compiler Explorer answered ' + r.status);
+    const j = await r.json();
+    const lines = (a) => (a || []).map((x) => stripAnsi(x.text));
+    const fixLines = (s) => s.replace(/(?:<source>|example\.cpp|\/app\/example\.cpp):(\d+)(:\d+)?/g, (m, l, c) => 'main.cpp:' + Math.max(1, l - offset) + (c || ''));
+    const build = j.buildResult || j;
+    const built = build.code === 0;
+    return {
+      built, timedOut: !!j.timedOut, exit: j.code,
+      errors: built ? [] : lines(build.stderr).map(fixLines).filter((l) => !/^In file included|^\s*$/.test(l)).slice(0, 18),
+      stdout: built ? lines(j.stdout).join('\n') : '', stderr: built ? lines(j.stderr).join('\n') : '',
+    };
+  }
 
   // ---------------------------------------------------------------- the workspace
   root.innerHTML = '<div class="ide">' +
     '<aside class="ide-tree" aria-label="Courses"></aside>' +
-    '<section class="ide-main"><div class="ide-tabs"></div><div class="ide-editor" tabindex="-1"></div>' +
-    '<div class="ide-term"><div class="ph">Terminal<span class="r"></span></div><pre aria-live="polite"></pre></div></section>' +
+    '<section class="ide-main"><div class="ide-tabs"><div class="tabs-l"></div><div class="tabs-r"></div></div><div class="ide-editor" tabindex="-1"></div>' +
+    '<div class="ide-term"><div class="ph"><button type="button" class="ptab on" data-p="term">Terminal</button><button type="button" class="ptab" data-p="probs">Problems <span class="badge"></span></button>' +
+    '<span class="r"></span></div><pre aria-live="polite"></pre><div class="probs" hidden></div></div></section>' +
     '<aside class="ide-side"><div class="ph"></div><div class="body"></div><div class="foot"></div></aside>' +
     '<footer class="ide-status"></footer></div>';
   const $ = (s) => root.querySelector(s);
-  const U = { tree: $('.ide-tree'), tabs: $('.ide-tabs'), ed: $('.ide-editor'), term: $('.ide-term pre'), termR: $('.ide-term .r'),
-    sideH: $('.ide-side .ph'), sideB: $('.ide-side .body'), sideF: $('.ide-side .foot'), status: $('.ide-status') };
+  const U = { tree: $('.ide-tree'), tabsL: $('.tabs-l'), tabsR: $('.tabs-r'), ed: $('.ide-editor'), term: $('.ide-term pre'), probs: $('.ide-term .probs'),
+    termR: $('.ide-term .r'), sideH: $('.ide-side .ph'), sideB: $('.ide-side .body'), sideF: $('.ide-side .foot'), status: $('.ide-status') };
   const fitHeight = () => { const h = document.querySelector('header.top'); document.body.style.setProperty('--hdr', (h ? h.offsetHeight : 0) + 'px'); };
   fitHeight();
   window.addEventListener('resize', fitHeight);
 
+  // the bottom panel: terminal or problems
+  function panel(which) {
+    root.querySelectorAll('.ptab').forEach((b) => b.classList.toggle('on', b.dataset.p === which));
+    U.term.hidden = which !== 'term';
+    U.probs.hidden = which !== 'probs';
+    if (which === 'probs') drawProblems();
+  }
+  root.querySelectorAll('.ptab').forEach((b) => b.addEventListener('click', () => panel(b.dataset.p)));
+  function drawProblems() {
+    const s = P.srs();
+    const ids = Object.keys(s).filter((id) => itemStep(id)).sort((a, b) => s[a].due - s[b].due);
+    const t = today();
+    U.probs.innerHTML = ids.length ? (P.due().length ? '<div class="prow head"><a href="#review">Review the ' + P.due().length + ' due now</a></div>' : '') + ids.map((id) => {
+      const st = itemStep(id), n = nodeOfItem.get(id);
+      const text = st.q ? st.q.prompt + (st.q.code ? ' ' + st.q.code.split('\n')[0] : '') : st.f ? st.f.prompt : st.b ? st.b.prompt : 'Puzzle';
+      const d = s[id].due - t;
+      return '<a class="prow" href="#review=' + encodeURIComponent(id) + '"><span class="ic' + (d <= 0 ? ' due' : '') + '">' + (d <= 0 ? '&#9679;' : '&#9675;') + '</span>' +
+        '<span class="pt">' + esc(text.replace(/`/g, '').replace(/\*\*/g, '').slice(0, 110)) + '</span><span class="pl">' + esc(n ? n.title : '') + '</span>' +
+        '<span class="pd">' + (d <= 0 ? 'due' : 'in ' + d + (d === 1 ? ' day' : ' days')) + '</span></a>';
+    }).join('') : '<div class="prow empty">No problems. Questions you miss land here and come back after 1, 3, 7, 14 and 30 days.</div>';
+  }
+  function badge() { const n = P.due().length; const b = $('.ptab .badge'); b.textContent = n || ''; b.hidden = !n; }
+
+  // keys: Ctrl+Enter runs; other keys go to the current view
   let keyHandler = null;
+  let runner = null;            // the current Run action, or null
   document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { if (runner) { e.preventDefault(); runner(); } return; }
     if (!keyHandler || e.ctrlKey || e.metaKey || e.altKey) return;
-    const typing = e.target.matches && e.target.matches('input[type="text"], textarea, select');
+    if (e.target.matches && e.target.matches('textarea')) return;
+    const typing = e.target.matches && e.target.matches('input[type="text"], select');
     if (typing && e.key !== 'Enter') return;
     keyHandler(e);
   });
 
   function tabs(name, crumb) {
-    U.tabs.innerHTML = '<span class="tab on">' + esc(name) + '</span>' + (crumb ? '<span class="crumb">' + crumb + '</span>' : '');
+    U.tabsL.innerHTML = '<span class="tab on">' + esc(name) + '</span>' + (crumb ? '<span class="crumb">' + crumb + '</span>' : '');
+    U.tabsR.innerHTML = '';
+    U.tabsR.onclick = null;
+    runner = null;
   }
   function side(title, body, foot) {
     U.sideH.innerHTML = title;
     U.sideB.innerHTML = body || '';
     U.sideF.innerHTML = foot || '';
+    U.sideF.onclick = null;
     U.sideB.scrollTop = 0;
   }
-  function status(left, right) { U.status.innerHTML = '<span>' + left + '</span><span class="grow"></span><span>' + (right || '') + '</span>'; }
+  function status(left, right) {
+    const st = P.streak(), g = P.goal(), dt = P.doneToday();
+    U.status.innerHTML = '<span>' + left + '</span><span class="grow"></span><span>' + (right || '') + '</span>' +
+      '<span class="prog" title="Streak, lessons today against your daily goal, and XP">' + (st ? '&#9650; ' + st + (st === 1 ? ' day' : ' days') : 'No streak') +
+      ' &middot; ' + Math.min(dt, 99) + '/' + g + ' today &middot; ' + P.xp() + ' XP</span>';
+    badge();
+  }
   const PROMPT = '<span class="prompt">$</span> ';
-  function term(html, label) { U.term.innerHTML = html == null ? PROMPT + '<span class="cursor"></span>' : html; U.termR.textContent = label || ''; }
-  const run = (out) => PROMPT + 'g++ -std=c++20 main.cpp &amp;&amp; ./main\n' + (out === '' ? '' : esc(out) + '\n') + PROMPT + '<span class="cursor"></span>';
+  const CURSOR = PROMPT + '<span class="cursor"></span>';
+  function term(html, label) { U.term.innerHTML = html == null ? CURSOR : html; U.termR.textContent = label || ''; panel('term'); }
+  const run = (out) => PROMPT + 'g++ ' + FLAGS + ' main.cpp &amp;&amp; ./main\n' + (out === '' ? '' : esc(out) + '\n') + CURSOR;
+  const ceText = PROMPT + 'g++ ' + FLAGS + ' main.cpp\n<span class="err">main.cpp: error: the program does not compile</span>\n' + CURSOR;
 
-  /** Code with line numbers. opts: cur (debugger line, 0-based), chg (Set of changed lines), edit {line, value}, slot (line). */
+  /** Shows a real compile and run in the terminal. */
+  function showRun(res) {
+    let h = PROMPT + 'g++ ' + FLAGS + ' main.cpp' + (res.built ? ' &amp;&amp; ./main' : '') + '\n';
+    if (!res.built) h += '<span class="err">' + esc(res.errors.join('\n') || 'compilation failed') + '</span>\n';
+    else {
+      if (res.stdout) h += esc(res.stdout) + '\n';
+      if (res.stderr) h += '<span class="err">' + esc(res.stderr) + '</span>\n';
+      if (res.timedOut) h += '<span class="err">stopped: it ran too long</span>\n';
+      else if (res.exit) h += '<span class="dim">exit code ' + res.exit + '</span>\n';
+    }
+    term(h + CURSOR, 'g++ 13.2 on Compiler Explorer');
+  }
+  async function runSource(src) {
+    term(PROMPT + 'g++ ' + FLAGS + ' main.cpp &amp;&amp; ./main\n<span class="dim">compiling on Compiler Explorer...</span>', 'running');
+    try { const res = await compileRun(src); showRun(res); return res; }
+    catch (e) { term(PROMPT + 'g++ main.cpp\n<span class="err">Could not reach Compiler Explorer. Running code needs a network connection.</span>\n' + CURSOR, 'offline'); return null; }
+  }
+
+  /** Code with line numbers. opts: cur (debugger line, 0-based), chg (Set of changed lines), edit {line}, slot (line). */
   function codeView(src, opts) {
     const o = opts || {};
     return '<div class="code-view">' + src.split('\n').map((l, k) => {
@@ -84,12 +209,57 @@
     }).join('') + '</div>';
   }
 
+  /** A plain-text editor with line numbers; Tab indents. Calls onChange(text). */
+  function codeEditor(src, onChange) {
+    U.ed.innerHTML = '<div class="code-edit"><pre class="g" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code"></textarea></div>';
+    const ta = U.ed.querySelector('textarea'), g = U.ed.querySelector('.g');
+    const nums = () => { const n = ta.value.split('\n').length; g.textContent = Array.from({ length: n }, (_, k) => k + 1).join('\n'); ta.rows = n + 2; };
+    ta.value = src;
+    nums();
+    ta.addEventListener('input', () => { nums(); if (onChange) onChange(ta.value); });
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const a = ta.selectionStart; ta.setRangeText('    ', a, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
+    });
+    return ta;
+  }
+
+  /**
+   * Run and Edit buttons in the tab bar for code shown in the editor. allowed() says whether they work yet
+   * (after the question is answered, so running never gives the answer away).
+   */
+  function codeTools(src, { allowed, view, editable = true }) {
+    let text = src, editing = false;
+    U.tabsR.innerHTML = (editable ? '<button type="button" class="tbtn" data-t="edit">Edit</button>' : '') +
+      '<button type="button" class="tbtn go" data-t="run">&#9654; Run</button>';
+    const sync = () => {
+      const ok = allowed();
+      U.tabsR.querySelectorAll('.tbtn').forEach((b) => { b.disabled = !ok; b.title = ok ? (b.dataset.t === 'run' ? 'Compile and run on Compiler Explorer (Ctrl+Enter)' : 'Edit this code, then run it') : 'Answer first'; });
+    };
+    runner = () => { if (allowed()) runSource(text); };
+    U.tabsR.onclick = (e) => {
+      const b = e.target.closest('.tbtn');
+      const t = b && b.dataset.t;
+      if (!t || !allowed()) return;
+      if (t === 'run') runSource(text);
+      else if (t === 'edit') {
+        editing = !editing;
+        b.textContent = editing ? 'Done' : 'Edit';
+        if (editing) codeEditor(text, (v) => { text = v; }).focus(); else view(text);
+      }
+    };
+    sync();
+    return { sync, text: () => text };
+  }
+
   /** The course tree, with the course of [nodeId] opened and that lesson selected. */
   function tree(nodeId, where) {
     const d = done();
     const cur = nodeId ? courseOf(nodeId) : null;
+    const due = P.due().length;
     U.tree.innerHTML = '<div class="ph">Explorer</div>' +
       '<a class="top-link' + (where === 'home' ? ' on' : '') + '" href="#"><span class="ic">&#8962;</span><span class="n">Welcome</span></a>' +
+      '<a class="top-link' + (where === 'review' ? ' on' : '') + '" href="#review"><span class="ic">&#8635;</span><span class="n">Review</span>' + (due ? '<span class="cnt">' + due + '</span>' : '') + '</a>' +
+      '<a class="top-link' + (where === 'play' ? ' on' : '') + '" href="#play"><span class="ic">&#9654;</span><span class="n">Playground</span></a>' +
       '<a class="top-link' + (where === 'endless' ? ' on' : '') + '" href="#endless=all"><span class="ic">&#8734;</span><span class="n">Endless practice</span></a>' +
       A.courses.map((c) => {
         const nodes = courseNodes(c);
@@ -112,12 +282,15 @@
   // ---------------------------------------------------------------- routing
   function route() {
     keyHandler = null;
+    runner = null;
     const h = decodeURIComponent(location.hash.slice(1));
     const i = h.indexOf('=');
     const k = i < 0 ? h : h.slice(0, i), v = i < 0 ? '' : h.slice(i + 1);
     U.ed.scrollTop = 0;
     if (k === 'course' && A.courses.some((c) => c.id === v)) courseView(v);
     else if (k === 'lesson' && nodeById.has(v)) lessonView(v);
+    else if (k === 'review') reviewView(v);
+    else if (k === 'play') playView();
     else if (k === 'endless') endlessView(v || 'all');
     else homeView();
   }
@@ -129,24 +302,33 @@
     const scopes = ['all', ...new Set(A.families.map((f) => f.course))];
     const scopeName = (s) => s === 'all' ? 'All topics' : (A.courses.find((c) => c.id === s) || { title: s }).title;
     const nLessons = allNodes.length, nDone = allNodes.filter((n) => d.has(n.id)).length;
+    const due = P.due().length;
     tree(null, 'home');
     tabs('Welcome');
-    U.ed.innerHTML = '<div class="md"><h1>C++ Quiz courses</h1><p class="sub">The app\'s courses at your desk. Every code answer here was compiled and run with g++.</p>' +
+    U.ed.innerHTML = '<div class="md"><h1>C++ Quiz courses</h1><p class="sub">The app\'s courses at your desk. Every code answer here was compiled and run with g++, and you can run any example yourself.</p>' +
+      (due ? '<p><a class="btn2" href="#review" style="text-decoration:none">Review ' + due + ' question' + (due === 1 ? '' : 's') + ' due today</a></p>' : '') +
       '<h2>Courses</h2><div class="grid">' + A.courses.map((c) => {
         const nodes = courseNodes(c);
         const n = nodes.filter((x) => d.has(x.id)).length;
         return '<a class="item" href="#course=' + encodeURIComponent(c.id) + '"><b>' + esc(c.title) + '</b><span>' + esc(c.blurb) + '</span>' +
           '<div class="bar"><i style="width:' + (nodes.length ? 100 * n / nodes.length : 0) + '%"></i></div></a>';
       }).join('') + '</div>' +
+      '<h2>Daily goal</h2><p>Lessons or reviews a day that keep your streak going.</p><div class="row2" id="ac-goal">' + [1, 2, 3].map((g) =>
+        '<button type="button" class="btn2' + (P.goal() === g ? '' : ' ghost') + '" data-g="' + g + '">' + g + ' a day</button>').join('') + '</div>' +
       '<h2>Endless practice</h2><p>One program, small changes: each question differs from the last in one detail. Three lives; a streak multiplies the points.</p>' +
       '<div class="row2"><select id="ac-scope" aria-label="Topics">' + scopes.map((s) => '<option value="' + esc(s) + '">' + esc(scopeName(s)) + '</option>').join('') + '</select>' +
       '<button class="btn2" id="ac-endless" type="button">Start a run</button><span class="note" id="ac-best"></span></div>' +
-      '<h2>Progress from the app</h2><p>In the app: Profile, Back up progress to a file. Load it here to mark the same lessons as done.</p>' +
-      '<div class="row2"><input type="file" id="ac-import" accept=".json,application/json"><span class="note" id="ac-msg"></span></div></div>';
-    side('Keyboard', '<div class="say"><p><b>Enter</b> check, continue<br><b>1</b> to <b>4</b> pick an answer<br><b>F10</b> or <b>&rarr;</b> step over in a step-through<br>' +
-      '<b>Shift+F10</b> or <b>&larr;</b> step back<br><b>Backspace</b> remove the last tile</p><p>Lessons open from the tree on the left. Nothing is locked.</p></div>');
-    term(PROMPT + 'g++ -std=c++20 courses/*.cpp\n' + A.courses.length + ' courses, ' + nLessons + ' lessons, ' + A.families.length + ' endless families\n' + PROMPT + '<span class="cursor"></span>');
+      '<h2>Progress with the app</h2><p><b>From the phone:</b> in the app, Profile, Back up progress to a file, then load that file here.</p>' +
+      '<div class="row2"><input type="file" id="ac-import" accept=".json,application/json"><span class="note" id="ac-msg"></span></div>' +
+      '<p><b>To the phone:</b> save a file with your lessons from here and the phone\'s, then restore it in the app. Restoring replaces the app\'s progress, so load your latest phone backup here first.</p>' +
+      '<div class="row2"><button class="btn2 ghost" id="ac-export" type="button">Save a backup for the app</button><span class="note">' +
+      (get('appBackup', null) ? 'Includes the phone backup you loaded.' : 'No phone backup loaded yet: the file will hold only your lessons from here.') + '</span></div></div>';
+    side('Keyboard', '<div class="say"><p><b>Enter</b> check, continue<br><b>1</b> to <b>4</b> pick an answer<br><b>Ctrl+Enter</b> run the code<br><b>F10</b> or <b>&rarr;</b> step over in a step-through<br>' +
+      '<b>Shift+F10</b> or <b>&larr;</b> step back<br><b>Backspace</b> remove the last tile</p><p>Lessons open from the tree on the left. Nothing is locked. ' +
+      'Questions you miss go to <b>Problems</b> under the editor and come back for review.</p></div>');
+    term(PROMPT + 'g++ ' + FLAGS + ' courses/*.cpp\n' + A.courses.length + ' courses, ' + nLessons + ' lessons, ' + A.families.length + ' endless families\n' + CURSOR);
     status('C++ Quiz', nDone + ' of ' + nLessons + ' lessons done');
+    document.getElementById('ac-goal').addEventListener('click', (e) => { const g = +e.target.dataset.g; if (g) { put('goal', g); homeView(); } });
     const sel = document.getElementById('ac-scope');
     const best = () => { document.getElementById('ac-best').textContent = 'Best score: ' + get('best:' + sel.value, 0); };
     sel.addEventListener('change', best); best();
@@ -162,10 +344,34 @@
         const dd = done();
         set.v.forEach((id) => { if (nodeById.has(id)) dd.add(id); });
         put('done', Array.from(dd));
+        put('appBackup', j);
         msg.textContent = set.v.length + ' lessons imported.';
         setTimeout(homeView, 900);
       }).catch((err) => { msg.textContent = 'Could not read it: ' + err.message; });
     });
+    document.getElementById('ac-export').addEventListener('click', exportForApp);
+  }
+
+  /** A backup the app can restore: the loaded phone backup (if any) with this browser's lessons and misses added. */
+  function exportForApp() {
+    const base = get('appBackup', null) || { app: 'cppquiz', version: 1, prefs: { cppquiz: {
+      onboarded: { t: 'b', v: true }, placementDone: { t: 'b', v: true }, ids2: { t: 'b', v: true } } } };
+    const out = JSON.parse(JSON.stringify(base));
+    out.prefs = out.prefs || {};
+    const pc = out.prefs.cppquiz = out.prefs.cppquiz || {};
+    const was = new Set(pc.completed ? pc.completed.v : []);
+    done().forEach((id) => was.add(id));
+    pc.completed = { t: 'set', v: Array.from(was) };
+    const missed = new Set(pc.missed ? pc.missed.v : []);
+    Object.keys(P.srs()).forEach((id) => missed.add(id));
+    pc.missed = { t: 'set', v: Array.from(missed) };
+    const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cppquiz-progress.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
   // ---------------------------------------------------------------- course overview
@@ -192,6 +398,30 @@
     keyHandler = (e) => { if (e.key === 'Enter' && next) go('lesson=' + next.id); };
   }
 
+  // ---------------------------------------------------------------- playground
+  const PLAY_START = '#include <iostream>\n\nstruct Animal {\n    virtual void speak() const { std::cout << "...\\n"; }\n    virtual ~Animal() = default;\n};\n\n' +
+    'struct Dog : Animal {\n    void speak() const override { std::cout << "Woof\\n"; }\n};\n\nint main() {\n    Dog d;\n    const Animal& a = d;\n    a.speak();\n}\n';
+  function playView() {
+    tree(null, 'play');
+    tabs('playground.cpp', 'playground');
+    let text = get('play', PLAY_START);
+    const ta = codeEditor(text, (v) => { text = v; put('play', v); });
+    U.tabsR.innerHTML = '<button type="button" class="tbtn go" title="Compile and run on Compiler Explorer (Ctrl+Enter)">&#9654; Run</button>';
+    U.tabsR.onclick = (e) => { if (e.target.closest('.tbtn')) runSource(text); };
+    runner = () => runSource(text);
+    side('Playground', '<div class="say"><p>Write any C++ and press <b>Run</b> or <b>Ctrl+Enter</b>. It compiles with g++ 13.2 (' + esc(FLAGS) + ') on Compiler Explorer, so it needs a network connection.</p>' +
+      '<p>Your code is saved in this browser. Common headers are added for you, so <code>#include</code> lines are optional.</p></div>',
+      '<button class="btn2 ghost" type="button" data-a="reset">Reset</button><span class="grow"></span><button class="btn2" type="button" data-a="run">Run</button>');
+    U.sideF.onclick = (e) => {
+      const a = e.target.dataset && e.target.dataset.a;
+      if (a === 'run') runSource(text);
+      else if (a === 'reset') { text = PLAY_START; put('play', text); ta.value = text; ta.dispatchEvent(new Event('input')); }
+    };
+    term();
+    status('Playground', 'Ctrl+Enter to run');
+    setTimeout(() => ta.focus(), 30);
+  }
+
   // ---------------------------------------------------------------- lesson steps
   function itemStep(id) {
     if (id.startsWith('pz:')) return pById.has(id.slice(3)) ? { kind: 'puzzle', id, p: pById.get(id.slice(3)) } : null;
@@ -208,14 +438,64 @@
   function lessonView(nodeId) {
     const node = nodeById.get(nodeId);
     const course = courseOf(nodeId);
-    const steps = stepsOf(node);
-    const results = new Map();
-    let retried = false, i = 0;
     tree(nodeId);
-    const crumb = (course ? esc(course.title) + ' &rsaquo; ' : '') + esc(node.title);
+    session(stepsOf(node), {
+      crumb: (course ? esc(course.title) + ' &rsaquo; ' : '') + esc(node.title),
+      finish: (scored, crumb) => {
+        markDone(nodeId);
+        P.countToday();
+        tree(nodeId);
+        const right = scored.filter(Boolean).length;
+        const list = course ? courseNodes(course) : [];
+        const nxt = list[list.findIndex((n) => n.id === nodeId) + 1];
+        tabs('Lesson complete', crumb);
+        U.ed.innerHTML = '<div class="md center"><p class="note">Lesson complete</p><div class="big">' + (scored.length ? right + ' / ' + scored.length : '&#10003;') + '</div>' +
+          '<p class="note">' + (scored.length ? 'right on the first try' : '') + (scored.length > right ? ' &middot; the others are in Problems for review' : '') + '</p></div>';
+        side('Done', '<div class="say"><p><b>' + esc(node.title) + '</b> is marked as done.</p>' + (nxt ? '<p>Next: <b>' + esc(nxt.title) + '</b></p>' : '<p>That was the last lesson of the course.</p>') + '</div>',
+          '<a class="btn2 ghost" href="#course=' + encodeURIComponent(course ? course.id : '') + '" style="text-decoration:none">Course</a><span class="grow"></span>' +
+          (nxt ? '<a class="btn2" href="#lesson=' + encodeURIComponent(nxt.id) + '" style="text-decoration:none">Next lesson</a>' : ''));
+        term(PROMPT + 'echo "' + esc(node.title) + ': done"\n' + esc(node.title) + ': done\n' + CURSOR);
+        status(crumb, 'Complete');
+        keyHandler = (e) => { if (e.key === 'Enter' && nxt) go('lesson=' + nxt.id); };
+      },
+    });
+  }
+
+  function reviewView(one) {
+    const ids = one ? [one] : P.due();
+    tree(null, 'review');
+    if (!ids.length || !itemStep(ids[0])) {
+      tabs('Review', 'review');
+      U.ed.innerHTML = '<div class="md center"><p class="note">Review</p><div class="big">0</div><p class="note">Nothing is due. Missed questions come back here after 1, 3, 7, 14 and 30 days.</p></div>';
+      side('Review', '<div class="say"><p>All caught up.</p></div>', '<span class="grow"></span><a class="btn2" href="#" style="text-decoration:none">Welcome</a>');
+      term();
+      status('Review', 'nothing due');
+      return;
+    }
+    session(shuffle(ids).map(itemStep).filter(Boolean), {
+      crumb: 'review', review: true, noRetry: true,
+      finish: (scored, crumb) => {
+        P.countToday();
+        tree(null, 'review');
+        const right = scored.filter(Boolean).length;
+        tabs('Review complete', crumb);
+        U.ed.innerHTML = '<div class="md center"><p class="note">Review complete</p><div class="big">' + right + ' / ' + scored.length + '</div>' +
+          '<p class="note">Right answers come back later and later; misses come back tomorrow.</p></div>';
+        side('Done', '<div class="say"><p>' + (P.due().length ? P.due().length + ' more due.' : 'Nothing else is due today.') + '</p></div>',
+          '<span class="grow"></span><a class="btn2" href="#" style="text-decoration:none">Welcome</a>');
+        term();
+        status('Review', 'Complete');
+      },
+    });
+  }
+
+  /** Runs steps one by one. Missed items come back once at the end (not in review), and go to the review list. */
+  function session(steps, meta) {
+    const results = new Map();
+    let retried = !!meta.noRetry, i = 0;
     const ctx = {
-      crumb,
-      status: (extra) => status(crumb, (extra ? extra + ' &middot; ' : '') + 'Step ' + Math.min(i + 1, steps.length) + ' of ' + steps.length),
+      crumb: meta.crumb,
+      status: (extra) => status(meta.crumb, (extra ? extra + ' &middot; ' : '') + 'Step ' + Math.min(i + 1, steps.length) + ' of ' + steps.length),
     };
     function next() {
       i++;
@@ -223,72 +503,71 @@
         retried = true;
         steps.filter((s) => s.id && results.get(s.id) === false && s.kind !== 'puzzle').forEach((s) => steps.push(Object.assign({}, s, { retry: true })));
       }
-      if (i >= steps.length) finish(); else show();
+      if (i >= steps.length) meta.finish([...results.values()], meta.crumb); else show();
     }
-    function result(step, firstTry) { if (!step.retry && step.id) results.set(step.id, firstTry); }
+    function result(step, firstTry) {
+      if (step.retry || !step.id || results.has(step.id)) return;
+      results.set(step.id, firstTry);
+      P.record(step.id, firstTry, meta.review);
+      badge();
+    }
     function show() {
       const s = steps[i];
       U.ed.scrollTop = 0;
       term();
       ({ explain: explainStep, trace: traceStep, quiz: quizStep, build: buildStep, fix: fixStep, puzzle: puzzleStep })[s.kind](s, ctx, (ok) => result(s, ok), next);
     }
-    function finish() {
-      markDone(nodeId);
-      tree(nodeId);
-      const scored = [...results.values()];
-      const right = scored.filter(Boolean).length;
-      const list = course ? courseNodes(course) : [];
-      const nxt = list[list.findIndex((n) => n.id === nodeId) + 1];
-      tabs('Lesson complete', crumb);
-      U.ed.innerHTML = '<div class="md center"><p class="note">Lesson complete</p><div class="big">' + (scored.length ? right + ' / ' + scored.length : '&#10003;') + '</div>' +
-        '<p class="note">' + (scored.length ? 'right on the first try' : '') + '</p></div>';
-      side('Done', '<div class="say"><p><b>' + esc(node.title) + '</b> is marked as done.</p>' + (nxt ? '<p>Next: <b>' + esc(nxt.title) + '</b></p>' : '<p>That was the last lesson of the course.</p>') + '</div>',
-        '<a class="btn2 ghost" href="#course=' + encodeURIComponent(course ? course.id : '') + '" style="text-decoration:none">Course</a><span class="grow"></span>' +
-        (nxt ? '<a class="btn2" href="#lesson=' + encodeURIComponent(nxt.id) + '" style="text-decoration:none">Next lesson</a>' : ''));
-      term(PROMPT + 'echo "' + esc(node.title) + ': done"\n' + esc(node.title) + ': done\n' + PROMPT + '<span class="cursor"></span>');
-      status(crumb, 'Complete');
-      keyHandler = (e) => { if (e.key === 'Enter' && nxt) go('lesson=' + nxt.id); };
-    }
     show();
   }
 
   function explainStep(s, ctx, _r, next) {
     tabs('README.md', ctx.crumb);
-    U.ed.innerHTML = '<div class="md">' + para(s.text) + (s.code ? figure(s.code) : '') + '</div>';
-    side('Explanation', '<div class="say"><p>Read the note in the editor, then continue.</p></div>',
+    U.ed.innerHTML = '<div class="md">' + para(s.text) + (s.code ? '<figure class="code"><pre><code>' + highlight(s.code) + '</code></pre></figure>' : '') + '</div>';
+    if (s.code) codeTools(s.code, { allowed: () => true, view: (t) => { U.ed.innerHTML = codeView(t); } });
+    side('Explanation', '<div class="say"><p>Read the note in the editor, then continue.' + (s.code ? ' Press <b>Run</b> to try the example.' : '') + '</p></div>',
       '<span class="k">Enter</span><span class="grow"></span><button class="btn2" type="button">Continue</button>');
     U.sideF.querySelector('.btn2').addEventListener('click', next);
     ctx.status('Reading');
     keyHandler = (e) => { if (e.key === 'Enter') { e.preventDefault(); next(); } };
   }
 
-  /** The shared answer flow in the side panel: Check, then right (Continue) or wrong (Try again / Show the answer). */
-  function answerFlow({ check, reveal, reset, why, retry, onRight }, onResult, next) {
+  /**
+   * The shared answer flow in the side panel: Check, then right (Continue) or wrong (Try again / Show the answer).
+   * check() returns true, false, null (nothing to check yet) or a promise of { ok, note }.
+   */
+  function answerFlow({ check, reveal, reset, why, retry, onDone }, onResult, next) {
     const fb = document.createElement('div');
     U.sideB.appendChild(fb);
-    let tries = 0, over = false, wrongNow = false;
-    const setFoot = (html, k) => { U.sideF.innerHTML = '<span class="k">' + (k || 'Enter') + '</span><span class="grow"></span>' + html; };
+    let tries = 0, over = false, wrongNow = false, busy = false;
+    const setFoot = (html, k) => { U.sideF.innerHTML = '<span class="k">' + (k == null ? 'Enter' : k) + '</span><span class="grow"></span>' + html; };
     setFoot('<button class="btn2" type="button" data-a="check">Check</button>');
-    function finishWith(ok, label) {
+    function finishWith(ok, label, extra) {
       over = true;
       fb.className = 'fb ' + (ok ? 'ok' : 'no');
-      fb.innerHTML = '<b class="' + (ok ? 'ok' : 'no') + '">' + label + '</b> ' + why();
+      fb.innerHTML = '<b class="' + (ok ? 'ok' : 'no') + '">' + label + '</b> ' + (extra || '') + why();
       setFoot('<button class="btn2" type="button" data-a="next">Continue</button>');
-      if (onRight) onRight();
+      if (onDone) onDone(ok);
       fb.scrollIntoView({ block: 'nearest' });
     }
-    function doCheck() {
-      if (over) { next(); return; }
-      if (wrongNow) return;
-      const ok = check();
-      if (ok === null) return;
-      if (ok) { onResult(tries === 0); finishWith(true, retry ? 'Got it this time.' : 'Correct.'); }
+    function settle(ok, extra) {
+      if (ok) { onResult(tries === 0); finishWith(true, retry ? 'Got it this time.' : 'Correct.', extra); }
       else {
         tries++; wrongNow = true;
         fb.className = 'fb no';
-        fb.innerHTML = '<b class="no">Not quite.</b> Have another look, or show the answer.';
+        fb.innerHTML = '<b class="no">Not quite.</b> ' + (extra || 'Have another look, or show the answer.');
         setFoot('<button class="btn2 ghost" type="button" data-a="reveal">Show the answer</button><button class="btn2" type="button" data-a="retry">Try again</button>', '');
       }
+    }
+    function doCheck() {
+      if (over) { next(); return; }
+      if (wrongNow || busy) return;
+      const res = check();
+      if (res === null) return;
+      if (res && typeof res.then === 'function') {
+        busy = true;
+        setFoot('<button class="btn2" type="button" disabled>Compiling...</button>', '');
+        res.then((r) => { busy = false; settle(r.ok, r.note); }, () => { busy = false; settle(false); });
+      } else settle(res);
     }
     U.sideF.onclick = (e) => {
       const a = e.target.dataset && e.target.dataset.a;
@@ -302,7 +581,7 @@
   function quizStep(s, ctx, onResult, next) {
     const q = s.q;
     const order = shuffle(q.options.map((t, k) => ({ t, k })));
-    let pick = -1;
+    let pick = -1, tools = null;
     tabs(q.code ? 'main.cpp' : 'question.md', ctx.crumb);
     U.ed.innerHTML = q.code ? codeView(q.code) : '<div class="md"><p>' + fmt(q.prompt) + '</p></div>';
     side((s.retry ? 'One more try &middot; ' : '') + esc(KIND[q.type] || 'Question'),
@@ -310,11 +589,6 @@
         (q.type === 'OUTPUT' && !/\s/.test(o.t.trim()) ? '<code>' + esc(o.t) + '</code>' : fmt(o.t)) + '</span></button>').join('') + '</div>');
     const opts = [...U.sideB.querySelectorAll('.opt')];
     const right = order.findIndex((o) => o.k === q.answer);
-    const showRun = () => {
-      const t = q.options[q.answer];
-      if (q.type === 'OUTPUT' && !/compile|undefined|unspecified/i.test(t)) term(run(t), 'output');
-      else if (/does not compile|compile error/i.test(t)) term(PROMPT + 'g++ -std=c++20 main.cpp\n<span class="err">main.cpp: error: the program does not compile</span>\n' + PROMPT + '<span class="cursor"></span>', 'build');
-    };
     const flow = answerFlow({
       check: () => {
         if (pick < 0) return null;
@@ -326,8 +600,15 @@
       },
       reset: () => { if (pick >= 0) { opts[pick].classList.remove('wrong'); opts[pick].classList.add('out'); opts[pick].disabled = true; } pick = -1; },
       reveal: () => { opts.forEach((b, k) => { b.disabled = true; if (k === right) b.classList.add('right'); }); },
-      why: () => fmt(q.explanation), retry: s.retry, onRight: showRun,
+      why: () => fmt(q.explanation), retry: s.retry,
+      onDone: () => {
+        const t = q.options[q.answer];
+        if (q.type === 'OUTPUT' && !/compile|undefined|unspecified/i.test(t)) term(run(t), 'output');
+        else if (/does not compile|compile error/i.test(t)) term(ceText, 'build');
+        if (tools) tools.sync();
+      },
     }, onResult, next);
+    if (q.code) tools = codeTools(q.code, { allowed: () => flow.isOver(), view: (t) => { U.ed.innerHTML = codeView(t); } });
     const choose = (k) => { if (flow.isOver() || !opts[k] || opts[k].disabled) return; pick = k; opts.forEach((b, j) => b.classList.toggle('sel', j === k)); };
     opts.forEach((b, k) => b.addEventListener('click', () => choose(k)));
     ctx.status('1 to ' + opts.length + ' to answer');
@@ -376,20 +657,41 @@
     return out;
   }
 
+  /** Fix the code: a known answer is right at once; anything else is compiled and run, and right when it prints the expected output. */
   function fixStep(s, ctx, onResult, next) {
     const f = s.f;
-    const start = f.code.split('\n')[f.line].trim();
+    const lines = f.code.split('\n');
+    const start = lines[f.line].trim();
+    const indent = lines[f.line].match(/^\s*/)[0];
     tabs('main.cpp', ctx.crumb);
     U.ed.innerHTML = codeView(f.code, { edit: { line: f.line } });
     const inp = U.ed.querySelector('input');
     inp.value = start;
-    side((s.retry ? 'One more try &middot; ' : '') + 'Fix the code', '<p class="q">' + fmt(f.prompt) + '</p><p class="kind">Edit line ' + (f.line + 1) + ' in the editor, then press Enter. Spacing does not matter.</p>');
+    const withLine = () => lines.map((l, k) => (k === f.line ? indent + inp.value : l)).join('\n');
+    U.tabsR.innerHTML = '<button type="button" class="tbtn go" title="Compile and run your version (Ctrl+Enter)">&#9654; Run</button>';
+    U.tabsR.onclick = (e) => { if (e.target.closest('.tbtn')) runSource(withLine()); };
+    runner = () => runSource(withLine());
+    side((s.retry ? 'One more try &middot; ' : '') + 'Fix the code', '<p class="q">' + fmt(f.prompt) + '</p><p class="kind">Edit line ' + (f.line + 1) +
+      ' in the editor and press Enter. Any fix that compiles and prints the expected output counts; <b>Run</b> (Ctrl+Enter) tries it first.</p>');
     const flow = answerFlow({
-      check: () => { const ok = f.accept.some((a) => normCode(a) === normCode(inp.value)); inp.className = ok ? 'right' : 'wrong'; inp.readOnly = true; return ok; },
+      check: () => {
+        inp.readOnly = true;
+        if (f.accept.some((a) => normCode(a) === normCode(inp.value))) {
+          inp.className = 'right';
+          if (f.out != null) term(run(f.out), 'output');
+          return true;
+        }
+        if (normCode(inp.value) === normCode(start)) { inp.className = 'wrong'; return false; }
+        return runSource(withLine()).then((res) => {
+          if (!res) { inp.className = 'wrong'; return { ok: false, note: 'Could not compile it (no connection), and it is not one of the known answers.' }; }
+          const ok = res.built && !res.timedOut && f.out != null && res.stdout.trimEnd() === f.out.trimEnd();
+          inp.className = ok ? 'right' : 'wrong';
+          return { ok, note: ok ? 'Your fix works: it compiles and prints the expected output. ' : (res.built ? 'It compiles, but prints something else: see the terminal.' : 'It does not compile: see the terminal.') };
+        });
+      },
       reset: () => { inp.className = ''; inp.readOnly = false; inp.focus(); },
-      reveal: () => { inp.value = f.accept[0]; inp.className = ''; inp.readOnly = true; },
+      reveal: () => { inp.value = f.accept[0]; inp.className = ''; inp.readOnly = true; if (f.out != null) term(run(f.out), 'output'); },
       why: () => fmt(f.explanation), retry: s.retry,
-      onRight: () => { if (f.out != null) term(run(f.out), 'output'); },
     }, onResult, next);
     setTimeout(() => { inp.focus(); inp.setSelectionRange(start.length, start.length); }, 30);
     ctx.status('Ln ' + (f.line + 1));
@@ -401,6 +703,7 @@
   const RESULTS = { OK: 'It prints', CE: 'It does not compile', UD: 'Undefined behavior', US: 'Unspecified or implementation-defined' };
   function puzzleStep(s, ctx, onResult, next) {
     const p = s.p;
+    let tools = null;
     tabs('puzzle-' + p.id + '.cpp', ctx.crumb);
     U.ed.innerHTML = codeView(p.code);
     side('Challenge &middot; CppQuiz #' + p.id, '<p class="q">According to the C++ standard, what does this program do?</p><div class="modes">' + Object.keys(RESULTS).map((r) =>
@@ -416,12 +719,14 @@
       reset: () => { out.focus(); },
       reveal: () => { U.sideB.querySelectorAll('.modes input').forEach((x) => { x.disabled = true; }); },
       why: () => answerText() + mdLite(supText(p.explanation)), retry: s.retry,
-      onRight: () => {
+      onDone: () => {
         if (p.result === 'OK') term(run(p.answer), 'output');
-        else if (p.result === 'CE') term(PROMPT + 'g++ -std=c++20 main.cpp\n<span class="err">error: the program is ill-formed</span>\n' + PROMPT + '<span class="cursor"></span>', 'build');
-        else term(PROMPT + './main\n<span class="err">' + esc(RESULTS[p.result]) + ': no output you can rely on</span>\n' + PROMPT + '<span class="cursor"></span>', 'output');
+        else if (p.result === 'CE') term(PROMPT + 'g++ ' + FLAGS + ' main.cpp\n<span class="err">error: the program is ill-formed</span>\n' + CURSOR, 'build');
+        else term(PROMPT + './main\n<span class="err">' + esc(RESULTS[p.result]) + ': no output you can rely on</span>\n' + CURSOR, 'output');
+        if (tools) tools.sync();
       },
     }, onResult, next);
+    tools = codeTools(p.code, { allowed: () => flow.isOver(), view: (t) => { U.ed.innerHTML = codeView(t); } });
     setTimeout(() => out.focus(), 30);
     ctx.status('CppQuiz difficulty ' + p.difficulty);
     keyHandler = (e) => { if (e.key === 'Enter') { e.preventDefault(); flow.doCheck(); } };
@@ -438,6 +743,9 @@
     }));
     let k = 0, typing = null;
     tabs('main.cpp', ctx.crumb);
+    U.tabsR.innerHTML = '<button type="button" class="tbtn go" title="Compile and run the whole program (Ctrl+Enter)">&#9654; Run</button>';
+    U.tabsR.onclick = (e) => { if (e.target.closest('.tbtn')) { clearInterval(typing); runSource(t.code); } };
+    runner = () => { clearInterval(typing); runSource(t.code); };
     side('Debug &middot; watch', '<p class="q">' + fmt(t.title) + '</p><div class="say"></div>' + (groups.length ? '<div class="watch"></div>' : ''),
       '<span class="k">F10 / &rarr;</span><span class="grow"></span><button class="btn2 ghost" type="button" data-a="back">Step back</button><button class="btn2" type="button" data-a="next">Step over</button>');
     const say = U.sideB.querySelector('.say');
@@ -598,7 +906,9 @@
       const pl = v.prevCode ? v.prevCode.split('\n') : null;
       const chg = new Set(pl ? v.code.split('\n').map((l, j) => (pl[j] !== l ? j : -1)).filter((j) => j >= 0) : []);
       tabs('endless-' + count + '.cpp', 'endless &rsaquo; ' + esc(v.fam.f.topic));
-      U.ed.innerHTML = codeView(v.code, { chg });
+      const view = (t) => { U.ed.innerHTML = codeView(t, t === v.code ? { chg } : {}); };
+      view(v.code);
+      const tools = codeTools(v.code, { allowed: () => answered, view });
       side('Endless &middot; #' + count, '<p class="q">' + fmt(v.fam.f.question) + '</p>' + (v.prevCode ? '<p class="kind">Marked lines changed since the last question from this program.</p>' : '') +
         '<div class="opts">' + v.options.map((o, k) => '<button class="opt" type="button"><span class="k">' + (k + 1) + '</span><span>' +
           (o === '!CE' ? 'It does not compile' : '<code>' + esc(showOutput(o)) + '</code>') + '</span></button>').join('') + '</div><div></div>',
@@ -614,6 +924,7 @@
         if (answered) { if (lives <= 0) over(); else question(); return; }
         if (pick < 0) return;
         answered = true;
+        tools.sync();
         const ok = v.options[pick] === v.answer;
         opts.forEach((b, k) => { b.disabled = true; b.classList.remove('sel'); if (v.options[k] === v.answer) b.classList.add('right'); });
         let gained = 0;
@@ -624,8 +935,7 @@
         fb.className = 'fb ' + (ok ? 'ok' : 'no');
         fb.innerHTML = '<b class="' + (ok ? 'ok">Correct. +' + gained : 'no">Not this time.') + '</b>' + what + '<p>' + fmt(v.fam.explain(v.set)) + '</p>';
         fb.scrollIntoView({ block: 'nearest' });
-        if (v.answer === '!CE') term(PROMPT + 'g++ -std=c++20 main.cpp\n<span class="err">main.cpp: error: the program does not compile</span>\n' + PROMPT + '<span class="cursor"></span>', 'build');
-        else term(run(v.answer), 'output');
+        if (v.answer === '!CE') term(ceText, 'build'); else term(run(v.answer), 'output');
         btn.textContent = lives <= 0 ? 'See your score' : 'Next';
       }
       U.sideF.onclick = (e) => { const a = e.target.dataset && e.target.dataset.a; if (a === 'go') submit(); else if (a === 'stop') over(); };
@@ -639,9 +949,10 @@
       const best = get('best:' + scope, 0);
       const record = score > best;
       if (record) put('best:' + scope, score);
+      P.addXp(score / 10);
       tabs('results', 'endless');
       U.ed.innerHTML = '<div class="md center"><p class="note">' + (record ? 'New high score' : 'Run over') + '</p><div class="big">' + score + '</div><p class="note">' +
-        count + ' questions &middot; best ' + Math.max(best, score) + '</p></div>';
+        count + ' questions &middot; best ' + Math.max(best, score) + ' &middot; +' + Math.round(score / 10) + ' XP</p></div>';
       side('Endless', '<div class="say"><p>' + (record ? 'A new personal best.' : 'Your best is ' + best + '.') + '</p></div>',
         '<a class="btn2 ghost" href="#" style="text-decoration:none">Welcome</a><span class="grow"></span><button class="btn2" type="button" data-a="again">Play again</button>');
       U.sideF.onclick = (e) => { if (e.target.dataset && e.target.dataset.a === 'again') endlessView(scope); };

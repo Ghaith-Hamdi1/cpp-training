@@ -173,5 +173,41 @@ body[data-kind="courses"] main.solo { max-width: none; padding: 0; margin: 0; }
   .ide-side { border-left: 0; border-top: 1px solid var(--i-bd); }
 }
 
+/* tab bar: tabs and breadcrumb on the left, Edit and Run on the right */
+.ide-tabs .tabs-l { display: flex; flex: 1; min-width: 0; }
+.ide-tabs .tabs-r { display: flex; align-items: center; gap: 6px; padding: 0 8px; }
+.ide .tbtn { border: 1px solid var(--i-bd); background: transparent; color: var(--i-fg); padding: 2px 10px; border-radius: 2px; cursor: pointer; font-size: 12.5px; white-space: nowrap; }
+.ide .tbtn:hover:not(:disabled) { background: var(--i-line); }
+.ide .tbtn.go { border-color: transparent; background: #388a34; color: #fff; }
+.ide .tbtn.go:hover:not(:disabled) { background: #43a33e; }
+.ide .tbtn:disabled { opacity: 0.4; cursor: default; }
+
+/* bottom panel: Terminal and Problems tabs */
+.ide .ptab { background: none; border: 0; border-bottom: 1px solid transparent; color: var(--i-dim); font: 700 11px var(--sans); letter-spacing: 0.06em; text-transform: uppercase; padding: 0 2px 2px; cursor: pointer; }
+.ide .ptab.on { color: var(--i-fg); border-bottom-color: var(--i-acc); }
+.ide .ptab .badge { display: inline-block; min-width: 16px; padding: 0 5px; margin-left: 4px; border-radius: 8px; background: var(--i-acc); color: #fff; font-size: 10px; letter-spacing: 0; text-align: center; }
+.ide .ptab .badge[hidden] { display: none; }
+.ide-term .dim { color: var(--i-dim); }
+.ide-term .probs { flex: 1; overflow: auto; padding: 2px 0 6px; }
+.ide-term .probs[hidden] { display: none; }
+.ide-term pre[hidden] { display: none; }
+.prow { display: flex; align-items: center; gap: 10px; padding: 2px 14px; color: var(--i-fg); text-decoration: none; font-size: 12.5px; white-space: nowrap; }
+.prow:hover { background: var(--i-line); }
+.prow .ic { color: var(--i-dim); width: 12px; font-size: 10px; }
+.prow .ic.due { color: var(--i-bad); }
+.prow .pt { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.prow .pl, .prow .pd { color: var(--i-dim); }
+.prow.head a { font-weight: 600; }
+.prow.empty { color: var(--i-dim); white-space: normal; }
+
+/* the plain code editor (Edit, Playground) */
+.code-edit { display: flex; min-height: 100%; font: 14px/1.6 var(--mono); padding: 10px 0 0; }
+.code-edit .g { flex: none; width: 58px; padding: 0 14px 0 0; margin: 0; text-align: right; color: var(--i-gut); background: none; border: 0; font: inherit; user-select: none; overflow: hidden; white-space: pre; }
+.code-edit textarea { flex: 1; resize: none; border: 0; outline: none; background: transparent; color: var(--i-fg); font: inherit; padding: 0 24px 24px 0; margin: 0; white-space: pre; overflow-wrap: normal; overflow-x: auto; tab-size: 4; min-height: 100%; }
+
+/* explorer counters and status-bar progress */
+.ide-tree a .cnt { background: var(--i-acc); color: #fff; border-radius: 8px; padding: 0 6px; font-size: 10.5px; }
+.ide-status .prog { margin-left: 14px; opacity: 0.95; }
+
 /* last, so no font shorthand above resets it: C++ is read symbol by symbol, no << or -> ligatures */
 .ide, .ide *, body[data-kind="courses"] code, body[data-kind="courses"] pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
