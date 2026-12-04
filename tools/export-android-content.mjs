@@ -129,7 +129,7 @@ for (const course of authored) {
           if (!(line >= 0 && line < st.code.length)) problems.push(`${id}: fix line ${st.line} is outside the code`);
           if (!st.accept || !st.accept.length) problems.push(`${id}: fix needs accepted answers`);
           if (!st.why) problems.push(`${id}: no explanation`);
-          fixes.push({ id, topic: les.title, prompt: st.q, code: st.code.join(NL), line, accept: st.accept, explanation: st.why, ...(st.hint ? { hint: st.hint } : {}) });
+          fixes.push({ id, topic: les.title, prompt: st.q, code: st.code.join(NL), line, accept: st.accept, out: st.out, explanation: st.why, ...(st.hint ? { hint: st.hint } : {}) });
           steps.push({ item: id }); items.push(id);
         } else if (st.t === 'trace') {
           steps.push({ trace: traceOf(st, id, problems) });

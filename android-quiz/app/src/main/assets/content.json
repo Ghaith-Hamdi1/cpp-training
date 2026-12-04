@@ -8051,6 +8051,7 @@
     "double avg = 1.0 * total / parts;",
     "double avg = total * 1.0 / parts;"
    ],
+   "out": "3.5",
    "explanation": "`total / parts` divides two ints, which truncates to 3 **before** the result is stored in a double. Convert one operand first: `static_cast<double>(total) / parts`.",
    "hint": "The division happens before the assignment."
   },
@@ -8063,6 +8064,7 @@
    "accept": [
     "void exchange(int& a, int& b) {"
    ],
+   "out": "21",
    "explanation": "`a` was a copy, so writing to it never reached `x`. Both parameters must be references: `void exchange(int& a, int& b)`.",
    "hint": "Which parameter is still a copy?"
   },
@@ -8078,6 +8080,7 @@
     "void show(std::string s) { std::cout << s; }",
     "void show(std::string_view s) { std::cout << s; }"
    ],
+   "out": "hi",
    "explanation": "`\"hi\"` becomes a temporary `std::string`, and a temporary cannot bind to a non-const `std::string&`. Take `const std::string&` (or `std::string_view`).",
    "hint": "A temporary cannot bind to a non-const reference."
   },
@@ -8090,6 +8093,7 @@
    "accept": [
     "int get() const { return n; }"
    ],
+   "out": "3",
    "explanation": "Through a `const Counter&` only `const` member functions can be called. `get` changes nothing, so mark it `const`.",
    "hint": "What does a member function need to be callable on a const object?"
   },
@@ -8102,6 +8106,7 @@
    "accept": [
     "virtual ~Base() { std::cout << \"~Base \"; }"
    ],
+   "out": "~Derived ~Base ",
    "explanation": "Without a virtual destructor, `delete p` only knows the static type `Base` (and is undefined behavior). `virtual ~Base()` makes the deletion find `~Derived` first.",
    "hint": "Destruction through a base pointer needs dynamic dispatch too."
   },
@@ -8117,6 +8122,7 @@
     "run(Meters{ 2.5 });",
     "run(static_cast<Meters>(2.5));"
    ],
+   "out": "2.5",
    "explanation": "An `explicit` constructor is not used for implicit conversions, so `2.5` cannot silently become `Meters`. Say it: `run(Meters{2.5})`.",
    "hint": "Construct the Meters yourself."
   },
@@ -8131,6 +8137,7 @@
     "Box(Box const& other) : v(other.v) { std::cout << \"copy \"; }",
     "Box(Box& other) : v(other.v) { std::cout << \"copy \"; }"
    ],
+   "out": "copy 1",
    "explanation": "A copy constructor cannot take its argument by value: passing it would need a copy, which needs the copy constructor. Take `const Box&`.",
    "hint": "How would the argument itself get copied?"
   },
@@ -8147,6 +8154,7 @@
     "return m.contains(k) ? m.at(k) : 0;",
     "return m.count(k) ? m.find(k)->second : 0;"
    ],
+   "out": "4",
    "explanation": "`operator[]` may insert a missing key, so it does not exist on a const map. Use `at` (throws when missing) or `find`.",
    "hint": "Which map lookups never insert?"
   },
@@ -8163,6 +8171,7 @@
     "std::cout << std::accumulate(v.begin(), v.end(), (double)0);",
     "std::cout << std::accumulate(v.begin(), v.end(), 0.0f);"
    ],
+   "out": "2",
    "explanation": "The initial value `0` makes the running total an `int`, truncating after every step (0 + 0.5 is 0, then 0 + 1.5 is 1). Start from `0.0`.",
    "hint": "What type is the running total?"
   },
@@ -8175,6 +8184,7 @@
    "accept": [
     "typename T::type x = 7;"
    ],
+   "out": "7",
    "explanation": "Inside a template, `T::type` is assumed to name a value. `typename` tells the compiler it is a type.",
    "hint": "Tell the compiler that T::type is a type."
   },
@@ -8191,6 +8201,7 @@
     "} catch (const std::runtime_error& e) {",
     "} catch (std::runtime_error& e) {"
    ],
+   "out": "disk full",
    "explanation": "Catching by value copies only the `std::exception` part (slicing), so `what()` gives the base class text. Catch by reference: `const std::exception&`.",
    "hint": "What happens when a derived object is copied into a base?"
   },
@@ -8203,6 +8214,7 @@
    "accept": [
     "W(W&&) noexcept { std::cout << 'm'; }"
    ],
+   "out": "m",
    "explanation": "When a vector reallocates it only moves elements whose move constructor is `noexcept`; otherwise it copies to keep the strong exception guarantee.",
    "hint": "What does the vector need to be promised?"
   },
@@ -8219,6 +8231,7 @@
     "std::unique_ptr<int> b(std::move(a));",
     "std::unique_ptr<int> b{std::move(a)};"
    ],
+   "out": "15",
    "explanation": "`unique_ptr` cannot be copied: there can only be one owner. `std::move(a)` transfers ownership and leaves `a` empty.",
    "hint": "Ownership can be moved, not copied."
   },
@@ -8231,6 +8244,7 @@
    "accept": [
     "std::weak_ptr<Node> other;"
    ],
+   "out": "bye bye ",
    "explanation": "Each node owns the other, so neither count ever reaches zero: a cycle leaks. A `weak_ptr` back edge does not own, so both are freed.",
    "hint": "Break the ownership cycle."
   },
@@ -8273,6 +8287,7 @@
     "std::scoped_lock lock{m};",
     "std::scoped_lock lk{m};"
    ],
+   "out": "200000",
    "explanation": "`std::lock_guard<std::mutex>(m);` does not lock `m`: it declares a new variable named `m`, which does not compile. A guard needs a name: `std::lock_guard<std::mutex> lock(m);`.",
    "hint": "The guard needs its own name."
   }
