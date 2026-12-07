@@ -1,6 +1,6 @@
 [
   {
-    "id": "remove-erase", "course": "library", "topic": "Removing from a vector", "difficulty": 2,
+    "id": "remove-erase", "course": "library", "section": "s-cont", "topic": "Removing from a vector", "difficulty": 2,
     "switches": [
       { "name": "op", "label": "how elements are removed", "values": [
         { "v": "std::remove(v.begin(), v.end(), 2);", "say": "std::remove is called without erase, so the size cannot change" },
@@ -18,7 +18,7 @@
     "explain": "Algorithms like std::remove only shift the kept elements forward and return the new logical end; the vector's size changes only when erase (or std::erase / std::erase_if) actually removes the tail."
   },
   {
-    "id": "accumulate-init", "course": "library", "topic": "std::accumulate", "difficulty": 2,
+    "id": "accumulate-init", "course": "library", "section": "s-cont", "topic": "std::accumulate", "difficulty": 2,
     "switches": [
       { "name": "init", "label": "the initial value", "values": [
         { "v": "0", "say": "the initial value 0 is an int, so every partial sum is an int" },
@@ -35,7 +35,7 @@
     "explain": "std::accumulate's result type is the type of the initial value. With an int, each step computes in double and then truncates back to int, so fractions are lost along the way."
   },
   {
-    "id": "unique-adjacent", "course": "library", "topic": "std::unique", "difficulty": 2,
+    "id": "unique-adjacent", "course": "library", "section": "s-cont", "topic": "std::unique", "difficulty": 2,
     "switches": [
       { "name": "prep", "label": "whether the data is sorted first", "values": [
         { "v": "", "say": "the data is not sorted first" },
@@ -51,7 +51,7 @@
     "explain": "std::unique only collapses runs of adjacent equal elements and returns the new logical end. Sort first to remove every duplicate."
   },
   {
-    "id": "bounds", "course": "library", "topic": "Binary search", "difficulty": 2,
+    "id": "bounds", "course": "library", "section": "s-cont", "topic": "Binary search", "difficulty": 2,
     "switches": [
       { "name": "fn", "label": "the algorithm", "values": [
         { "v": "std::lower_bound", "say": "lower_bound finds the first element not less than the key" },
@@ -69,7 +69,7 @@
     "explain": "On a sorted range, lower_bound and upper_bound bracket all elements equal to the key, and give the insertion point when there are none. find returns end() (index 5 here) when nothing matches."
   },
   {
-    "id": "set-kinds", "course": "library", "topic": "Sets", "difficulty": 1,
+    "id": "set-kinds", "course": "library", "section": "s-cont", "topic": "Sets", "difficulty": 1,
     "switches": [
       { "name": "cont", "label": "the container", "values": [
         { "v": "std::set<int>", "say": "a std::set keeps unique keys in ascending order" },
@@ -85,7 +85,7 @@
     "explain": "A set ignores a key it already has; a multiset stores it again. begin() is the first element in the comparator's order: the smallest with the default less, the largest with greater."
   },
   {
-    "id": "map-insert", "course": "library", "topic": "Inserting into a map", "difficulty": 2,
+    "id": "map-insert", "course": "library", "section": "s-cont", "topic": "Inserting into a map", "difficulty": 2,
     "switches": [
       { "name": "op", "label": "the insertion", "values": [
         { "v": "m.insert({K, 'b'});", "say": "insert, which does nothing when the key exists" },
@@ -103,7 +103,7 @@
     "explain": "insert, emplace and try_emplace never overwrite an existing key; operator[] and insert_or_assign do. A new key always grows the map."
   },
   {
-    "id": "deduce", "course": "library", "topic": "Template argument deduction", "difficulty": 3,
+    "id": "deduce", "course": "library", "section": "s-gen", "topic": "Template argument deduction", "difficulty": 3,
     "question": "What does this print? (1 = true)",
     "switches": [
       { "name": "param", "label": "the parameter type", "values": [
@@ -123,7 +123,7 @@
     "explain": "By value, T is always plain int. With T&, const is kept in T and an rvalue cannot bind. With T&&, an lvalue makes T an lvalue reference (int& or const int&), and an rvalue makes T plain int."
   },
   {
-    "id": "tmpl-vs-plain", "course": "library", "topic": "Templates vs overloads", "difficulty": 2,
+    "id": "tmpl-vs-plain", "course": "library", "section": "s-gen", "topic": "Templates vs overloads", "difficulty": 2,
     "switches": [
       { "name": "plain", "label": "the non-template overload", "values": [
         { "v": "void f(int) { std::cout << 'i'; }", "say": "the plain overload takes int" },
@@ -142,7 +142,7 @@
     "explain": "The template can always deduce an exact match. The plain function wins only when it is an exact match too (a tie goes to the non-template); any conversion makes the template better."
   },
   {
-    "id": "constexpr-trait", "course": "library", "topic": "if constexpr and type traits", "difficulty": 2,
+    "id": "constexpr-trait", "course": "library", "section": "s-gen", "topic": "if constexpr and type traits", "difficulty": 2,
     "switches": [
       { "name": "trait", "label": "the trait", "values": [
         { "v": "std::is_integral_v", "say": "the test is is_integral, which includes bool and char" },
@@ -163,7 +163,7 @@
     "explain": "bool and char are integral; integral and floating types are arithmetic. A string literal passed by value decays to const char*, a pointer, but nullptr has its own type that is not a pointer."
   },
   {
-    "id": "function-copy", "course": "library", "topic": "Copies of stateful lambdas", "difficulty": 3,
+    "id": "function-copy", "course": "library", "section": "s-call", "topic": "Copies of stateful lambdas", "difficulty": 3,
     "switches": [
       { "name": "hold", "label": "how h holds the lambda", "values": [
         { "v": "auto h = c;", "say": "h is a copy of the lambda, with its own counter" },
@@ -180,7 +180,7 @@
     "explain": "A mutable lambda's state lives in the lambda object. A copy (plain or inside std::function) gets the counter as it was at copy time and then counts on its own; a reference, or std::ref, shares the original."
   },
   {
-    "id": "consteval-use", "course": "library", "topic": "constexpr and consteval", "difficulty": 3,
+    "id": "consteval-use", "course": "library", "section": "s-gen", "topic": "constexpr and consteval", "difficulty": 3,
     "question": "What does this print, or does it not compile?",
     "switches": [
       { "name": "kw", "label": "the function's keyword", "values": [

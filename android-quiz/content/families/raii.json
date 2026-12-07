@@ -1,6 +1,6 @@
 [
   {
-    "id": "raii-unwind", "course": "raii", "topic": "Stack unwinding", "difficulty": 2,
+    "id": "raii-unwind", "course": "raii", "section": "r-exc", "topic": "Stack unwinding", "difficulty": 2,
     "switches": [
       { "name": "first", "label": "what happens after a is made", "values": [
         { "v": "", "say": "nothing happens after a is made" },
@@ -18,7 +18,7 @@
     "explain": "Whether f returns or throws, every fully constructed local is destroyed in reverse order of construction, innermost block first, before the caller continues or the handler runs. Objects never reached are never constructed or destroyed."
   },
   {
-    "id": "catch-order", "course": "raii", "topic": "Choosing a handler", "difficulty": 2,
+    "id": "catch-order", "course": "raii", "section": "r-exc", "topic": "Choosing a handler", "difficulty": 2,
     "switches": [
       { "name": "thrown", "label": "what is thrown", "values": [
         { "v": "std::runtime_error(\"x\")", "say": "a std::runtime_error is thrown" },
@@ -36,7 +36,7 @@
     "explain": "Handlers are tried in order and the first match wins: a base-class handler catches derived exceptions, so it must come last. Catching never converts between arithmetic types, so an int is not caught by long."
   },
   {
-    "id": "unique-reset", "course": "raii", "topic": "unique_ptr ownership", "difficulty": 2,
+    "id": "unique-reset", "course": "raii", "section": "r-res", "topic": "unique_ptr ownership", "difficulty": 2,
     "switches": [
       { "name": "op", "label": "what is done with p", "values": [
         { "v": "p.reset(new R{'b'});", "say": "reset deletes the old object at once and takes the new one" },

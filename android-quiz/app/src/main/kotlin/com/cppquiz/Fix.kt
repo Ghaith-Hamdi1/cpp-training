@@ -78,11 +78,16 @@ internal fun FixStep(id: String, f: FixExercise, retry: Boolean, fx: Fx?, onFini
     var gotIt by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    val quiz = LocalQuiz.current
 
     fun check() {
         keyboard?.hide()
-        if (f.accept.any { normCode(it) == normCode(value.text) }) {
+        val ok = f.accept.any { normCode(it) == normCode(value.text) }
+        quiz?.report(id, value.text.trim(), ok)
+        if (ok) {
             fx?.play(Sfx.CORRECT); gotIt = true; phase = Phase.DONE; onFinished(tries == 0)
+        } else if (quiz != null) {
+            fx?.play(Sfx.WRONG); gotIt = false; phase = Phase.DONE; onFinished(false)
         } else {
             fx?.play(Sfx.WRONG); tries++; phase = Phase.WRONG
         }

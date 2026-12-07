@@ -70,6 +70,8 @@ data class FamilySwitch(val name: String, val label: String, val values: List<Sw
 /** One program with switches. [results] maps "i.j.k" switch choices to the real output, or "!CE". */
 class Family(
     val id: String, val course: String, val topic: String, val difficulty: Int, val question: String,
+    /** The course section (quiz topic) this family belongs to. */
+    val section: String,
     val body: List<String>, val main: List<String>, val switches: List<FamilySwitch>,
     val names: Map<String, List<String>>, val explain: String, val results: Map<String, String>,
 ) {
@@ -116,6 +118,7 @@ object Families {
             val res = o.getJSONObject("results")
             Family(
                 o.getString("id"), o.getString("course"), o.getString("topic"), o.getInt("difficulty"), o.getString("question"),
+                o.optString("section"),
                 o.getJSONArray("body").let { a -> (0 until a.length()).map { a.getString(it) } },
                 o.getJSONArray("main").let { a -> (0 until a.length()).map { a.getString(it) } },
                 (0 until sw.length()).map { sw.getJSONObject(it) }.map { s ->

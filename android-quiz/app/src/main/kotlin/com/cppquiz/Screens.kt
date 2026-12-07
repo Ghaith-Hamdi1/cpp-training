@@ -541,7 +541,7 @@ private fun SettingsRow(icon: ImageVector, label: String, onClick: () -> Unit, c
 
 /** Credit for the CppQuiz.org puzzles (CC BY-SA 4.0) and the fonts (SIL Open Font License). */
 @Composable
-private fun About() {
+internal fun About() {
     val uri = LocalUriHandler.current
     val lic = Content.puzzleLicense
     @Composable
@@ -573,7 +573,7 @@ private fun About() {
 }
 
 @Composable
-private fun ProfileStat(icon: ImageVector, tint: Color, value: String, label: String, modifier: Modifier) {
+internal fun ProfileStat(icon: ImageVector, tint: Color, value: String, label: String, modifier: Modifier) {
     Raised(modifier, shape = RoundedCornerShape(18.dp)) {
         Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, null, tint = tint, modifier = Modifier.size(34.dp))
@@ -587,12 +587,14 @@ private fun ProfileStat(icon: ImageVector, tint: Color, value: String, label: St
 // ---------------------------------------------------------------- bottom navigation
 
 @Composable
-fun BottomNav(tab: Int, onTab: (Int) -> Unit) {
-    val items = listOf(
+fun BottomNav(
+    tab: Int, onTab: (Int) -> Unit,
+    items: List<Triple<ImageVector, ImageVector, String>> = listOf(
         Triple(Icons.Rounded.School, Icons.Outlined.School, "Learn"),
         Triple(Icons.Rounded.Bolt, Icons.Outlined.Bolt, "Practice"),
         Triple(Icons.Rounded.AccountCircle, Icons.Outlined.AccountCircle, "Profile"),
-    )
+    ),
+) {
     Row(Modifier.fillMaxWidth().background(C.Bar).padding(top = 10.dp, bottom = 8.dp)) {
         items.forEachIndexed { i, (on, off, label) ->
             val sel = i == tab
@@ -613,7 +615,7 @@ fun BottomNav(tab: Int, onTab: (Int) -> Unit) {
 
 /** Switch and time for the daily reminder; asks for the notification permission when it is needed. */
 @Composable
-private fun ReminderCard() {
+internal fun ReminderCard() {
     val ctx = LocalContext.current
     var on by remember { mutableStateOf(Reminder.enabled(ctx) && Reminder.canNotify(ctx)) }
     var hour by remember { mutableStateOf(Reminder.hour(ctx)) }
@@ -694,7 +696,7 @@ private fun SwitchRow(icon: ImageVector, label: String, on: Boolean, onChange: (
 
 /** Sound effects and vibration switches. */
 @Composable
-private fun SoundCard() {
+internal fun SoundCard() {
     val fx = LocalFx.current ?: return
     Raised(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {

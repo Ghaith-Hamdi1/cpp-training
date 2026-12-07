@@ -135,22 +135,17 @@ fun formatWait(ms: Long): String {
 
 /** First launch: level, daily goal and reminder. Calls [onDone] with true when the placement check should run. */
 @Composable
-fun Onboarding(store: Store, onDone: (placement: Boolean) -> Unit) {
+fun Onboarding(store: Store, onDone: () -> Unit) {
     val ctx = LocalContext.current
     var page by remember { mutableIntStateOf(0) }
-    var level by remember { mutableIntStateOf(-1) }
-    var goal by remember { mutableIntStateOf(1) }
+    var goal by remember { mutableIntStateOf(10) }
     var hour by remember { mutableIntStateOf(-2) }
 
     fun finish() {
-        store.chooseGoal(goal)
-        val course = if (level == 1) "classes" else "fundamentals"
-        Content.currentCourse = course
-        CourseChoice.save(ctx, course)
+        QuizPrefs.setGoal(ctx, goal)
         store.finishOnboarding()
-        // the level was answered here, so the placement card on the path is not needed unless asked for
-        if (level != 2) store.setPlacementDone()
-        onDone(level == 2)
+        store.setPlacementDone()
+        onDone()
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         Reminder.save(ctx, granted, hour)
@@ -171,7 +166,7 @@ fun Onboarding(store: Store, onDone: (placement: Boolean) -> Unit) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = C.Dim, modifier = Modifier.size(44.dp).clickable { page-- }.padding(8.dp))
             } else Spacer(Modifier.width(44.dp))
             Spacer(Modifier.width(8.dp))
-            Box(Modifier.weight(1f)) { ProgressPill(page / 3f, height = 8.dp) }
+            Box(Modifier.weight(1f)) { ProgressPill(page / 2f, height = 8.dp) }
             Spacer(Modifier.width(52.dp))
         }
         AnimatedContent(
@@ -187,29 +182,21 @@ fun Onboarding(store: Store, onDone: (placement: Boolean) -> Unit) {
                         Spacer(Modifier.height(40.dp))
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { BouncyIn { Mascot(150.dp, Mood.HAPPY) } }
                         Spacer(Modifier.height(30.dp))
-                        Text("Learn how C++ really behaves", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                        Text("Quiz yourself on C++", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            "Short lessons, answers checked by a real compiler, animated walk-throughs, and practice that never asks the same question twice.",
+                            "Pick topics and how many questions. Every answer is recorded, so the app can tell how well you know each topic and what to revise next. Learn the lessons on your computer.",
                             color = C.Dim, fontSize = 17.sp, lineHeight = 25.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                         )
                     }
                     1 -> {
                         Spacer(Modifier.height(18.dp))
-                        Text("How well do you know C++?", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.height(18.dp))
-                        ChoiceCard("New to C++", "Start with the fundamentals", level == 0) { level = 0 }
-                        ChoiceCard("I know the basics", "Start with classes and the object model", level == 1) { level = 1 }
-                        ChoiceCard("I use it every day", "Take a short placement check to skip what you know", level == 2) { level = 2 }
-                    }
-                    2 -> {
-                        Spacer(Modifier.height(18.dp))
                         Text("Pick a daily goal", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-                        Text("Meeting it keeps your streak alive.", color = C.Dim, fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp))
+                        Text("Questions a day. Meeting it keeps your streak alive.", color = C.Dim, fontSize = 16.sp, modifier = Modifier.padding(top = 6.dp))
                         Spacer(Modifier.height(18.dp))
-                        ChoiceCard("Casual", "1 lesson a day", goal == 1) { goal = 1 }
-                        ChoiceCard("Regular", "2 lessons a day", goal == 2) { goal = 2 }
-                        ChoiceCard("Serious", "3 lessons a day", goal == 3) { goal = 3 }
+                        ChoiceCard("Casual", "10 questions a day", goal == 10) { goal = 10 }
+                        ChoiceCard("Regular", "20 questions a day", goal == 20) { goal = 20 }
+                        ChoiceCard("Serious", "30 questions a day", goal == 30) { goal = 30 }
                     }
                     else -> {
                         Spacer(Modifier.height(18.dp))
@@ -225,11 +212,10 @@ fun Onboarding(store: Store, onDone: (placement: Boolean) -> Unit) {
                 Spacer(Modifier.height(20.dp))
             }
         }
-        val ready = when (page) { 1 -> level >= 0; 3 -> hour != -2; else -> true }
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
             Chunky(
-                when (page) { 0 -> "Get started"; 3 -> "Let's go"; else -> "Continue" }, enabled = ready,
-            ) { if (page < 3) page++ else lastStep() }
+                when (page) { 0 -> "Get started"; 2 -> "Let's go"; else -> "Continue" }, enabled = page != 2 || hour != -2,
+            ) { if (page < 2) page++ else lastStep() }
         }
     }
 }
@@ -523,6 +509,9 @@ object Backup {
             }
             files.put(f, o)
         }
+        val logs = JSONObject()
+        QuizLog.files().forEach { (n, text) -> logs.put(n, text) }
+        root.put("files", logs)
         return root.put("prefs", files).toString(1)
     }
 
@@ -547,6 +536,7 @@ object Backup {
             }
             e.commit()
         }
+        root.optJSONObject("files")?.let { o -> QuizLog.restore(o.keys().asSequence().associateWith { o.getString(it) }, c) }
     }
 }
 

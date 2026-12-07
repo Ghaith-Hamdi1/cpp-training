@@ -7394,7 +7394,8 @@
    "id": "c-atomics:6",
    "type": "CONCEPT",
    "topic": "Atomics",
-   "prompt": "In the program above, what changes if both operations use `memory_order_relaxed`?",
+   "prompt": "What changes if both marked operations use `memory_order_relaxed` instead?",
+   "code": "std::atomic<bool> ready{false};\nint data = 0;\nstd::thread t([&] {\n    data = 42;\n    ready.store(true, std::memory_order_release);   // marked\n});\nwhile (!ready.load(std::memory_order_acquire)) {}   // marked\nstd::cout << data;\nt.join();",
    "options": [
     "Reading data becomes a data race: relaxed orders nothing but the flag itself",
     "Nothing, any atomic store publishes earlier writes",

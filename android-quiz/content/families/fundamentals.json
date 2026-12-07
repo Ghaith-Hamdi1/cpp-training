@@ -1,6 +1,6 @@
 [
   {
-    "id": "int-div", "course": "fundamentals", "topic": "Integer division and promotion", "difficulty": 1,
+    "id": "int-div", "course": "fundamentals", "section": "f-expr", "topic": "Integer division and promotion", "difficulty": 1,
     "switches": [
       { "name": "lhs", "label": "the dividend", "values": [
         { "v": "7", "say": "the dividend is the int 7" }, { "v": "-7", "say": "the dividend is the int -7" },
@@ -14,7 +14,7 @@
     "explain": "With two ints, / truncates toward zero and % takes the sign of the dividend. A double operand makes / exact, and % on a double does not compile."
   },
   {
-    "id": "store-type", "course": "fundamentals", "topic": "Where the result goes", "difficulty": 1,
+    "id": "store-type", "course": "fundamentals", "section": "f-expr", "topic": "Where the result goes", "difficulty": 1,
     "switches": [
       { "name": "var", "label": "the variable", "values": [
         { "v": "double r = ", "say": "the result is stored in a double" },
@@ -30,7 +30,7 @@
     "explain": "The type of an expression comes from its operands, evaluated left to right for operators of equal precedence. Storing into a double does not change how the expression was computed; storing into an int truncates."
   },
   {
-    "id": "sign-compare", "course": "fundamentals", "topic": "Signed and unsigned comparisons", "difficulty": 2,
+    "id": "sign-compare", "course": "fundamentals", "section": "f-expr", "topic": "Signed and unsigned comparisons", "difficulty": 2,
     "switches": [
       { "name": "ta", "label": "the type of a", "values": [
         { "v": "int", "say": "a is an int" }, { "v": "long long", "say": "a is a long long" } ] },
@@ -42,7 +42,7 @@
     "explain": "When an int meets an unsigned int, the int converts to unsigned and -1 becomes huge. A long long can hold every unsigned value, so it wins instead; an unsigned short is promoted to int first."
   },
   {
-    "id": "alias", "course": "fundamentals", "topic": "References, pointers and copies", "difficulty": 1,
+    "id": "alias", "course": "fundamentals", "section": "f-ptr", "topic": "References, pointers and copies", "difficulty": 1,
     "switches": [
       { "name": "decl", "label": "how r is declared", "values": [
         { "v": "int& r = a;", "say": "r is a reference to a" },
@@ -56,7 +56,7 @@
     "explain": "A reference, const or not, is just another name for the same object, so it sees later changes. A copy keeps the value it had when it was made."
   },
   {
-    "id": "static-local", "course": "fundamentals", "topic": "Static locals", "difficulty": 1,
+    "id": "static-local", "course": "fundamentals", "section": "f-fn", "topic": "Static locals", "difficulty": 1,
     "switches": [
       { "name": "kind", "label": "storage of n", "values": [
         { "v": "static int n = 0;", "say": "n is a static local" },
@@ -70,7 +70,7 @@
     "explain": "A static local is initialized once and keeps its value between calls. An ordinary local starts again from its initializer on every call."
   },
   {
-    "id": "overload-pick", "course": "fundamentals", "topic": "Overload resolution", "difficulty": 2,
+    "id": "overload-pick", "course": "fundamentals", "section": "f-fn", "topic": "Overload resolution", "difficulty": 2,
     "switches": [
       { "name": "arg", "label": "the argument", "values": [
         { "v": "'x'", "say": "the argument is a char" }, { "v": "2.5f", "say": "the argument is a float" },
@@ -84,7 +84,7 @@
     "explain": "Exact match beats promotion (char, short and bool to int; float to double), which beats any other conversion. Two conversions of the same rank make the call ambiguous, a compile error."
   },
   {
-    "id": "arrays-decay", "course": "fundamentals", "topic": "Arrays and pointer arithmetic", "difficulty": 2,
+    "id": "arrays-decay", "course": "fundamentals", "section": "f-ptr", "topic": "Arrays and pointer arithmetic", "difficulty": 2,
     "switches": [
       { "name": "start", "label": "where p starts", "values": [
         { "v": "int* p = a;", "say": "p starts at a[0]" }, { "v": "int* p = a + 2;", "say": "p starts at a[2]" } ] },

@@ -1,6 +1,6 @@
 [
   {
-    "id": "vector-growth", "course": "modern", "topic": "Moves when a vector grows", "difficulty": 3,
+    "id": "vector-growth", "course": "modern", "section": "m-move", "topic": "Moves when a vector grows", "difficulty": 3,
     "switches": [
       { "name": "nx", "label": "the move constructor", "values": [
         { "v": "noexcept", "say": "the move constructor is noexcept" },
@@ -21,7 +21,7 @@
     "explain": "When a vector reallocates it moves the old elements only if the move constructor is noexcept (std::move_if_noexcept); otherwise it copies them. Pushing a temporary always moves it; pushing a named object copies it; emplace_back constructs in place."
   },
   {
-    "id": "optional-ops", "course": "modern", "topic": "std::optional", "difficulty": 1,
+    "id": "optional-ops", "course": "modern", "section": "m-vocab", "topic": "std::optional", "difficulty": 1,
     "switches": [
       { "name": "init", "label": "the initial state", "values": [
         { "v": "", "say": "o starts empty" },
@@ -39,7 +39,7 @@
     "explain": "An optional holding 0 still has a value. value_or returns the fallback only when the optional is empty, and reset or nullopt empty it."
   },
   {
-    "id": "variant-index", "course": "modern", "topic": "std::variant", "difficulty": 2,
+    "id": "variant-index", "course": "modern", "section": "m-vocab", "topic": "std::variant", "difficulty": 2,
     "switches": [
       { "name": "val", "label": "the initial value", "values": [
         { "v": "1", "say": "the initial value is an int" },
@@ -58,7 +58,7 @@
     "explain": "index() is the position of the active alternative: 0 int, 1 double, 2 string. A converting assignment picks the alternative the value converts to best without narrowing; emplace<N> chooses alternative N explicitly."
   },
   {
-    "id": "auto-forms", "course": "modern", "topic": "auto and decltype(auto)", "difficulty": 3,
+    "id": "auto-forms", "course": "modern", "section": "m-fwd", "topic": "auto and decltype(auto)", "difficulty": 3,
     "question": "What does this print? (const, then reference)",
     "switches": [
       { "name": "form", "label": "the declaration", "values": [
@@ -80,7 +80,7 @@
     "explain": "auto follows template deduction by value, so references and top-level const are dropped. auto& keeps const and cannot bind an rvalue. auto&& becomes an lvalue reference for lvalues and an rvalue reference for rvalues. decltype(auto) takes the declared type of a name, but an expression in parentheses that is an lvalue gives a reference."
   },
   {
-    "id": "weak-expiry", "course": "modern", "topic": "weak_ptr", "difficulty": 2,
+    "id": "weak-expiry", "course": "modern", "section": "m-own", "topic": "weak_ptr", "difficulty": 2,
     "switches": [
       { "name": "keep", "label": "what happens inside the block", "values": [
         { "v": "", "say": "no other shared_ptr is made" },

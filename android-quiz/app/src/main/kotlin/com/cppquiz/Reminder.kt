@@ -55,10 +55,10 @@ object Reminder {
     fun notifyIfNeeded(c: Context) {
         if (!enabled(c) || !canNotify(c)) return
         val p = prefs(c)
-        val goal = p.getInt("goal", 1)
-        val done = if (p.getLong("countDay", -1L) == today()) p.getInt("todayCount", 0) else 0
+        val goal = p.getInt("qGoal", 10)
+        val done = if (p.getLong("qDay", -1L) == today()) p.getInt("qToday", 0) else 0
         if (done >= goal) return
-        val streak = if (p.getLong("lastDay", -1L) >= today() - 1) p.getInt("streak", 0) else 0
+        val left = goal - done
 
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) {
@@ -67,11 +67,8 @@ object Reminder {
         val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(c, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
-            .setContentTitle("Your C++ lesson is waiting")
-            .setContentText(
-                if (streak > 0) "Finish ${goal - done} more today to keep your $streak-day streak."
-                else "Finish ${goal - done} lesson${if (goal - done == 1) "" else "s"} today to start a streak.",
-            )
+            .setContentTitle("Time for a C++ quiz")
+            .setContentText("Answer $left more question${if (left == 1) "" else "s"} today to keep your streak.")
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()

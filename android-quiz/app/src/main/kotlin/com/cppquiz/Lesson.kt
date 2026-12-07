@@ -137,6 +137,13 @@ fun stepFor(id: String, rnd: Random, retry: Boolean = false): Step {
     }
 }
 
+/**
+ * Set during a quiz session: each question gets one try (a wrong answer shows the right one at once, and hints are off),
+ * and every answer is reported with what was given and whether it was right.
+ */
+class QuizSink(val report: (id: String, given: String, ok: Boolean) -> Unit, val shown: (id: String) -> Unit)
+val LocalQuiz = androidx.compose.runtime.staticCompositionLocalOf<QuizSink?> { null }
+
 /** Where an exercise is: being answered, showing the "Almost there" sheet, or finished. */
 internal enum class Phase { ANSWER, WRONG, DONE }
 
@@ -201,6 +208,8 @@ fun LessonRunner(
                 label = "step",
             ) { i ->
                 val step = all[i]
+                val quizSink = LocalQuiz.current
+                LaunchedEffect(i) { quizSink?.shown(step.id) }
                 when (step) {
                     is Step.Info -> InfoStep(step.text, step.code, onContinue = ::next)
                     is Step.Walk -> TraceStep(step.trace, onContinue = ::next)
@@ -477,6 +486,7 @@ internal fun SheetHost(visible: Boolean, content: @Composable () -> Unit) {
 
 @Composable
 private fun QuizStep(rq: RunQ, retry: Boolean, fx: Fx?, onFinished: (Boolean) -> Unit, onNext: () -> Unit) {
+    val quiz = LocalQuiz.current
     var selected by remember { mutableIntStateOf(-1) }
     var out by remember { mutableStateOf(setOf<Int>()) }
     var phase by remember { mutableStateOf(Phase.ANSWER) }
@@ -486,9 +496,12 @@ private fun QuizStep(rq: RunQ, retry: Boolean, fx: Fx?, onFinished: (Boolean) ->
     LaunchedEffect(phase) { if (phase != Phase.ANSWER) { delay(80); scroll.animateScrollTo(scroll.maxValue) } }
 
     fun submit() {
+        quiz?.report(rq.id, rq.options[selected], selected == rq.correct)
         if (selected == rq.correct) {
             fx?.play(Sfx.CORRECT); gotIt = true; phase = Phase.DONE
             onFinished(out.isEmpty() && !hinted)
+        } else if (quiz != null) {
+            fx?.play(Sfx.WRONG); gotIt = false; phase = Phase.DONE; onFinished(false)
         } else {
             fx?.play(Sfx.WRONG)
             val left = rq.options.indices.count { it != selected && it !in out }
@@ -504,6 +517,7 @@ private fun QuizStep(rq: RunQ, retry: Boolean, fx: Fx?, onFinished: (Boolean) ->
                 rq.options.forEachIndexed { i, t ->
                     val mark = when {
                         phase == Phase.DONE && i == rq.correct -> Mark.RIGHT
+                        phase == Phase.DONE && quiz != null && i == selected -> Mark.WRONG
                         phase == Phase.WRONG && i == selected -> Mark.WRONG
                         i in out -> Mark.OUT
                         phase == Phase.ANSWER && i == selected -> Mark.SELECTED
@@ -511,7 +525,7 @@ private fun QuizStep(rq: RunQ, retry: Boolean, fx: Fx?, onFinished: (Boolean) ->
                     }
                     OptionCard(md(t), rq.q.type == QType.OUTPUT, mark, onClick = if (phase == Phase.ANSWER && i !in out) ({ selected = i; fx?.play(Sfx.TAP) }) else null)
                 }
-                if (phase == Phase.ANSWER && !hinted && out.isEmpty() && rq.options.size >= 3) {
+                if (quiz == null && phase == Phase.ANSWER && !hinted && out.isEmpty() && rq.options.size >= 3) {
                     HintLink("Hint: remove two wrong answers") {
                         hinted = true
                         out = rq.options.indices.filter { it != rq.correct }.shuffled().take(2).toSet()
@@ -538,6 +552,7 @@ private fun QuizStep(rq: RunQ, retry: Boolean, fx: Fx?, onFinished: (Boolean) ->
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BuildStep(rb: RunB, retry: Boolean, fx: Fx?, onFinished: (Boolean) -> Unit, onNext: () -> Unit) {
+    val quiz = LocalQuiz.current
     var picked by remember { mutableStateOf(listOf<Int>()) }
     var phase by remember { mutableStateOf(Phase.ANSWER) }
     var tries by remember { mutableIntStateOf(0) }
@@ -548,8 +563,12 @@ private fun BuildStep(rb: RunB, retry: Boolean, fx: Fx?, onFinished: (Boolean) -
     val answerText = rb.b.answer.joinToString(" ").replace(" ;", ";")
 
     fun check() {
-        if (picked.map { rb.tiles[it] } == rb.b.answer) {
+        val ok = picked.map { rb.tiles[it] } == rb.b.answer
+        quiz?.report(rb.id, picked.joinToString(" ") { rb.tiles[it] }, ok)
+        if (ok) {
             fx?.play(Sfx.CORRECT); gotIt = true; phase = Phase.DONE; onFinished(tries == 0 && !hinted)
+        } else if (quiz != null) {
+            fx?.play(Sfx.WRONG); gotIt = false; phase = Phase.DONE; onFinished(false)
         } else {
             fx?.play(Sfx.WRONG); tries++; phase = Phase.WRONG
         }
@@ -595,7 +614,7 @@ private fun BuildStep(rb: RunB, retry: Boolean, fx: Fx?, onFinished: (Boolean) -
                     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         ToolIcon(Icons.Rounded.RestartAlt, "Reset", enabled = picked.isNotEmpty()) { picked = emptyList() }
                         ToolIcon(Icons.AutoMirrored.Outlined.Backspace, "Delete", enabled = picked.isNotEmpty()) { picked = picked.dropLast(1) }
-                        if (!hinted) ToolIcon(Icons.Outlined.Lightbulb, "Hint", enabled = true) { hinted = true }
+                        if (!hinted && quiz == null) ToolIcon(Icons.Outlined.Lightbulb, "Hint", enabled = true) { hinted = true }
                         Spacer(Modifier.weight(1f))
                         val can = picked.isNotEmpty()
                         Raised(
@@ -713,6 +732,7 @@ fun MarkdownBlock(src: String) {
 
 @Composable
 private fun PuzzleView(p: Puzzle, fx: Fx?, onFinished: (Boolean) -> Unit, onNext: () -> Unit) {
+    val quiz = LocalQuiz.current
     var cat by remember { mutableIntStateOf(-1) }
     var text by remember { mutableStateOf("") }
     var hint by remember { mutableStateOf(false) }
@@ -756,7 +776,7 @@ private fun PuzzleView(p: Puzzle, fx: Fx?, onFinished: (Boolean) -> Unit, onNext
                         ),
                     )
                 }
-                if (!done) {
+                if (!done && quiz == null) {
                     if (hint) {
                         Box(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).border(1.5.dp, C.BubbleLine, RoundedCornerShape(14.dp)).padding(14.dp)) {
                             Text("Hint: " + p.hint, color = Color.White, fontSize = 15.sp, lineHeight = 22.sp)
@@ -768,6 +788,7 @@ private fun PuzzleView(p: Puzzle, fx: Fx?, onFinished: (Boolean) -> Unit, onNext
             }
             if (!done) SubmitBar(cat >= 0 && (cat != 0 || text.isNotBlank())) {
                 ok = PUZZLE_RESULTS[cat].first == p.result && (p.result != "OK" || text.trim() == p.answer.trim())
+                quiz?.report(p.id, if (cat == 0) "It prints: " + text.trim() else PUZZLE_RESULTS[cat].second, ok)
                 fx?.play(if (ok) Sfx.CORRECT else Sfx.WRONG)
                 done = true
                 onFinished(ok && !hint)

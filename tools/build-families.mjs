@@ -118,7 +118,7 @@ for (const f of files) {
       console.log(`${fam.id}: ${all.length} variants, ${kept} kept, ${Object.values(result).filter((v) => v === '!CE').length} do not compile`);
     }
     families.push({
-      id: fam.id, course: fam.course, topic: fam.topic, difficulty: fam.difficulty || 1, question: fam.question || 'What does this print?',
+      id: fam.id, course: fam.course, section: fam.section || '', topic: fam.topic, difficulty: fam.difficulty || 1, question: fam.question || 'What does this print?',
       body: fam.body || [], main: fam.main, switches: fam.switches, names: fam.names || {}, explain: fam.explain, results: result,
     });
   }

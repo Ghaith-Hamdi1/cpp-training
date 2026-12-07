@@ -3,6 +3,7 @@
   {
    "id": "dispatch",
    "course": "classes",
+   "section": "c-virtual",
    "topic": "Virtual dispatch",
    "difficulty": 1,
    "question": "What does this print?",
@@ -85,6 +86,7 @@
   {
    "id": "override-sig",
    "course": "classes",
+   "section": "c-virtual",
    "topic": "override and signatures",
    "difficulty": 2,
    "question": "What does this print?",
@@ -172,6 +174,7 @@
   {
    "id": "ctor-virtual",
    "course": "classes",
+   "section": "c-virtual",
    "topic": "Virtual calls in constructors",
    "difficulty": 2,
    "question": "What does this print?",
@@ -249,6 +252,7 @@
   {
    "id": "member-order",
    "course": "classes",
+   "section": "c-build",
    "topic": "Member initialization order",
    "difficulty": 2,
    "question": "What does this print?",
@@ -325,6 +329,7 @@
   {
    "id": "copy-or-assign",
    "course": "classes",
+   "section": "c-copy",
    "topic": "Copy, move or assignment",
    "difficulty": 2,
    "question": "What does this print?",
@@ -412,6 +417,7 @@
   {
    "id": "elision",
    "course": "classes",
+   "section": "c-copy",
    "topic": "Copy elision and return",
    "difficulty": 3,
    "question": "What does this print?",
@@ -476,6 +482,7 @@
   {
    "id": "lifetime-order",
    "course": "classes",
+   "section": "c-build",
    "topic": "Construction and destruction order",
    "difficulty": 2,
    "question": "What does this print?",
@@ -551,6 +558,7 @@
   {
    "id": "slicing-catch",
    "course": "classes",
+   "section": "c-virtual",
    "topic": "Catching exceptions",
    "difficulty": 2,
    "question": "What does this print?",
@@ -620,6 +628,7 @@
   {
    "id": "int-div",
    "course": "fundamentals",
+   "section": "f-expr",
    "topic": "Integer division and promotion",
    "difficulty": 1,
    "question": "What does this print?",
@@ -695,6 +704,7 @@
   {
    "id": "store-type",
    "course": "fundamentals",
+   "section": "f-expr",
    "topic": "Where the result goes",
    "difficulty": 1,
    "question": "What does this print?",
@@ -765,6 +775,7 @@
   {
    "id": "sign-compare",
    "course": "fundamentals",
+   "section": "f-expr",
    "topic": "Signed and unsigned comparisons",
    "difficulty": 2,
    "question": "What does this print?",
@@ -822,6 +833,7 @@
   {
    "id": "alias",
    "course": "fundamentals",
+   "section": "f-ptr",
    "topic": "References, pointers and copies",
    "difficulty": 1,
    "question": "What does this print?",
@@ -880,6 +892,7 @@
   {
    "id": "static-local",
    "course": "fundamentals",
+   "section": "f-fn",
    "topic": "Static locals",
    "difficulty": 1,
    "question": "What does this print?",
@@ -935,6 +948,7 @@
   {
    "id": "overload-pick",
    "course": "fundamentals",
+   "section": "f-fn",
    "topic": "Overload resolution",
    "difficulty": 2,
    "question": "What does this print?",
@@ -998,6 +1012,7 @@
   {
    "id": "arrays-decay",
    "course": "fundamentals",
+   "section": "f-ptr",
    "topic": "Arrays and pointer arithmetic",
    "difficulty": 2,
    "question": "What does this print?",
@@ -1062,6 +1077,7 @@
   {
    "id": "remove-erase",
    "course": "library",
+   "section": "s-cont",
    "topic": "Removing from a vector",
    "difficulty": 2,
    "question": "What does this print?",
@@ -1133,6 +1149,7 @@
   {
    "id": "accumulate-init",
    "course": "library",
+   "section": "s-cont",
    "topic": "std::accumulate",
    "difficulty": 2,
    "question": "What does this print?",
@@ -1197,6 +1214,7 @@
   {
    "id": "unique-adjacent",
    "course": "library",
+   "section": "s-cont",
    "topic": "std::unique",
    "difficulty": 2,
    "question": "What does this print?",
@@ -1255,6 +1273,7 @@
   {
    "id": "bounds",
    "course": "library",
+   "section": "s-cont",
    "topic": "Binary search",
    "difficulty": 2,
    "question": "What does this print?",
@@ -1326,6 +1345,7 @@
   {
    "id": "set-kinds",
    "course": "library",
+   "section": "s-cont",
    "topic": "Sets",
    "difficulty": 1,
    "question": "What does this print?",
@@ -1383,6 +1403,7 @@
   {
    "id": "map-insert",
    "course": "library",
+   "section": "s-cont",
    "topic": "Inserting into a map",
    "difficulty": 2,
    "question": "What does this print?",
@@ -1453,6 +1474,7 @@
   {
    "id": "deduce",
    "course": "library",
+   "section": "s-gen",
    "topic": "Template argument deduction",
    "difficulty": 3,
    "question": "What does this print? (1 = true)",
@@ -1528,6 +1550,7 @@
   {
    "id": "tmpl-vs-plain",
    "course": "library",
+   "section": "s-gen",
    "topic": "Templates vs overloads",
    "difficulty": 2,
    "question": "What does this print?",
@@ -1600,6 +1623,7 @@
   {
    "id": "constexpr-trait",
    "course": "library",
+   "section": "s-gen",
    "topic": "if constexpr and type traits",
    "difficulty": 2,
    "question": "What does this print?",
@@ -1690,6 +1714,7 @@
   {
    "id": "function-copy",
    "course": "library",
+   "section": "s-call",
    "topic": "Copies of stateful lambdas",
    "difficulty": 3,
    "question": "What does this print?",
@@ -1756,6 +1781,7 @@
   {
    "id": "consteval-use",
    "course": "library",
+   "section": "s-gen",
    "topic": "constexpr and consteval",
    "difficulty": 3,
    "question": "What does this print, or does it not compile?",
@@ -1844,6 +1870,7 @@
   {
    "id": "lambda-capture",
    "course": "library",
+   "section": "s-call",
    "topic": "Lambda captures",
    "difficulty": 2,
    "question": "What does this print?",
@@ -1910,6 +1937,7 @@
   {
    "id": "vector-size",
    "course": "library",
+   "section": "s-cont",
    "topic": "vector size and capacity",
    "difficulty": 1,
    "question": "What does this print?",
@@ -1984,6 +2012,7 @@
   {
    "id": "map-access",
    "course": "library",
+   "section": "s-cont",
    "topic": "Looking up a map",
    "difficulty": 2,
    "question": "What does this print?",
@@ -2029,6 +2058,7 @@
   {
    "id": "shared-count",
    "course": "modern",
+   "section": "m-own",
    "topic": "shared_ptr ownership",
    "difficulty": 2,
    "question": "What does this print?",
@@ -2093,6 +2123,7 @@
   {
    "id": "unique-move",
    "course": "modern",
+   "section": "m-own",
    "topic": "unique_ptr transfers",
    "difficulty": 1,
    "question": "What does this print?",
@@ -2138,6 +2169,7 @@
   {
    "id": "value-category",
    "course": "modern",
+   "section": "m-move",
    "topic": "Which overload binds",
    "difficulty": 3,
    "question": "What does this print?",
@@ -2209,6 +2241,7 @@
   {
    "id": "forward-wrap",
    "course": "modern",
+   "section": "m-fwd",
    "topic": "Forwarding references",
    "difficulty": 3,
    "question": "What does this print?",
@@ -2271,6 +2304,7 @@
   {
    "id": "raii-unwind",
    "course": "raii",
+   "section": "r-exc",
    "topic": "Stack unwinding",
    "difficulty": 2,
    "question": "What does this print?",
@@ -2346,6 +2380,7 @@
   {
    "id": "catch-order",
    "course": "raii",
+   "section": "r-exc",
    "topic": "Choosing a handler",
    "difficulty": 2,
    "question": "What does this print?",
@@ -2416,6 +2451,7 @@
   {
    "id": "unique-reset",
    "course": "raii",
+   "section": "r-res",
    "topic": "unique_ptr ownership",
    "difficulty": 2,
    "question": "What does this print?",
@@ -2471,6 +2507,7 @@
   {
    "id": "vector-growth",
    "course": "modern",
+   "section": "m-move",
    "topic": "Moves when a vector grows",
    "difficulty": 3,
    "question": "What does this print?",
@@ -2556,6 +2593,7 @@
   {
    "id": "optional-ops",
    "course": "modern",
+   "section": "m-vocab",
    "topic": "std::optional",
    "difficulty": 1,
    "question": "What does this print?",
@@ -2627,6 +2665,7 @@
   {
    "id": "variant-index",
    "course": "modern",
+   "section": "m-vocab",
    "topic": "std::variant",
    "difficulty": 2,
    "question": "What does this print?",
@@ -2707,6 +2746,7 @@
   {
    "id": "auto-forms",
    "course": "modern",
+   "section": "m-fwd",
    "topic": "auto and decltype(auto)",
    "difficulty": 3,
    "question": "What does this print? (const, then reference)",
@@ -2805,6 +2845,7 @@
   {
    "id": "weak-expiry",
    "course": "modern",
+   "section": "m-own",
    "topic": "weak_ptr",
    "difficulty": 2,
    "question": "What does this print?",
