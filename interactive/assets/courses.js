@@ -827,28 +827,35 @@
   // ---------------------------------------------------------------- endless practice (same rules as the app)
   function family(f) {
     const nameSets = (Object.values(f.names)[0] || [0]).length;
+    // a combo is the switch choices, plus the index of the value set at the end for a family with random values
+    const hasParams = (f.params || []).length > 0 && (f.paramSets || []).length > 0;
+    const keyOf = (combo) => hasParams ? combo.slice(0, -1).join('.') + '#' + combo[combo.length - 1] : combo.join('.');
     const subst = (text, combo, set) => {
       let t = text;
       f.switches.forEach((s, k) => { t = t.split('{{' + s.name + '}}').join(s.values[combo[k]].v); });
+      if (hasParams) { const vs = f.paramSets[combo[combo.length - 1]]; f.params.forEach((p, i) => { t = t.split('{{' + p.name + '}}').join(p.values[vs[i]]); }); }
       Object.entries(f.names).forEach(([key, list]) => { t = t.split('{{' + key + '}}').join(list[set]); });
       return t;
     };
     return {
       f, nameSets,
-      combos: () => Object.keys(f.results).map((k) => k.split('.').map(Number)),
+      combos: () => Object.keys(f.results).map((k) => {
+        const sw = k.split('#')[0].split('.').filter((x) => x !== '').map(Number);
+        return k.includes('#') ? [...sw, Number(k.split('#')[1])] : sw;
+      }),
       code: (combo, set) => {
         const b = subst(f.body.join('\n'), combo, set);
         const m = subst(f.main.join('\n'), combo, set).split('\n').map((l) => '    ' + l.replace(/^ {4}/, '')).join('\n');
         return (b.trim() ? b + '\n\n' : '') + 'int main() {\n' + m + '\n}';
       },
       output: (combo, set) => {
-        const r = f.results[combo.join('.')];
+        const r = f.results[keyOf(combo)];
         if (r == null || r === '!CE') return r;
         let o = r;
         Object.values(f.names).forEach((list) => { o = o.split(list[0]).join('\u0000' + list[set] + '\u0001'); });
         return o.replace(/[\u0000\u0001]/g, '');
       },
-      say: (k, combo, set) => subst(f.switches[k].values[combo[k]].say, combo, set),
+      say: (k, combo, set) => k >= f.switches.length ? 'only the values in the program changed' : subst(f.switches[k].values[combo[k]].say, combo, set),
       explain: (set) => { let e = f.explain; Object.entries(f.names).forEach(([key, list]) => { e = e.split('{{' + key + '}}').join(list[set]); }); return e; },
     };
   }

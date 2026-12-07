@@ -1,0 +1,53 @@
+[
+  {
+    "id": "atomic-rmw", "course": "concurrency", "section": "c-atom", "topic": "Atomic read-modify-write", "difficulty": 2,
+    "switches": [
+      {"name": "op", "label": "the operation", "values": [{"v": "std::cout << a.fetch_add({{B}});", "say": "fetch_add returns the value from before the addition"}, {"v": "std::cout << a.fetch_sub({{B}});", "say": "fetch_sub returns the value from before the subtraction"}, {"v": "std::cout << a.exchange({{B}});", "say": "exchange stores {{B}} and returns the old value"}, {"v": "std::cout << (a += {{B}});", "say": "+= on an atomic returns the new value"}, {"v": "std::cout << a++;", "say": "postfix ++ returns the old value"}, {"v": "std::cout << ++a;", "say": "prefix ++ returns the new value"}, {"v": "int e = {{A}};\n    std::cout << a.compare_exchange_strong(e, {{B}}) << e;", "say": "compare_exchange is given the value a really holds"}, {"v": "int e = {{A}} + 1;\n    std::cout << a.compare_exchange_strong(e, {{B}}) << e;", "say": "compare_exchange is given a value a does not hold"}]}
+    ],
+    "params": [
+      {"name": "A", "values": ["1", "2", "3", "4", "5", "6", "7", "8", "9"]},
+      {"name": "B", "values": ["2", "3", "5", "7"]}
+    ],
+    "main": ["    std::atomic<int> a{{{A}}};", "    {{op}}", "    std::cout << ' ' << a;"],
+    "explain": "fetch_add, fetch_sub, exchange and postfix ++ return the old value; += and prefix ++ return the new one. compare_exchange stores the new value only when a equals expected; when it does not, it returns false and writes a's real value into expected."
+  },
+  {
+    "id": "thread-arg", "course": "concurrency", "section": "c-thr", "topic": "Passing arguments to threads", "difficulty": 2, "question": "What does this print, or does it not compile?",
+    "switches": [
+      {"name": "ptype", "label": "the parameter", "values": [{"v": "int x", "say": "bump takes its argument by value"}, {"v": "int& x", "say": "bump takes a reference"}]},
+      {"name": "arg", "label": "the argument", "values": [{"v": "n", "say": "n is passed as it is"}, {"v": "std::ref(n)", "say": "n is wrapped in std::ref"}]}
+    ],
+    "params": [
+      {"name": "A", "values": ["1", "2", "3", "4", "5", "10"]},
+      {"name": "B", "values": ["1", "2", "5"]}
+    ],
+    "body": ["void bump({{ptype}}) { x += {{B}}; }"],
+    "main": ["    int n = {{A}};", "    std::thread t(bump, {{arg}});", "    t.join();", "    std::cout << n;"],
+    "explain": "std::thread copies every argument into the new thread. A copy cannot bind to int&, so that does not compile; std::ref passes a reference that survives the copy. Given std::ref, a by-value parameter still gets its own copy."
+  },
+  {
+    "id": "call-once", "course": "concurrency", "section": "c-sync", "topic": "Running setup once", "difficulty": 2,
+    "switches": [
+      {"name": "how", "label": "how work() runs init()", "values": [{"v": "static std::once_flag flag;\n    std::call_once(flag, init);", "say": "init runs through std::call_once"}, {"v": "init();", "say": "every thread calls init directly"}, {"v": "static bool done = (init(), true);\n    (void)done;", "say": "init runs in a static local's initializer"}]}
+    ],
+    "params": [
+      {"name": "N", "values": ["2", "3", "4", "5", "8"]},
+      {"name": "S", "values": ["1", "2", "10"]}
+    ],
+    "body": ["std::atomic<int> calls{0};", "void init() { calls += {{S}}; }", "void work() {", "    {{how}}", "}"],
+    "main": ["    std::vector<std::thread> ts;", "    for (int i = 0; i < {{N}}; ++i) ts.emplace_back(work);", "    for (auto& t : ts) t.join();", "    std::cout << calls;"],
+    "explain": "std::call_once and the initializer of a static local both run exactly once, however many threads arrive at the same time. A direct call runs in every thread."
+  },
+  {
+    "id": "promise-get", "course": "concurrency", "section": "c-async", "topic": "Promises and futures", "difficulty": 2,
+    "switches": [
+      {"name": "what", "label": "what the thread does", "values": [{"v": "p.set_value({{A}});", "say": "the thread sets the value {{A}}"}, {"v": "p.set_value({{A}} * 2);", "say": "the thread sets twice {{A}}"}, {"v": "p.set_exception(std::make_exception_ptr(std::runtime_error(\"{{W}}\")));", "say": "the thread stores an exception"}]}
+    ],
+    "params": [
+      {"name": "A", "values": ["3", "7", "21", "42", "100"]},
+      {"name": "W", "values": ["late", "boom", "no data"]}
+    ],
+    "main": ["    std::promise<int> p;", "    auto f = p.get_future();", "    std::thread t([&p] { {{what}} });", "    try { std::cout << f.get(); }", "    catch (const std::exception& e) { std::cout << \"error: \" << e.what(); }", "    t.join();"],
+    "explain": "get() waits for the promise to be satisfied, then returns the value, or rethrows the exception stored with set_exception in the waiting thread."
+  }
+]

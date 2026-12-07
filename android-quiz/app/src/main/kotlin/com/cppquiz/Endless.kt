@@ -66,6 +66,8 @@ import kotlin.random.Random
 
 data class SwitchValue(val v: String, val say: String)
 data class FamilySwitch(val name: String, val label: String, val values: List<SwitchValue>)
+/** Random values: {{name}} takes one of [values]; which ones go together is fixed by the family's value sets. */
+data class FamilyParam(val name: String, val values: List<String>)
 
 /** One program with switches. [results] maps "i.j.k" switch choices to the real output, or "!CE". */
 class Family(
@@ -74,13 +76,25 @@ class Family(
     val section: String,
     val body: List<String>, val main: List<String>, val switches: List<FamilySwitch>,
     val names: Map<String, List<String>>, val explain: String, val results: Map<String, String>,
+    val params: List<FamilyParam> = emptyList(), val paramSets: List<List<Int>> = emptyList(),
 ) {
+    /**
+     * A combo is the switch choices and, for a family with random values, the index of its value set as one more
+     * position at the end: so "only the values changed" is a neighbour like any other.
+     */
+    private val hasParams get() = params.isNotEmpty() && paramSets.isNotEmpty()
+    fun keyOf(combo: List<Int>): String =
+        if (hasParams) combo.dropLast(1).joinToString(".") + "#" + combo.last() else combo.joinToString(".")
     val nameSets: Int get() = names.values.firstOrNull()?.size ?: 1
 
     private fun subst(text: String, combo: List<Int>, set: Int): String {
         var t = text
         // switch values may contain name placeholders, so switches go first
         switches.forEachIndexed { k, s -> t = t.replace("{{${s.name}}}", s.values[combo[k]].v) }
+        if (hasParams) {
+            val vs = paramSets[combo.last()]
+            params.forEachIndexed { i, p -> t = t.replace("{{${p.name}}}", p.values[vs[i]]) }
+        }
         names.forEach { (key, list) -> t = t.replace("{{$key}}", list[set]) }
         return t
     }
@@ -94,16 +108,20 @@ class Family(
 
     /** The output for name set [set]: the recorded output with set-0 names swapped. */
     fun output(combo: List<Int>, set: Int): String? {
-        val r = results[combo.joinToString(".")] ?: return null
+        val r = results[keyOf(combo)] ?: return null
         if (r == "!CE") return r
         var o = r
         names.values.forEach { list -> o = o.replace(list[0], "\u0000${list[set]}\u0001") }
         return o.replace("\u0000", "").replace("\u0001", "")
     }
 
-    fun say(k: Int, combo: List<Int>, set: Int) = subst(switches[k].values[combo[k]].say, combo, set)
+    fun say(k: Int, combo: List<Int>, set: Int) =
+        if (k >= switches.size) "only the values in the program changed" else subst(switches[k].values[combo[k]].say, combo, set)
     fun explainFor(set: Int): String { var e = explain; names.forEach { (key, list) -> e = e.replace("{{$key}}", list[set]) }; return e }
-    fun combos(): List<List<Int>> = results.keys.map { k -> k.split('.').map { it.toInt() } }
+    fun combos(): List<List<Int>> = results.keys.map { key ->
+        val sw = key.substringBefore('#').split('.').filter { it.isNotEmpty() }.map { it.toInt() }
+        if (key.contains('#')) sw + key.substringAfter('#').toInt() else sw
+    }
 }
 
 object Families {
@@ -128,6 +146,10 @@ object Families {
                 names.keys().asSequence().associateWith { k -> names.getJSONArray(k).let { a -> (0 until a.length()).map { a.getString(it) } } },
                 o.getString("explain"),
                 res.keys().asSequence().associateWith { res.getString(it) },
+                o.optJSONArray("params")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }.map { p ->
+                    FamilyParam(p.getString("name"), p.getJSONArray("values").let { v -> (0 until v.length()).map { v.getString(it) } })
+                } } ?: emptyList(),
+                o.optJSONArray("paramSets")?.let { a -> (0 until a.length()).map { a.getJSONArray(it) }.map { v -> (0 until v.length()).map { v.getInt(it) } } } ?: emptyList(),
             )
         }
     }
