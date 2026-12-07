@@ -69,8 +69,12 @@
     "id": "lifetime-order", "course": "classes", "section": "c-build", "topic": "Construction and destruction order", "difficulty": 2,
     "names": {"T": ["T", "Res", "Obj"]},
     "switches": [
-      {"name": "second", "label": "how b is created", "values": [{"v": "{{T}} b('b');", "say": "b is a local"}, {"v": "static {{T}} b('b');", "say": "b is a function-local static"}, {"v": "{{T}}* b = new {{T}}('b');", "say": "b is created with new and never deleted"}, {"v": "auto b = std::make_unique<{{T}}>('b');", "say": "b is owned by a unique_ptr"}]},
-      {"name": "scope", "label": "scope of a", "values": [{"v": "{{T}} a('a');", "say": "a lives until the end of main"}, {"v": "{ {{T}} a('a'); }", "say": "a lives in an inner block"}]}
+      {"name": "second", "label": "how b is created", "values": [{"v": "{{T}} b('{{B}}');", "say": "b is a local"}, {"v": "static {{T}} b('{{B}}');", "say": "b is a static local"}, {"v": "{{T}}* b = new {{T}}('{{B}}');", "say": "b is created with new and never deleted"}, {"v": "auto b = std::make_unique<{{T}}>('{{B}}');", "say": "b is owned by a unique_ptr"}]},
+      {"name": "scope", "label": "scope of a", "values": [{"v": "{{T}} a('{{A}}');", "say": "a is a local of main"}, {"v": "{ {{T}} a('{{A}}'); }", "say": "a lives in its own block"}]}
+    ],
+    "params": [
+      {"name": "A", "values": ["a", "c", "e", "g"]},
+      {"name": "B", "values": ["b", "d", "f", "h"]}
     ],
     "body": ["struct {{T}} {", "    char n;", "    {{T}}(char c) : n(c) { std::cout << n; }", "    ~{{T}}() { std::cout << char(n - 32); }", "};"],
     "main": ["    {{scope}}", "    {{second}}", "    std::cout << '|';"],

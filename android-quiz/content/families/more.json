@@ -1,0 +1,80 @@
+[
+  {
+    "id": "virtual-value", "course": "classes", "section": "c-virtual", "topic": "Virtual calls that return values", "difficulty": 2,
+    "switches": [
+      {"name": "virt", "label": "val() in the base", "values": [{"v": "", "say": "val() is not virtual"}, {"v": "virtual ", "say": "val() is virtual"}]},
+      {"name": "call", "label": "the call", "values": [{"v": "const Base& r = d;\n    std::cout << r.val() + {{C}};", "say": "the call goes through a reference to Base"}, {"v": "const Base* p = &d;\n    std::cout << p->val() + {{C}};", "say": "the call goes through a pointer to Base"}, {"v": "Base b = d;\n    std::cout << b.val() + {{C}};", "say": "d is copied into a Base by value"}, {"v": "std::cout << d.Base::val() + {{C}};", "say": "the call names Base::val explicitly"}]}
+    ],
+    "params": [
+      {"name": "A", "values": ["1", "2", "3", "4", "5", "6", "7", "8", "9"]},
+      {"name": "B", "values": ["10", "20", "30", "40", "50"]},
+      {"name": "C", "values": ["0", "100"]}
+    ],
+    "body": ["struct Base {", "    {{virt}}int val() const { return {{A}}; }", "    virtual ~Base() = default;", "};", "struct Derived : Base {", "    int val() const { return {{B}}; }", "};"],
+    "main": ["    Derived d;", "    {{call}}"],
+    "explain": "A virtual call through a reference or pointer runs the override of the object's real type. Without virtual, the static type decides. A by-value copy is sliced to a plain Base, and a qualified name like Base::val always calls that exact function."
+  },
+  {
+    "id": "copy-count", "course": "classes", "section": "c-copy", "topic": "Counting copies and moves", "difficulty": 2, "question": "What does this print? (copies, then moves)",
+    "switches": [
+      {"name": "op", "label": "the operation", "values": [{"v": "auto w = v;", "say": "the vector is copied"}, {"v": "auto w = std::move(v);", "say": "the vector is moved"}, {"v": "std::vector<T> w;\n    w = v;", "say": "the vector is copy-assigned"}, {"v": "v.push_back(T());", "say": "a temporary is pushed into a full vector"}, {"v": "v.reserve(2 * {{N}});\n    v.push_back(T());", "say": "a temporary is pushed after reserving room"}, {"v": "T x;\n    v.push_back(x);", "say": "a named object is pushed into a full vector"}]}
+    ],
+    "params": [
+      {"name": "N", "values": ["1", "2", "3", "4", "5", "6", "7", "8"]}
+    ],
+    "body": ["struct T {", "    static inline int c = 0, m = 0;", "    T() = default;", "    T(const T&) { ++c; }", "    T(T&&) noexcept { ++m; }", "};"],
+    "main": ["    std::vector<T> v({{N}});", "    {{op}}", "    std::cout << T::c << ' ' << T::m;"],
+    "explain": "Copying a vector copies every element; moving it moves no element at all, it takes the buffer. Pushing into a full vector reallocates: the new element is constructed (moved from a temporary, copied from a named object) and the old ones are moved over, since the move constructor is noexcept."
+  },
+  {
+    "id": "param-pass", "course": "fundamentals", "section": "f-fn", "topic": "By value, by reference, by pointer", "difficulty": 1,
+    "switches": [
+      {"name": "call", "label": "the calls", "values": [{"v": "addv(n);", "say": "n is passed by value"}, {"v": "addr(n);", "say": "n is passed by reference"}, {"v": "addp(&n);", "say": "n's address is passed"}, {"v": "addr(n);\n    addv(n);", "say": "by reference, then by value"}, {"v": "addp(&n);\n    addr(n);", "say": "by pointer, then by reference"}]}
+    ],
+    "params": [
+      {"name": "A", "values": ["1", "2", "3", "4", "5", "6", "7", "8", "9"]},
+      {"name": "B", "values": ["1", "2", "3", "5", "10"]}
+    ],
+    "body": ["void addv(int x) { x += {{B}}; }", "void addr(int& x) { x += {{B}}; }", "void addp(int* x) { *x += {{B}}; }"],
+    "main": ["    int n = {{A}};", "    {{call}}", "    std::cout << n;"],
+    "explain": "A by-value parameter is a copy, so changing it never reaches the caller. A reference parameter is the caller's variable; through a pointer, *x changes the variable it points to."
+  },
+  {
+    "id": "move-string", "course": "modern", "section": "m-move", "topic": "Moving strings", "difficulty": 2, "question": "What does this print? (size of b, then b)",
+    "switches": [
+      {"name": "op", "label": "how b is made", "values": [{"v": "std::string b = a;", "say": "b is a copy of a"}, {"v": "std::string b = std::move(a);", "say": "b is move-constructed from a"}, {"v": "const std::string c = a;\n    std::string b = std::move(c);", "say": "std::move is applied to a const string"}, {"v": "std::string b;\n    b = std::move(a);", "say": "b is move-assigned from a"}, {"v": "std::string b = a + a;", "say": "b is a + a, a new string"}]}
+    ],
+    "params": [
+      {"name": "W", "values": ["cat", "tree", "lamp", "stone", "river", "bridge", "keyboard", "abc"]}
+    ],
+    "main": ["    std::string a = \"{{W}}\";", "    {{op}}", "    std::cout << b.size() << ' ' << b;"],
+    "explain": "However b is made, it ends up with a's text; a move only changes how (stealing the buffer instead of copying it). std::move on a const string cannot steal, so it silently copies. a + a builds a new string twice as long."
+  },
+  {
+    "id": "forward-count", "course": "modern", "section": "m-fwd", "topic": "Copies through a forwarding wrapper", "difficulty": 3, "question": "What does this print? (C copy, M move)",
+    "switches": [
+      {"name": "pass", "label": "what wrap does with a", "values": [{"v": "sink(a);", "say": "wrap passes a as it is"}, {"v": "sink(std::move(a));", "say": "wrap always moves a"}, {"v": "sink(std::forward<T>(a));", "say": "wrap forwards a"}]},
+      {"name": "arg", "label": "the argument", "values": [{"v": "wrap(s);", "say": "wrap gets the lvalue s"}, {"v": "wrap(S());", "say": "wrap gets a temporary"}, {"v": "wrap(std::move(s));", "say": "wrap gets std::move(s)"}]}
+    ],
+    "params": [
+      {"name": "N", "values": ["1", "2", "3"]}
+    ],
+    "body": ["struct S {", "    S() = default;", "    S(const S&) { std::cout << 'C'; }", "    S(S&&) { std::cout << 'M'; }", "};", "void sink(S) {}", "template <class T> void wrap(T&& a) {", "    {{pass}}", "}"],
+    "main": ["    S s;", "    for (int i = 0; i < {{N}}; ++i) {", "        {{arg}}", "    }"],
+    "explain": "Inside wrap, a has a name, so passing it as it is always copies. std::move always moves, even an lvalue the caller still owns. std::forward<T> moves only when wrap was given an rvalue."
+  },
+  {
+    "id": "raii-scope", "course": "raii", "section": "r-res", "topic": "When owned objects die", "difficulty": 1,
+    "switches": [
+      {"name": "block", "label": "what happens after a", "values": [{"v": "{ G b({{B}}); }", "say": "b lives in its own block"}, {"v": "G b({{B}});", "say": "b is a local of main"}, {"v": "{ G b({{B}}); G c({{C}}); }", "say": "b and c share an inner block"}, {"v": "auto p = std::make_unique<G>({{B}});", "say": "a unique_ptr owns the new G"}, {"v": "G* p = new G({{B}});\n    delete p;", "say": "a G is created with new and deleted"}, {"v": "G* p = new G({{B}});", "say": "a G is created with new and never deleted"}]}
+    ],
+    "params": [
+      {"name": "A", "values": ["1", "2", "3"]},
+      {"name": "B", "values": ["4", "5", "6"]},
+      {"name": "C", "values": ["7", "8", "9"]}
+    ],
+    "body": ["struct G {", "    int id;", "    G(int i) : id(i) { std::cout << '+' << id; }", "    ~G() { std::cout << '-' << id; }", "};"],
+    "main": ["    G a({{A}});", "    {{block}}", "    std::cout << '|';"],
+    "explain": "A local dies at the end of its block, newest first; a unique_ptr deletes its object when the unique_ptr itself dies. An object made with new lives until delete, and without delete it never dies at all."
+  }
+]

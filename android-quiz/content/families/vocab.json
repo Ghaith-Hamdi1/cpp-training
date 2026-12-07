@@ -3,11 +3,14 @@
     "id": "vector-growth", "course": "modern", "section": "m-move", "topic": "Moves when a vector grows", "difficulty": 3,
     "switches": [
       {"name": "nx", "label": "the move constructor", "values": [{"v": "noexcept", "say": "the move constructor is noexcept"}, {"v": "", "say": "the move constructor is not noexcept, so growing must copy to stay exception-safe"}]},
-      {"name": "cap", "label": "the reserved capacity", "values": [{"v": "1", "say": "room for only one element is reserved, so the second add reallocates"}, {"v": "2", "say": "room for two elements is reserved, so nothing reallocates"}]},
-      {"name": "add", "label": "how elements are added", "values": [{"v": "v.emplace_back();", "say": "elements are constructed in place with emplace_back"}, {"v": "v.push_back(W());", "say": "a temporary is pushed, so it is moved in"}, {"v": "{ W w; v.push_back(w); }", "say": "a named object is pushed, so it is copied in"}]}
+      {"name": "add", "label": "how elements are added", "values": [{"v": "v.emplace_back();", "say": "elements are constructed in place with emplace_back"}, {"v": "v.push_back(W());", "say": "a temporary is pushed, so it is moved in"}, {"v": "{ W w; v.push_back(w); }", "say": "a named object is pushed, so it is copied in"}]},
+      {"name": "cap", "label": "the reserved capacity", "values": [{"v": "{{K}}", "say": "room for all {{K}} elements is reserved"}, {"v": "{{K}} - 1", "say": "room for one element fewer is reserved, so the last add reallocates"}]}
+    ],
+    "params": [
+      {"name": "K", "values": ["2", "3", "4", "5", "6"]}
     ],
     "body": ["struct W {", "    W() = default;", "    W(const W&) { std::cout << 'c'; }", "    W(W&&) {{nx}} { std::cout << 'm'; }", "};"],
-    "main": ["    std::vector<W> v;", "    v.reserve({{cap}});", "    {{add}}", "    std::cout << '|';", "    {{add}}"],
+    "main": ["    std::vector<W> v;", "    v.reserve({{cap}});", "    for (int i = 0; i < {{K}}; ++i) {", "        {{add}}", "        std::cout << '|';", "    }"],
     "explain": "When a vector reallocates it moves the old elements only if the move constructor is noexcept (std::move_if_noexcept); otherwise it copies them. Pushing a temporary always moves it; pushing a named object copies it; emplace_back constructs in place."
   },
   {
@@ -48,7 +51,10 @@
       {"name": "keep", "label": "what happens inside the block", "values": [{"v": "", "say": "no other shared_ptr is made"}, {"v": "g = s;", "say": "g, declared outside the block, copies s"}, {"v": "g = std::move(s);", "say": "ownership moves from s to g outside the block"}, {"v": "auto t = s;", "say": "t copies s, but t also dies at the end of the block"}]},
       {"name": "after", "label": "what happens after the block", "values": [{"v": "", "say": "g is left alone after the block"}, {"v": "g.reset();", "say": "g is reset after the block"}]}
     ],
-    "main": ["    std::shared_ptr<int> g;", "    std::weak_ptr<int> w;", "    {", "        auto s = std::make_shared<int>(7);", "        w = s;", "        {{keep}}", "    }", "    {{after}}", "    std::cout << w.expired() << w.use_count();"],
+    "params": [
+      {"name": "N", "values": ["0", "1", "2", "3", "4"]}
+    ],
+    "main": ["    std::shared_ptr<int> g;", "    std::weak_ptr<int> w;", "    std::vector<std::shared_ptr<int>> kept;", "    {", "        auto s = std::make_shared<int>(7);", "        w = s;", "        for (int i = 0; i < {{N}}; ++i) kept.push_back(s);", "        {{keep}}", "    }", "    {{after}}", "    std::cout << w.expired() << w.use_count();"],
     "explain": "A weak_ptr does not count as an owner. It expires when the last shared_ptr to the object goes away; use_count reports how many shared_ptrs still own it."
   }
 ]

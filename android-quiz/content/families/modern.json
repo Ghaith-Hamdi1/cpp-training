@@ -35,7 +35,10 @@
       {"name": "q", "label": "how q is made from p", "values": [{"v": "auto q = p;", "say": "q is a copy of p"}, {"v": "auto& q = p;", "say": "q is a reference to p"}, {"v": "auto q = std::move(p);", "say": "q is moved from p"}, {"v": "std::weak_ptr<int> q = p;", "say": "q is a weak_ptr to the same object"}]},
       {"name": "extra", "label": "another owner", "values": [{"v": "", "say": "nothing else shares the object"}, {"v": "std::shared_ptr<int> r = p;", "say": "r is one more copy of p"}]}
     ],
-    "main": ["    auto p = std::make_shared<int>(5);", "    {{q}}", "    {{extra}}", "    std::cout << p.use_count();"],
+    "params": [
+      {"name": "N", "values": ["0", "1", "2", "3", "4", "5", "6"]}
+    ],
+    "main": ["    auto p = std::make_shared<int>(5);", "    {{q}}", "    {{extra}}", "    std::vector<std::shared_ptr<int>> more({{N}}, p);", "    std::cout << p.use_count();"],
     "explain": "Copies add an owner; a reference to the shared_ptr does not; a move transfers the ownership and leaves p empty (use_count 0); a weak_ptr observes without owning."
   },
   {
@@ -43,7 +46,10 @@
     "switches": [
       {"name": "how", "label": "how b is made", "values": [{"v": "auto b = std::move(a);", "say": "b is moved from a"}, {"v": "auto& b = a;", "say": "b is a reference to a"}, {"v": "std::unique_ptr<int> b(a.release());", "say": "a releases the pointer into b"}, {"v": "int* b = a.get();", "say": "b is the raw pointer from get()"}]}
     ],
-    "main": ["    auto a = std::make_unique<int>(3);", "    {{how}}", "    std::cout << (a ? \"a \" : \"- \") << *b;"],
+    "params": [
+      {"name": "A", "values": ["1", "2", "3", "4", "5", "6", "7", "8", "9"]}
+    ],
+    "main": ["    auto a = std::make_unique<int>({{A}});", "    {{how}}", "    std::cout << (a ? \"a \" : \"- \") << *b;"],
     "explain": "Moving or release() empties a; a reference or get() leaves a as the owner. Only one unique_ptr may own the object."
   },
   {
