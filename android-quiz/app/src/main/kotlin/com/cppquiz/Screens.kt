@@ -574,13 +574,10 @@ internal fun About() {
 
 @Composable
 internal fun ProfileStat(icon: ImageVector, tint: Color, value: String, label: String, modifier: Modifier) {
-    Raised(modifier, shape = RoundedCornerShape(18.dp)) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, null, tint = tint, modifier = Modifier.size(34.dp))
-            Spacer(Modifier.height(6.dp))
-            Text(value, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
-        }
+    // a number and a label: no icon tile, the number carries the meaning ([icon] and [tint] are kept for old callers)
+    Column(modifier.background(C.Card, RoundedCornerShape(12.dp)).border(1.dp, C.CardEdge, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
+        Text(value, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(label.lowercase().replaceFirstChar { it.uppercase() }, color = C.Dim, fontSize = 12.5.sp, maxLines = 1)
     }
 }
 

@@ -181,7 +181,6 @@ fun QuizHome(onStart: (topics: List<Topic>, count: Int) -> Unit) {
                             }
                         }
                         Spacer(Modifier.height(4.dp))
-                        Text("Study these on your computer, then come back to check.", color = C.Dim, fontSize = 13.sp)
                         Spacer(Modifier.height(12.dp))
                         Chunky("Quiz my weak topics") { start(revise.map { it.first }, count) }
                     }
@@ -318,11 +317,8 @@ fun QuizResults(answers: List<Answer>, onRetry: (List<Step>) -> Unit, onNew: () 
     var copied by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().background(C.Bg)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            Spacer(Modifier.height(24.dp))
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                BouncyIn { Mascot(110.dp, if (answers.isNotEmpty() && right * 10 >= answers.size * 7) Mood.HAPPY else Mood.NEUTRAL) }
-            }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(32.dp))
+            Text("Quiz finished", color = C.Dim, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Text("$right / ${answers.size}", color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 44.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Text(
                 if (answers.isEmpty()) "No answers recorded" else "${Math.round(100f * right / answers.size)}% right",
@@ -398,7 +394,7 @@ fun AnswerCard(a: Answer, startOpen: Boolean = false) {
             if (open) {
                 if (v.code != null) { Spacer(Modifier.height(10.dp)); CodeBlock(v.code) }
                 Spacer(Modifier.height(10.dp))
-                Text(AnnotatedString("You answered: ") + md(if (v.kind == "Build" || v.kind == "Fix the code") "`${a.given}`" else a.given), color = if (a.ok) C.Green else C.Red, fontSize = 14.sp)
+                Text(AnnotatedString("You answered: ") + md(if (v.kind == "Build" || v.kind == "Fix the code") "`${a.given}`" else a.given), color = if (a.ok) C.Green else if (a.given == DONT_KNOW) C.Dim else C.Red, fontSize = 14.sp)
                 if (!a.ok) Text(AnnotatedString("Right answer: ") + md(if (v.kind == "Build" || v.kind == "Fix the code") "`${v.right}`" else v.right), color = C.Green, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
                 Spacer(Modifier.height(8.dp))
                 if (v.kind == "Puzzle") MarkdownBlock(v.explanation) else RichText(v.explanation, 14.sp, 21.sp, color = C.Dim)

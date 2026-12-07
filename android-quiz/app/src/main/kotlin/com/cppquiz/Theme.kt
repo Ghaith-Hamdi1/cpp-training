@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -163,40 +164,40 @@ fun RichText(
     }
 }
 
-/** Colours sampled from the reference app's screens. */
+/** A neutral dark palette with one blue accent; the names are kept from the first design. */
 object C {
-    val Bg = Color(0xFF252746)
-    val Bar = Color(0xFF333661)
-    val Card = Color(0xFF4A4D85)
-    val CardEdge = Color(0xFF383A6B)
-    val Option = Color(0xFF3F4273)
-    val Locked = Color(0xFF393B69)
-    val LockedEdge = Color(0xFF2D2F57)
-    val Purple = Color(0xFF8D60E2)
-    val PurpleEdge = Color(0xFF6338B4)
-    val Lavender = Color(0xFFB89CED)
-    val Path = Color(0xFF6E3EC8)
-    val Green = Color(0xFF97E58D)
-    val Cyan = Color(0xFF2EC5F2)
-    val Red = Color(0xFFF6A0AC)
-    val Yellow = Color(0xFFF5C33B)
-    val Flame = Color(0xFFFF8A3D)
-    val FlameOff = Color(0xFF8A8DC0)
-    val Dot = Color(0xFF191B33)
-    val Dim = Color(0xFFA9AACB)
-    val Faint = Color(0xFF6E70A0)
-    val Code = Color(0xFF1D1F32)
-    val CodeTab = Color(0xFF333661)
-    val CodeSpan = Color(0xFF353863)
-    val Track = Color(0xFF3F4273)
-    val Bubble = Color(0xFF333661)
-    val BubbleLine = Color(0xFF4A4D85)
-    val Ink = Color(0xFF1E2140)
-    val Blank = Color(0xFF383B66)
-    val Disabled = Color(0xFF453E7B)
-    val Streak = Color(0xFF3890FA)
-    val RedStrong = Color(0xFFE5535B)
-    val GreenStrong = Color(0xFF6BCB77)
+    val Bg = Color(0xFF14161B)
+    val Bar = Color(0xFF1A1D23)
+    val Card = Color(0xFF1F232A)
+    val CardEdge = Color(0xFF2B3039)
+    val Option = Color(0xFF1C2026)
+    val Locked = Color(0xFF20242B)
+    val LockedEdge = Color(0xFF1A1D23)
+    val Purple = Color(0xFF4C8DFF)
+    val PurpleEdge = Color(0xFF3B74DB)
+    val Lavender = Color(0xFF8AB4FF)
+    val Path = Color(0xFF4C8DFF)
+    val Green = Color(0xFF63C98B)
+    val Cyan = Color(0xFF4C8DFF)
+    val Red = Color(0xFFF2948C)
+    val Yellow = Color(0xFFE2B451)
+    val Flame = Color(0xFFF0883E)
+    val FlameOff = Color(0xFF5D646F)
+    val Dot = Color(0xFF0F1115)
+    val Dim = Color(0xFF9AA1AC)
+    val Faint = Color(0xFF5D646F)
+    val Code = Color(0xFF0F1115)
+    val CodeTab = Color(0xFF1A1D23)
+    val CodeSpan = Color(0xFF262B33)
+    val Track = Color(0xFF2B3039)
+    val Bubble = Color(0xFF1A1D23)
+    val BubbleLine = Color(0xFF2B3039)
+    val Ink = Color(0xFF0F1115)
+    val Blank = Color(0xFF262B33)
+    val Disabled = Color(0xFF262B33)
+    val Streak = Color(0xFFF0883E)
+    val RedStrong = Color(0xFFE5534B)
+    val GreenStrong = Color(0xFF4CAF7A)
 }
 
 /**
@@ -235,32 +236,33 @@ fun md(s: String): AnnotatedString = buildAnnotatedString {
     }
 }
 
-/** A surface with a darker bottom edge, the "3D" look of every card and button in the reference app. */
+/** A flat surface with a hairline border; it dims a little while pressed. [depth] is kept for old callers and ignored. */
 @Composable
 fun Raised(
     modifier: Modifier = Modifier,
     face: Color = C.Card,
     edge: Color = C.CardEdge,
-    shape: Shape = RoundedCornerShape(20.dp),
-    depth: Dp = 6.dp,
+    shape: Shape = RoundedCornerShape(12.dp),
+    depth: Dp = 0.dp,
     onClick: (() -> Unit)? = null,
     wrap: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val sink by animateDpAsState(if (pressed && onClick != null) depth else 0.dp, tween(70), label = "press")
     val fx = LocalFx.current
     val click = if (onClick != null) {
         Modifier.clickable(interactionSource = source, indication = null) { fx?.play(Sfx.TAP); onClick() }
     } else Modifier
-    Box(modifier.padding(top = sink).background(edge, shape).then(click)) {
-        val fill = if (wrap) Modifier else Modifier.fillMaxWidth()
-        Box(fill.padding(bottom = depth - sink).background(face, shape), content = content)
-    }
+    val fill = if (wrap) Modifier else Modifier.fillMaxWidth()
+    Box(
+        modifier.then(fill).clip(shape).background(face).border(1.dp, if (edge == face) Color.Transparent else edge, shape)
+            .background(if (pressed && onClick != null) Color.White.copy(alpha = 0.06f) else Color.Transparent).then(click),
+        content = content,
+    )
 }
 
-/** The primary button: purple with a darker bottom edge. */
+/** The primary button: a flat accent fill. */
 @Composable
 fun Chunky(
     text: String,
@@ -272,39 +274,35 @@ fun Chunky(
     onClick: () -> Unit,
 ) {
     Raised(
-        modifier.fillMaxWidth(),
-        face = if (enabled) face else C.Disabled,
-        edge = if (enabled) edge else C.Disabled,
-        shape = RoundedCornerShape(16.dp), depth = 5.dp,
-        onClick = if (enabled) onClick else null,
+        modifier.fillMaxWidth(), face = if (enabled) face else C.Disabled, edge = if (enabled) face else C.Disabled,
+        shape = RoundedCornerShape(10.dp), onClick = if (enabled) onClick else null,
     ) {
-        Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) {
-            Text(text, color = if (enabled) textColor else Color(0xFF8E88B8), fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+        Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+            Text(text, color = if (enabled) textColor else C.Faint, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
 
-/** The secondary button: dark face, outlined, lavender label. */
+/** The secondary button: outlined, no fill. */
 @Composable
 fun SecondaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Raised(modifier.fillMaxWidth(), face = C.Bar, edge = C.Card, shape = RoundedCornerShape(16.dp), depth = 4.dp, onClick = onClick) {
-        Box(
-            Modifier.fillMaxWidth().height(52.dp).border(2.dp, C.Card, RoundedCornerShape(16.dp)),
-            contentAlignment = Alignment.Center,
-        ) { Text(text, color = C.Lavender, fontSize = 19.sp, fontWeight = FontWeight.SemiBold) }
+    Raised(modifier.fillMaxWidth(), face = C.Bg, edge = C.CardEdge, shape = RoundedCornerShape(10.dp), onClick = onClick) {
+        Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+            Text(text, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        }
     }
 }
 
-/** Small caps label above a section of a card. */
+/** A quiet label above a group. */
 @Composable
 fun Overline(text: String, color: Color = C.Dim) {
-    Text(text.uppercase(), color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
+    Text(text, color = color, fontSize = 13.sp, fontWeight = FontWeight.Medium)
 }
 
-/** Section title in the monospace display face. */
+/** A section heading. */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier = modifier, color = Color.White, fontFamily = F.mono, style = noLiga, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+    Text(text, modifier = modifier, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
 }
 
 enum class Mood { NEUTRAL, HAPPY, SAD }

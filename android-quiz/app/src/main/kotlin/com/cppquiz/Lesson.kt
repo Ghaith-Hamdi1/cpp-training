@@ -365,11 +365,15 @@ private fun OptionCard(text: AnnotatedString, mono: Boolean, mark: Mark, onClick
 }
 
 @Composable
-private fun SubmitBar(enabled: Boolean, onSubmit: () -> Unit) {
-    Box(Modifier.fillMaxWidth().background(C.Bar).padding(horizontal = 16.dp, vertical = 14.dp)) {
-        Chunky("Submit", enabled = enabled, onClick = onSubmit)
+private fun SubmitBar(enabled: Boolean, onDontKnow: (() -> Unit)? = null, onSubmit: () -> Unit) {
+    Row(Modifier.fillMaxWidth().background(C.Bar).padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (onDontKnow != null) Box(Modifier.weight(1f)) { SecondaryButton("Don't know", onClick = onDontKnow) }
+        Box(Modifier.weight(if (onDontKnow != null) 1.4f else 1f)) { Chunky("Check", enabled = enabled, onClick = onSubmit) }
     }
 }
+
+/** What a quiz records when the answer is not known: it counts as a miss, so a lucky guess never inflates a score. */
+const val DONT_KNOW = "Don't know"
 
 @Composable
 private fun HintLink(text: String, onClick: () -> Unit) {
@@ -394,8 +398,6 @@ private fun TapHint(text: String) {
 
 // ---------------------------------------------------------------- the answer sheet
 
-private val praise = listOf("That's right!", "Great job!", "Spot on!", "Well done!", "Fantastic!", "Nailed it!")
-private val keepGoing = listOf("Let's keep it going.", "You're on a roll.", "Exactly the point.", "That's how it works.")
 
 @Composable
 private fun SpeechBubble(delayMs: Long, content: @Composable () -> Unit) {
@@ -411,7 +413,7 @@ private fun SpeechBubble(delayMs: Long, content: @Composable () -> Unit) {
  * The bottom sheet after Submit. [state] is RIGHT (praise and explanation, Continue), WRONG (Almost there,
  * Skip and Try again) or REVEALED (the answer and explanation after Skip, Continue).
  */
-internal enum class Sheet { RIGHT, WRONG, REVEALED }
+internal enum class Sheet { RIGHT, WRONG, REVEALED, MISSED }
 
 @Composable
 internal fun AnswerSheet(
@@ -419,40 +421,28 @@ internal fun AnswerSheet(
     onContinue: () -> Unit, onTryAgain: () -> Unit, onSkip: () -> Unit,
     body: @Composable () -> Unit,
 ) {
-    val h = (seed.hashCode() and 0x7fffffff)
+    // a plain result line: no mascot, no rotating praise
+    val (title, color, icon) = when (state) {
+        Sheet.RIGHT -> Triple("Correct", C.Green, Icons.Rounded.Check)
+        Sheet.WRONG -> Triple("Not quite", C.Red, Icons.Rounded.Close)
+        Sheet.REVEALED -> Triple("Answer", C.Lavender, Icons.Outlined.Info)
+        Sheet.MISSED -> Triple("Wrong", C.Red, Icons.Rounded.Close)
+    }
     Column(
         Modifier.fillMaxWidth()
-            .background(C.Bar, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+            .background(C.Bar, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+            .border(1.dp, C.CardEdge, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
             .clickable(enabled = false) {}
-            .padding(horizontal = 16.dp).padding(bottom = 14.dp),
+            .padding(horizontal = 16.dp).padding(top = 16.dp, bottom = 14.dp),
     ) {
-        SheetHandle()
-        Row(verticalAlignment = Alignment.Bottom) {
-            BouncyIn { Mascot(78.dp, if (state == Sheet.RIGHT) Mood.HAPPY else if (state == Sheet.WRONG) Mood.SAD else Mood.NEUTRAL) }
-            Spacer(Modifier.width(12.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SpeechBubble(120) {
-                    Text(
-                        when (state) {
-                            Sheet.RIGHT -> praise[h % praise.size]
-                            Sheet.WRONG -> "Almost there!"
-                            Sheet.REVEALED -> "Here's the answer"
-                        },
-                        color = when (state) { Sheet.RIGHT -> C.Green; Sheet.WRONG -> C.Red; Sheet.REVEALED -> C.Lavender },
-                        fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
-                    )
-                }
-                SpeechBubble(260) {
-                    Text(
-                        when (state) {
-                            Sheet.RIGHT -> keepGoing[h % keepGoing.size]
-                            Sheet.WRONG -> hint ?: "Have another look at the code."
-                            Sheet.REVEALED -> "The right answer is marked in green."
-                        },
-                        color = Color.White, fontSize = 15.sp, lineHeight = 21.sp,
-                    )
-                }
-            }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = color, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(title, color = color, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        }
+        if (state == Sheet.WRONG) {
+            Spacer(Modifier.height(6.dp))
+            Text(hint ?: "Have another look at the code.", color = C.Dim, fontSize = 15.sp, lineHeight = 21.sp)
         }
         if (state != Sheet.WRONG) {
             Spacer(Modifier.height(12.dp))
@@ -509,11 +499,16 @@ private fun QuizStep(rq: RunQ, retry: Boolean, fx: Fx?, onFinished: (Boolean) ->
         }
     }
 
+    fun dontKnow() {
+        quiz?.report(rq.id, DONT_KNOW, false)
+        selected = -1; gotIt = false; phase = Phase.DONE; onFinished(false)
+    }
+
     Box(Modifier.fillMaxSize().background(C.Bg)) {
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.weight(1f).verticalScroll(scroll).padding(bottom = if (phase == Phase.ANSWER) 12.dp else 300.dp)) {
                 PromptBand(rq.q.prompt, rq.q.type.label, retry)
-                rq.q.code?.let { CodePanel(it); TapHint("Tap the correct answer") } ?: Spacer(Modifier.height(4.dp))
+                rq.q.code?.let { CodePanel(it); Spacer(Modifier.height(10.dp)) } ?: Spacer(Modifier.height(4.dp))
                 rq.options.forEachIndexed { i, t ->
                     val mark = when {
                         phase == Phase.DONE && i == rq.correct -> Mark.RIGHT
@@ -533,11 +528,11 @@ private fun QuizStep(rq: RunQ, retry: Boolean, fx: Fx?, onFinished: (Boolean) ->
                     }
                 }
             }
-            if (phase == Phase.ANSWER) SubmitBar(selected >= 0, ::submit)
+            if (phase == Phase.ANSWER) SubmitBar(selected >= 0, if (quiz != null) ::dontKnow else null, ::submit)
         }
         SheetHost(phase != Phase.ANSWER) {
             AnswerSheet(
-                state = if (phase == Phase.WRONG) Sheet.WRONG else if (gotIt) Sheet.RIGHT else Sheet.REVEALED,
+                state = if (phase == Phase.WRONG) Sheet.WRONG else if (gotIt) Sheet.RIGHT else if (quiz != null && selected >= 0) Sheet.MISSED else Sheet.REVEALED,
                 seed = rq.id, hint = "Look again: one detail in the code decides it.",
                 onContinue = onNext,
                 onTryAgain = { out = out + selected; selected = -1; phase = Phase.ANSWER },
@@ -554,6 +549,7 @@ private fun QuizStep(rq: RunQ, retry: Boolean, fx: Fx?, onFinished: (Boolean) ->
 private fun BuildStep(rb: RunB, retry: Boolean, fx: Fx?, onFinished: (Boolean) -> Unit, onNext: () -> Unit) {
     val quiz = LocalQuiz.current
     var picked by remember { mutableStateOf(listOf<Int>()) }
+    var missed by remember { mutableStateOf(false) }
     var phase by remember { mutableStateOf(Phase.ANSWER) }
     var tries by remember { mutableIntStateOf(0) }
     var gotIt by remember { mutableStateOf(false) }
@@ -568,7 +564,7 @@ private fun BuildStep(rb: RunB, retry: Boolean, fx: Fx?, onFinished: (Boolean) -
         if (ok) {
             fx?.play(Sfx.CORRECT); gotIt = true; phase = Phase.DONE; onFinished(tries == 0 && !hinted)
         } else if (quiz != null) {
-            fx?.play(Sfx.WRONG); gotIt = false; phase = Phase.DONE; onFinished(false)
+            fx?.play(Sfx.WRONG); missed = true; gotIt = false; phase = Phase.DONE; onFinished(false)
         } else {
             fx?.play(Sfx.WRONG); tries++; phase = Phase.WRONG
         }
@@ -616,6 +612,15 @@ private fun BuildStep(rb: RunB, retry: Boolean, fx: Fx?, onFinished: (Boolean) -
                         ToolIcon(Icons.AutoMirrored.Outlined.Backspace, "Delete", enabled = picked.isNotEmpty()) { picked = picked.dropLast(1) }
                         if (!hinted && quiz == null) ToolIcon(Icons.Outlined.Lightbulb, "Hint", enabled = true) { hinted = true }
                         Spacer(Modifier.weight(1f))
+                        if (quiz != null) {
+                            Text(
+                                "Don't know", color = C.Lavender, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.clickable {
+                                    quiz.report(rb.id, DONT_KNOW, false); gotIt = false; phase = Phase.DONE; onFinished(false)
+                                }.padding(horizontal = 12.dp, vertical = 12.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                        }
                         val can = picked.isNotEmpty()
                         Raised(
                             Modifier.size(52.dp), face = if (can) C.Purple else C.Disabled, edge = if (can) C.PurpleEdge else C.Disabled,
@@ -656,7 +661,7 @@ private fun BuildStep(rb: RunB, retry: Boolean, fx: Fx?, onFinished: (Boolean) -
         }
         SheetHost(phase != Phase.ANSWER) {
             AnswerSheet(
-                state = if (phase == Phase.WRONG) Sheet.WRONG else if (gotIt) Sheet.RIGHT else Sheet.REVEALED,
+                state = if (phase == Phase.WRONG) Sheet.WRONG else if (gotIt) Sheet.RIGHT else if (missed) Sheet.MISSED else Sheet.REVEALED,
                 seed = rb.id, hint = "Make sure the snippets are in the right order: start with `${rb.b.answer.first()}`.".replace("`", ""),
                 onContinue = onNext,
                 onTryAgain = { picked = emptyList(); phase = Phase.ANSWER },
@@ -750,7 +755,7 @@ private fun PuzzleView(p: Puzzle, fx: Fx?, onFinished: (Boolean) -> Unit, onNext
                 }
                 PromptBand("According to the C++ standard, what happens when this program runs?", null, false)
                 CodePanel(p.code)
-                TapHint("Pick what the program does")
+                Spacer(Modifier.height(10.dp))
                 PUZZLE_RESULTS.forEachIndexed { i, (code, label) ->
                     val mark = when {
                         done && code == p.result -> Mark.RIGHT
@@ -786,7 +791,9 @@ private fun PuzzleView(p: Puzzle, fx: Fx?, onFinished: (Boolean) -> Unit, onNext
                     }
                 }
             }
-            if (!done) SubmitBar(cat >= 0 && (cat != 0 || text.isNotBlank())) {
+            if (!done) SubmitBar(cat >= 0 && (cat != 0 || text.isNotBlank()), onDontKnow = if (quiz != null) ({
+                quiz.report(p.id, DONT_KNOW, false); cat = -1; ok = false; done = true; onFinished(false)
+            }) else null) {
                 ok = PUZZLE_RESULTS[cat].first == p.result && (p.result != "OK" || text.trim() == p.answer.trim())
                 quiz?.report(p.id, if (cat == 0) "It prints: " + text.trim() else PUZZLE_RESULTS[cat].second, ok)
                 fx?.play(if (ok) Sfx.CORRECT else Sfx.WRONG)
@@ -795,7 +802,7 @@ private fun PuzzleView(p: Puzzle, fx: Fx?, onFinished: (Boolean) -> Unit, onNext
             }
         }
         SheetHost(done) {
-            AnswerSheet(if (ok) Sheet.RIGHT else Sheet.REVEALED, p.id, null, onNext, {}, {}) {
+            AnswerSheet(if (ok) Sheet.RIGHT else if (quiz != null && cat >= 0) Sheet.MISSED else Sheet.REVEALED, p.id, null, onNext, {}, {}) {
                 val answer = if (p.result == "OK") "It prints `" + (p.answer.ifEmpty { "(nothing)" }) + "`." else PUZZLE_RESULTS.first { it.first == p.result }.second + "."
                 Text(md("**Answer:** $answer"), color = Color.White, fontSize = 16.sp)
                 Spacer(Modifier.height(10.dp))

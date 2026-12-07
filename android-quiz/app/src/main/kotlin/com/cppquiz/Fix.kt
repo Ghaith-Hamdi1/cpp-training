@@ -2,6 +2,7 @@ package com.cppquiz
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -76,6 +78,7 @@ internal fun FixStep(id: String, f: FixExercise, retry: Boolean, fx: Fx?, onFini
     var phase by remember { mutableStateOf(Phase.ANSWER) }
     var tries by remember { mutableIntStateOf(0) }
     var gotIt by remember { mutableStateOf(false) }
+    var missed by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     val quiz = LocalQuiz.current
@@ -87,7 +90,7 @@ internal fun FixStep(id: String, f: FixExercise, retry: Boolean, fx: Fx?, onFini
         if (ok) {
             fx?.play(Sfx.CORRECT); gotIt = true; phase = Phase.DONE; onFinished(tries == 0)
         } else if (quiz != null) {
-            fx?.play(Sfx.WRONG); gotIt = false; phase = Phase.DONE; onFinished(false)
+            fx?.play(Sfx.WRONG); missed = true; gotIt = false; phase = Phase.DONE; onFinished(false)
         } else {
             fx?.play(Sfx.WRONG); tries++; phase = Phase.WRONG
         }
@@ -172,6 +175,15 @@ internal fun FixStep(id: String, f: FixExercise, retry: Boolean, fx: Fx?, onFini
                     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         ToolIcon(Icons.Rounded.RestartAlt, "Reset", enabled = value.text != start) { value = TextFieldValue(start, TextRange(start.length)) }
                         Spacer(Modifier.weight(1f))
+                        if (quiz != null) {
+                            Text(
+                                "Don't know", color = C.Lavender, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.clickable {
+                                    keyboard?.hide(); quiz.report(id, DONT_KNOW, false); gotIt = false; phase = Phase.DONE; onFinished(false)
+                                }.padding(horizontal = 12.dp, vertical = 12.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                        }
                         val can = value.text.isNotBlank()
                         Raised(
                             Modifier.size(52.dp), face = if (can) C.Purple else C.Disabled, edge = if (can) C.PurpleEdge else C.Disabled,
@@ -187,7 +199,7 @@ internal fun FixStep(id: String, f: FixExercise, retry: Boolean, fx: Fx?, onFini
         }
         SheetHost(phase != Phase.ANSWER) {
             AnswerSheet(
-                state = if (phase == Phase.WRONG) Sheet.WRONG else if (gotIt) Sheet.RIGHT else Sheet.REVEALED,
+                state = if (phase == Phase.WRONG) Sheet.WRONG else if (gotIt) Sheet.RIGHT else if (missed) Sheet.MISSED else Sheet.REVEALED,
                 seed = id, hint = f.hint ?: "Compare the line with what the rest of the program needs.",
                 onContinue = onNext,
                 onTryAgain = { phase = Phase.ANSWER },

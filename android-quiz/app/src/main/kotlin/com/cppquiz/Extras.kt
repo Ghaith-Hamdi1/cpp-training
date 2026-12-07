@@ -180,7 +180,7 @@ fun Onboarding(store: Store, onDone: () -> Unit) {
                 when (pg) {
                     0 -> {
                         Spacer(Modifier.height(40.dp))
-                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { BouncyIn { Mascot(150.dp, Mood.HAPPY) } }
+                        Text("{ ++ }", color = C.Purple, fontFamily = F.mono, style = noLiga, fontSize = 56.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         Spacer(Modifier.height(30.dp))
                         Text("Quiz yourself on C++", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         Spacer(Modifier.height(12.dp))
