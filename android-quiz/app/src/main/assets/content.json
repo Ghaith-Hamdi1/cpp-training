@@ -2397,6 +2397,95 @@
        "item": "c-pr-oop:16"
       }
      ]
+    },
+    {
+     "id": "c-pr-mi",
+     "title": "Practice: namespaces and multiple inheritance",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "c-pr-mi:1",
+      "c-pr-mi:2",
+      "c-pr-mi:3",
+      "c-pr-mi:4",
+      "c-pr-mi:5",
+      "c-pr-mi:6",
+      "c-pr-mi:7",
+      "c-pr-mi:8",
+      "c-pr-mi:9",
+      "c-pr-mi:10",
+      "c-pr-mi:11",
+      "c-pr-mi:12",
+      "c-pr-mi:13",
+      "c-pr-mi:14",
+      "c-pr-mi:15",
+      "c-pr-mi:16",
+      "c-pr-mi:17",
+      "c-pr-mi:18",
+      "c-pr-mi:19"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 18, sections 18.2 and 18.3: unnamed namespaces, `using` declarations and directives, argument-dependent lookup, multiple inheritance, and virtual base classes."
+      },
+      {
+       "item": "c-pr-mi:1"
+      },
+      {
+       "item": "c-pr-mi:2"
+      },
+      {
+       "item": "c-pr-mi:3"
+      },
+      {
+       "item": "c-pr-mi:4"
+      },
+      {
+       "item": "c-pr-mi:5"
+      },
+      {
+       "item": "c-pr-mi:6"
+      },
+      {
+       "item": "c-pr-mi:7"
+      },
+      {
+       "item": "c-pr-mi:8"
+      },
+      {
+       "item": "c-pr-mi:9"
+      },
+      {
+       "item": "c-pr-mi:10"
+      },
+      {
+       "item": "c-pr-mi:11"
+      },
+      {
+       "item": "c-pr-mi:12"
+      },
+      {
+       "item": "c-pr-mi:13"
+      },
+      {
+       "item": "c-pr-mi:14"
+      },
+      {
+       "item": "c-pr-mi:15"
+      },
+      {
+       "item": "c-pr-mi:16"
+      },
+      {
+       "item": "c-pr-mi:17"
+      },
+      {
+       "item": "c-pr-mi:18"
+      },
+      {
+       "item": "c-pr-mi:19"
+      }
+     ]
     }
    ]
   },
@@ -3592,6 +3681,71 @@
       },
       {
        "item": "r-exsafety:10"
+      }
+     ]
+    },
+    {
+     "id": "r-pr-exc",
+     "title": "Practice: throwing and catching",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "r-pr-exc:1",
+      "r-pr-exc:2",
+      "r-pr-exc:3",
+      "r-pr-exc:4",
+      "r-pr-exc:5",
+      "r-pr-exc:6",
+      "r-pr-exc:7",
+      "r-pr-exc:8",
+      "r-pr-exc:9",
+      "r-pr-exc:10",
+      "r-pr-exc:11",
+      "r-pr-exc:12",
+      "r-pr-exc:13"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 18, section 18.1: what type an exception object has, how handlers are matched, rethrowing, function `try` blocks, `noexcept`, and your own exception classes. The questions are new; each one names the exercise it practises."
+      },
+      {
+       "item": "r-pr-exc:1"
+      },
+      {
+       "item": "r-pr-exc:2"
+      },
+      {
+       "item": "r-pr-exc:3"
+      },
+      {
+       "item": "r-pr-exc:4"
+      },
+      {
+       "item": "r-pr-exc:5"
+      },
+      {
+       "item": "r-pr-exc:6"
+      },
+      {
+       "item": "r-pr-exc:7"
+      },
+      {
+       "item": "r-pr-exc:8"
+      },
+      {
+       "item": "r-pr-exc:9"
+      },
+      {
+       "item": "r-pr-exc:10"
+      },
+      {
+       "item": "r-pr-exc:11"
+      },
+      {
+       "item": "r-pr-exc:12"
+      },
+      {
+       "item": "r-pr-exc:13"
       }
      ]
     },
@@ -8725,6 +8879,290 @@
    "explanation": "A `vector<Quote>` stores `Quote` objects: only the base part of the `Bulk` is copied in, and the discount is lost. Storing pointers keeps the real objects. (C++ Primer, Ex. 15.28 and 15.29.)"
   },
   {
+   "id": "c-pr-mi:1",
+   "type": "CONCEPT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What does putting a function in an unnamed namespace do?",
+   "options": [
+    "It is visible only in its own file",
+    "Every file shares one copy of it",
+    "It can be called without its name",
+    "It can only be called from `main`"
+   ],
+   "answer": 0,
+   "explanation": "Names in an unnamed namespace are local to their file, so two files can each have their own `helper` without a clash. It replaces file `static`. (C++ Primer, Ex. 18.13.)"
+  },
+  {
+   "id": "c-pr-mi:2",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What does this print?",
+   "code": "namespace Ex { int ivar = 1; double dvar = 2; }\nint ivar = 10;\n\nint main() {\n    using namespace Ex;\n    double dvar = 3;\n    std::cout << dvar << ::ivar << Ex::ivar;\n}",
+   "options": [
+    "3101",
+    "2101",
+    "3110",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "A `using` directive makes `Ex`'s names visible as if declared in the nearest common scope, the global one. A local `dvar` hides them; qualified names stay unambiguous. (C++ Primer, Ex. 18.15 and 18.16.)"
+  },
+  {
+   "id": "c-pr-mi:3",
+   "type": "COMPILE",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What happens?",
+   "code": "namespace Ex { int ivar = 1; }\nint ivar = 10;\n\nint main() {\n    using namespace Ex;\n    std::cout << ivar;\n}",
+   "options": [
+    "It does not compile",
+    "It prints 1",
+    "It prints 10",
+    "It prints 110"
+   ],
+   "answer": 0,
+   "explanation": "After the directive, both `::ivar` and `Ex::ivar` are visible at the same level, so an unqualified `ivar` is ambiguous. Write `::ivar` or `Ex::ivar`. (C++ Primer, Ex. 18.16.)"
+  },
+  {
+   "id": "c-pr-mi:4",
+   "type": "COMPILE",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "Which line does **not** compile?",
+   "code": "namespace Ex { int ivar = 1; double dvar = 2; }\n\nint main() {\n    using Ex::ivar;          // (1)\n    double dvar = 3.5;       // (2)\n    using Ex::dvar;          // (3)\n    std::cout << ivar;       // (4)\n}",
+   "options": [
+    "(3)",
+    "(1)",
+    "(2)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "A `using` declaration declares the name in this scope, just like a variable, so it clashes with the local `dvar`. A `using` directive would not: the local would just hide it. (C++ Primer, Ex. 18.16.)"
+  },
+  {
+   "id": "c-pr-mi:5",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What does this print?",
+   "code": "namespace lib {\n    struct Big {};\n    void swap(Big&, Big&) { std::cout << \"lib \"; }\n}\n\ntemplate <class T> void swapAll(T& a, T& b) {\n    using std::swap;\n    swap(a, b);\n}\n\nint main() {\n    lib::Big x, y;\n    int i = 1, j = 2;\n    swapAll(x, y);\n    swapAll(i, j);\n    std::cout << i << j;\n}",
+   "options": [
+    "lib 21",
+    "21",
+    "lib 12",
+    "It does not compile: ambiguous"
+   ],
+   "answer": 0,
+   "explanation": "For `lib::Big`, argument-dependent lookup also finds `lib::swap`, a better match than the `std::swap` template. For `int` only `std::swap` is found. (C++ Primer, Ex. 18.18.)"
+  },
+  {
+   "id": "c-pr-mi:6",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "Now `swapAll` calls `std::swap(a, b)`, qualified. What does it print?",
+   "code": "namespace lib {\n    struct Big {};\n    void swap(Big&, Big&) { std::cout << \"lib \"; }\n}\n\ntemplate <class T> void swapAll(T& a, T& b) {\n    std::swap(a, b);\n}\n\nint main() {\n    lib::Big x, y;\n    int i = 1, j = 2;\n    swapAll(x, y);\n    swapAll(i, j);\n    std::cout << i << j;\n}",
+   "options": [
+    "21",
+    "lib 21",
+    "12",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "A qualified name turns argument-dependent lookup off, so `lib::swap` is never considered and `std::swap` does a generic swap. (C++ Primer, Ex. 18.19.)"
+  },
+  {
+   "id": "c-pr-mi:7",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What does this print?",
+   "code": "namespace A {\n    struct C {\n        friend void f(const C&) { std::cout << \"found\"; }\n    };\n}\n\nint main() {\n    A::C obj;\n    f(obj);\n}",
+   "options": [
+    "found",
+    "It does not compile",
+    "It prints nothing",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "A friend defined only inside the class is not visible by ordinary lookup, but argument-dependent lookup finds it because the argument is an `A::C`. (C++ Primer, section 18.2.3.)"
+  },
+  {
+   "id": "c-pr-mi:8",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What does this print?",
+   "code": "namespace primerLib {\n    void compute(const void*) { std::cout << \"void*\"; }\n}\nvoid compute(int) { std::cout << \"int\"; }\n\nusing primerLib::compute;\n\nint main() { compute(0); }",
+   "options": [
+    "int",
+    "void*",
+    "It does not compile: ambiguous",
+    "0"
+   ],
+   "answer": 0,
+   "explanation": "At global scope, the `using` declaration adds `primerLib::compute` to the global overloads. `0` is an `int`: an exact match beats converting to a pointer. (C++ Primer, Ex. 18.20.)"
+  },
+  {
+   "id": "c-pr-mi:9",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "Now the `using` declaration is inside `main`. What does it print?",
+   "code": "namespace primerLib {\n    void compute(const void*) { std::cout << \"void*\"; }\n}\nvoid compute(int) { std::cout << \"int\"; }\n\nint main() {\n    using primerLib::compute;\n    compute(0);\n}",
+   "options": [
+    "void*",
+    "int",
+    "It does not compile: ambiguous",
+    "0"
+   ],
+   "answer": 0,
+   "explanation": "A declaration in `main` hides the global `compute`, so the only candidate is `compute(const void*)`, and `0` converts to a null pointer. (C++ Primer, Ex. 18.20.)"
+  },
+  {
+   "id": "c-pr-mi:10",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What does this print?",
+   "code": "struct A { A() { std::cout << 'A'; } };\nstruct B : A { B() { std::cout << 'B'; } };\nstruct C : B { C() { std::cout << 'C'; } };\nstruct X { X() { std::cout << 'X'; } };\nstruct Y { Y() { std::cout << 'Y'; } };\nstruct Z : X, Y { Z() { std::cout << 'Z'; } };\nstruct MI : C, Z { MI() { std::cout << 'M'; } };\n\nint main() { MI mi; }",
+   "options": [
+    "ABCXYZM",
+    "XYZABCM",
+    "MCBAZYX",
+    "ABCZXYM"
+   ],
+   "answer": 0,
+   "explanation": "Base classes are built in the order of the derivation list, each one completely, its own bases first. The most derived class comes last. (C++ Primer, Ex. 18.22.)"
+  },
+  {
+   "id": "c-pr-mi:11",
+   "type": "COMPILE",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "Which line does **not** compile?",
+   "code": "struct Engine {};\nstruct Wheels {};\n\nstruct Car : Engine, Wheels {};             // (1)\nclass Bike : public Wheels, Engine {};      // (2)\nstruct Twice : Wheels, Wheels {};           // (3)\nstruct Truck : Car {};                      // (4)\n\nint main() {}",
+   "options": [
+    "(3)",
+    "(1)",
+    "(2)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "A class may appear only once as a direct base. In (2), `Engine` is a private base: the access applies to each base on its own. (C++ Primer, Ex. 18.21.)"
+  },
+  {
+   "id": "c-pr-mi:12",
+   "type": "COMPILE",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "Which line does **not** compile?",
+   "code": "struct Base {};\nstruct L : Base {};\nstruct R : Base {};\nstruct Both : L, R {};\n\nint main() {\n    Both b;\n    L* pl = &b;                       // (1)\n    R* pr = &b;                       // (2)\n    Base* pb = &b;                    // (3)\n    Base* pc = static_cast<L*>(&b);   // (4)\n}",
+   "options": [
+    "(3)",
+    "(1)",
+    "(2)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "`Both` contains two `Base` parts, one through `L` and one through `R`, so the conversion to `Base*` is ambiguous. Converting through `L*` first says which one. (C++ Primer, section 18.3.2.)"
+  },
+  {
+   "id": "c-pr-mi:13",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What does this print?",
+   "code": "struct Base1 { virtual void print() { std::cout << \"B1 \"; } virtual ~Base1() = default; };\nstruct Base2 { virtual void print() { std::cout << \"B2 \"; } virtual ~Base2() = default; };\nstruct D1 : Base1 { void print() override { std::cout << \"D1 \"; } };\nstruct D2 : Base2 { void print() override { std::cout << \"D2 \"; } };\nstruct MI : D1, D2 { void print() override { std::cout << \"MI \"; } };\n\nint main() {\n    Base1* p1 = new MI;\n    Base2* p2 = new MI;\n    D2* p3 = new MI;\n    p1->print(); p2->print(); p3->print();\n    delete p1; delete p2; delete p3;\n}",
+   "options": [
+    "MI MI MI",
+    "D1 D2 D2",
+    "B1 B2 D2",
+    "MI D2 D2"
+   ],
+   "answer": 0,
+   "explanation": "`MI::print` overrides `print` from both branches, so a virtual call through any base pointer reaches it. (C++ Primer, Ex. 18.25.)"
+  },
+  {
+   "id": "c-pr-mi:14",
+   "type": "COMPILE",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What happens?",
+   "code": "struct Base1 { void print(int)    { std::cout << \"int\"; } };\nstruct Base2 { void print(double) { std::cout << \"double\"; } };\nstruct MI : Base1, Base2 {};\n\nint main() {\n    MI mi;\n    mi.print(42);\n}",
+   "options": [
+    "It does not compile",
+    "It prints int",
+    "It prints double",
+    "It prints intdouble"
+   ],
+   "answer": 0,
+   "explanation": "Name lookup finds `print` in two bases before it looks at the parameters, so the name is ambiguous. Add `using Base1::print; using Base2::print;` to `MI` to overload them. (C++ Primer, Ex. 18.26.)"
+  },
+  {
+   "id": "c-pr-mi:15",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What does this print?",
+   "code": "struct Base { Base() { std::cout << 'B'; } };\nstruct D1 : Base {};\nstruct D2 : Base {};\nstruct MI : D1, D2 {};\n\nint main() { MI m; }",
+   "options": [
+    "BB",
+    "B",
+    "BBB",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "Without virtual inheritance, `MI` has two `Base` parts, one in each branch. (C++ Primer, section 18.3.4.)"
+  },
+  {
+   "id": "c-pr-mi:16",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "Now `D1` and `D2` inherit `virtual public Base`. What does it print?",
+   "code": "struct Base { Base() { std::cout << 'B'; } };\nstruct D1 : virtual Base {};\nstruct D2 : virtual Base {};\nstruct MI : D1, D2 {};\n\nint main() { MI m; }",
+   "options": [
+    "B",
+    "BB",
+    "It does not compile",
+    "BBB"
+   ],
+   "answer": 0,
+   "explanation": "A virtual base is shared: whatever the number of paths to it, the object contains one `Base`. (C++ Primer, section 18.3.4.)"
+  },
+  {
+   "id": "c-pr-mi:17",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What does this print?",
+   "code": "struct Cls { Cls() { std::cout << \"Cls \"; } };\nstruct Base : Cls { Base() { std::cout << \"Base \"; } };\nstruct D1 : virtual Base { D1() { std::cout << \"D1 \"; } };\nstruct D2 : virtual Base { D2() { std::cout << \"D2 \"; } };\nstruct MI : D1, D2 { MI() { std::cout << \"MI \"; } };\nstruct Final : MI, Cls { Final() { std::cout << \"Final \"; } };\n\nint main() { Final f; }",
+   "options": [
+    "Cls Base D1 D2 MI Cls Final",
+    "Cls Base D1 Cls Base D2 MI Cls Final",
+    "D1 D2 MI Cls Base Cls Final",
+    "Cls Cls Base D1 D2 MI Final"
+   ],
+   "answer": 0,
+   "explanation": "Virtual bases are built first, before any other base, by the most derived class. Then the other bases in order. `Final` has two `Cls` parts: one in the virtual `Base`, one direct. (C++ Primer, Ex. 18.29.)"
+  },
+  {
+   "id": "c-pr-mi:18",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What does this print?",
+   "code": "struct Base { int v; Base(int x = 0) : v(x) {} };\nstruct D1 : virtual Base { D1() : Base(1) {} };\nstruct D2 : virtual Base { D2() : Base(2) {} };\nstruct MI : D1, D2 { MI() : Base(3) {} };\nstruct MI2 : D1, D2 {};\n\nint main() {\n    std::cout << MI().v << MI2().v << D1().v;\n}",
+   "options": [
+    "301",
+    "312",
+    "121",
+    "302"
+   ],
+   "answer": 0,
+   "explanation": "A virtual base is initialized by the most derived class only. The intermediate classes' `Base(1)` and `Base(2)` are ignored then; with no initializer, `MI2` uses `Base`'s default. (C++ Primer, Ex. 18.30.)"
+  },
+  {
+   "id": "c-pr-mi:19",
+   "type": "OUTPUT",
+   "topic": "Practice: namespaces and multiple inheritance",
+   "prompt": "What does this print?",
+   "code": "struct Base { int ival = 1; };\nstruct D1 : virtual Base { int ival = 2; };\nstruct D2 : virtual Base {};\nstruct VMI : D1, D2 {\n    int get() { return ival; }\n};\n\nint main() { std::cout << VMI().get(); }",
+   "options": [
+    "2",
+    "1",
+    "It does not compile: ambiguous",
+    "3"
+   ],
+   "answer": 0,
+   "explanation": "With a virtual base, `D1::ival` dominates `Base::ival`, since `D1` derives from that same `Base`. Without `virtual`, the name would be ambiguous. (C++ Primer, Ex. 18.28.)"
+  },
+  {
    "id": "s-lambda:3",
    "type": "OUTPUT",
    "topic": "Lambdas",
@@ -10684,6 +11122,197 @@
    ],
    "answer": 0,
    "explanation": "Destructors are `noexcept` by default. If one throws while the stack is already unwinding, the program calls `std::terminate`."
+  },
+  {
+   "id": "r-pr-exc:1",
+   "type": "OUTPUT",
+   "topic": "Practice: throwing and catching",
+   "prompt": "What does this print?",
+   "code": "std::range_error r(\"bad range\");\nstd::exception* p = &r;\ntry {\n    throw *p;\n} catch (const std::range_error&) {\n    std::cout << \"range\";\n} catch (const std::exception&) {\n    std::cout << \"exception\";\n}",
+   "options": [
+    "exception",
+    "range",
+    "rangeexception",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`throw` copies its operand using the *static* type: `*p` is a `std::exception`, so only the base part of `r` is thrown. (C++ Primer, Ex. 18.1.)"
+  },
+  {
+   "id": "r-pr-exc:2",
+   "type": "OUTPUT",
+   "topic": "Practice: throwing and catching",
+   "prompt": "Now it throws `p` itself. What does it print?",
+   "code": "std::range_error r(\"bad range\");\nstd::exception* p = &r;\ntry {\n    throw p;\n} catch (const std::exception&) {\n    std::cout << \"ref\";\n} catch (std::exception*) {\n    std::cout << \"ptr\";\n}",
+   "options": [
+    "ptr",
+    "ref",
+    "refptr",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "The thrown object is a pointer, which only a pointer handler catches. Throwing a pointer to a local object is dangerous: it may be gone when the handler runs. (C++ Primer, Ex. 18.1.)"
+  },
+  {
+   "id": "r-pr-exc:3",
+   "type": "BUG",
+   "topic": "Practice: throwing and catching",
+   "prompt": "What is wrong here?",
+   "code": "void load(const int* b, const int* e) {\n    std::vector<int> v(b, e);\n    int* p = new int[v.size()];\n    parse(p);   // may throw\n    delete[] p;\n}",
+   "options": [
+    "If `parse` throws, the array leaks",
+    "If `parse` throws, the vector leaks",
+    "If `parse` throws, both leak",
+    "Nothing leaks: unwinding frees `p`"
+   ],
+   "answer": 0,
+   "explanation": "Unwinding destroys `v`, which frees its memory. `p` is a plain pointer: destroying it frees nothing. Use a `std::vector` or `std::unique_ptr<int[]>` instead. (C++ Primer, Ex. 18.2 and 18.3.)"
+  },
+  {
+   "id": "r-pr-exc:4",
+   "type": "OUTPUT",
+   "topic": "Practice: throwing and catching",
+   "prompt": "What does this print?",
+   "code": "try { throw std::overflow_error(\"big\"); }\ncatch (const std::exception&)      { std::cout << \"exception\"; }\ncatch (const std::runtime_error&)  { std::cout << \"runtime\"; }\ncatch (const std::overflow_error&) { std::cout << \"overflow\"; }",
+   "options": [
+    "exception",
+    "overflow",
+    "runtime",
+    "exceptionruntimeoverflow"
+   ],
+   "answer": 0,
+   "explanation": "Handlers are tried in order and the first one that matches wins, not the best one. Put the most derived classes first. (C++ Primer, Ex. 18.4.)"
+  },
+  {
+   "id": "r-pr-exc:5",
+   "type": "OUTPUT",
+   "topic": "Practice: throwing and catching",
+   "prompt": "What does this print?",
+   "code": "try { throw \"oops\"; }\ncatch (const std::string&) { std::cout << \"string\"; }\ncatch (const char*)        { std::cout << \"char*\"; }",
+   "options": [
+    "char*",
+    "string",
+    "stringchar*",
+    "It terminates"
+   ],
+   "answer": 0,
+   "explanation": "Matching a handler allows almost no conversions: no conversion to `std::string`, only array to pointer, `const` added, and derived to base. (C++ Primer, Ex. 18.6.)"
+  },
+  {
+   "id": "r-pr-exc:6",
+   "type": "OUTPUT",
+   "topic": "Practice: throwing and catching",
+   "prompt": "What does this print?",
+   "code": "try {\n    try { throw 1; }\n    catch (long) { std::cout << \"long \"; }\n} catch (int) {\n    std::cout << \"int\";\n}",
+   "options": [
+    "int",
+    "long",
+    "long int",
+    "It terminates"
+   ],
+   "answer": 0,
+   "explanation": "An `int` does not match `catch (long)`: arithmetic conversions are not applied, so the outer handler takes it. (C++ Primer, Ex. 18.6.)"
+  },
+  {
+   "id": "r-pr-exc:7",
+   "type": "OUTPUT",
+   "topic": "Practice: throwing and catching",
+   "prompt": "What does this print?",
+   "code": "try {\n    try { throw std::string(\"a\"); }\n    catch (std::string& s) { s += \"b\"; throw; }\n} catch (const std::string& s) {\n    std::cout << s;\n}",
+   "options": [
+    "ab",
+    "a",
+    "b",
+    "It terminates"
+   ],
+   "answer": 0,
+   "explanation": "`throw;` rethrows the same exception object. Caught by reference, the change made in the handler is in that object. (C++ Primer, section 18.1.2.)"
+  },
+  {
+   "id": "r-pr-exc:8",
+   "type": "OUTPUT",
+   "topic": "Practice: throwing and catching",
+   "prompt": "Now the inner handler is `catch (std::string s)`, by value. What does it print?",
+   "code": "try {\n    try { throw std::string(\"a\"); }\n    catch (std::string s) { s += \"b\"; throw; }\n} catch (const std::string& s) {\n    std::cout << s;\n}",
+   "options": [
+    "a",
+    "ab",
+    "b",
+    "It terminates"
+   ],
+   "answer": 0,
+   "explanation": "The handler changed its own copy. `throw;` still rethrows the original exception object, which was never changed. (C++ Primer, section 18.1.2.)"
+  },
+  {
+   "id": "r-pr-exc:9",
+   "type": "OUTPUT",
+   "topic": "Practice: throwing and catching",
+   "prompt": "What does this print?",
+   "code": "struct Part {\n    Part() { throw std::runtime_error(\"part\"); }\n};\nstruct Whole {\n    Part p;\n    Whole() try : p() {\n    } catch (const std::exception& e) {\n        std::cout << \"ctor caught \" << e.what() << ' ';\n    }\n};\n\nint main() {\n    try { Whole w; }\n    catch (const std::exception&) { std::cout << \"main caught\"; }\n}",
+   "options": [
+    "ctor caught part main caught",
+    "ctor caught part",
+    "main caught",
+    "It terminates"
+   ],
+   "answer": 0,
+   "explanation": "A function `try` block also catches exceptions from the member initializers. In a constructor, the handler cannot swallow it: the exception is rethrown when the handler ends. (C++ Primer, Ex. 18.7.)"
+  },
+  {
+   "id": "r-pr-exc:10",
+   "type": "OUTPUT",
+   "topic": "Practice: throwing and catching",
+   "prompt": "What does this print?",
+   "code": "void f() {}\nvoid g() noexcept {}\n\ntemplate <class F>\nvoid call(F fn) noexcept(noexcept(fn())) { fn(); }\n\nint main() {\n    std::cout << noexcept(call(f)) << noexcept(call(g));\n}",
+   "options": [
+    "01",
+    "00",
+    "11",
+    "10"
+   ],
+   "answer": 0,
+   "explanation": "The `noexcept` operator asks whether an expression can throw. `noexcept(noexcept(fn()))` makes `call` promise exactly what `fn` promises; `noexcept` is part of a function's type. (C++ Primer, section 18.1.4.)"
+  },
+  {
+   "id": "r-pr-exc:11",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: throwing and catching",
+   "prompt": "If a virtual function is `noexcept`, the functions that override it must be `noexcept` too.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explanation": "Code calling through the base relies on the promise, so an override may not weaken it. The reverse is allowed: an override may add `noexcept`. (C++ Primer, section 18.1.4.)"
+  },
+  {
+   "id": "r-pr-exc:12",
+   "type": "OUTPUT",
+   "topic": "Practice: throwing and catching",
+   "prompt": "What does this print?",
+   "code": "struct isbn_mismatch : std::logic_error {\n    std::string left, right;\n    isbn_mismatch(const std::string& s, const std::string& l, const std::string& r)\n        : std::logic_error(s), left(l), right(r) {}\n};\n\nint main() {\n    try { throw isbn_mismatch(\"wrong isbns\", \"a\", \"b\"); }\n    catch (const std::logic_error& e) {\n        std::cout << e.what();\n        if (auto p = dynamic_cast<const isbn_mismatch*>(&e))\n            std::cout << ' ' << p->left << p->right;\n    }\n}",
+   "options": [
+    "wrong isbns ab",
+    "wrong isbns",
+    "std::logic_error",
+    "ab"
+   ],
+   "answer": 0,
+   "explanation": "Deriving from a library exception class gives you `what()` for free and lets general handlers catch your exceptions too. The extra members describe the problem. (C++ Primer, Ex. 18.9.)"
+  },
+  {
+   "id": "r-pr-exc:13",
+   "type": "CONCEPT",
+   "topic": "Practice: throwing and catching",
+   "prompt": "Why must an exception class's `what()` never throw?",
+   "options": [
+    "It runs while an exception is handled",
+    "`what()` is called from a destructor",
+    "It is always declared `constexpr`",
+    "A throwing `what()` would not compile"
+   ],
+   "answer": 0,
+   "explanation": "`what()` is typically called in a handler, maybe while unwinding. A new exception there could end the program, so it is declared `noexcept`. (C++ Primer, Ex. 18.11.)"
   },
   {
    "id": "r-raiiwrap:2",
