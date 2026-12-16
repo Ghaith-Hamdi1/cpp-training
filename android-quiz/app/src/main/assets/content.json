@@ -3056,6 +3056,172 @@
      ]
     },
     {
+     "id": "s-pr-tmpl",
+     "title": "Practice: function and class templates",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "s-pr-tmpl:1",
+      "s-pr-tmpl:2",
+      "s-pr-tmpl:3",
+      "s-pr-tmpl:4",
+      "s-pr-tmpl:5",
+      "s-pr-tmpl:6",
+      "s-pr-tmpl:7",
+      "s-pr-tmpl:8",
+      "s-pr-tmpl:9",
+      "s-pr-tmpl:10",
+      "s-pr-tmpl:11",
+      "s-pr-tmpl:12",
+      "s-pr-tmpl:13"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 16, section 16.1: writing function and class templates, nontype parameters, `typename` for dependent types, member templates, and when templates are instantiated. The questions are new; each one names the exercise it practises."
+      },
+      {
+       "item": "s-pr-tmpl:1"
+      },
+      {
+       "item": "s-pr-tmpl:2"
+      },
+      {
+       "item": "s-pr-tmpl:3"
+      },
+      {
+       "item": "s-pr-tmpl:4"
+      },
+      {
+       "item": "s-pr-tmpl:5"
+      },
+      {
+       "item": "s-pr-tmpl:6"
+      },
+      {
+       "item": "s-pr-tmpl:7"
+      },
+      {
+       "item": "s-pr-tmpl:8"
+      },
+      {
+       "item": "s-pr-tmpl:9"
+      },
+      {
+       "item": "s-pr-tmpl:10"
+      },
+      {
+       "item": "s-pr-tmpl:11"
+      },
+      {
+       "item": "s-pr-tmpl:12"
+      },
+      {
+       "item": "s-pr-tmpl:13"
+      }
+     ]
+    },
+    {
+     "id": "s-pr-deduce",
+     "title": "Practice: deduction, overloading and variadics",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "s-pr-deduce:1",
+      "s-pr-deduce:2",
+      "s-pr-deduce:3",
+      "s-pr-deduce:4",
+      "s-pr-deduce:5",
+      "s-pr-deduce:6",
+      "s-pr-deduce:7",
+      "s-pr-deduce:8",
+      "s-pr-deduce:9",
+      "s-pr-deduce:10",
+      "s-pr-deduce:11",
+      "s-pr-deduce:12",
+      "s-pr-deduce:13",
+      "s-pr-deduce:14",
+      "s-pr-deduce:15",
+      "s-pr-deduce:16",
+      "s-pr-deduce:17",
+      "s-pr-deduce:18",
+      "s-pr-deduce:19",
+      "s-pr-deduce:20",
+      "s-pr-deduce:21",
+      "s-pr-deduce:22"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 16, sections 16.2 to 16.5: how template arguments are deduced, explicit arguments, forwarding, overloaded templates, variadic templates, and specializations."
+      },
+      {
+       "item": "s-pr-deduce:1"
+      },
+      {
+       "item": "s-pr-deduce:2"
+      },
+      {
+       "item": "s-pr-deduce:3"
+      },
+      {
+       "item": "s-pr-deduce:4"
+      },
+      {
+       "item": "s-pr-deduce:5"
+      },
+      {
+       "item": "s-pr-deduce:6"
+      },
+      {
+       "item": "s-pr-deduce:7"
+      },
+      {
+       "item": "s-pr-deduce:8"
+      },
+      {
+       "item": "s-pr-deduce:9"
+      },
+      {
+       "item": "s-pr-deduce:10"
+      },
+      {
+       "item": "s-pr-deduce:11"
+      },
+      {
+       "item": "s-pr-deduce:12"
+      },
+      {
+       "item": "s-pr-deduce:13"
+      },
+      {
+       "item": "s-pr-deduce:14"
+      },
+      {
+       "item": "s-pr-deduce:15"
+      },
+      {
+       "item": "s-pr-deduce:16"
+      },
+      {
+       "item": "s-pr-deduce:17"
+      },
+      {
+       "item": "s-pr-deduce:18"
+      },
+      {
+       "item": "s-pr-deduce:19"
+      },
+      {
+       "item": "s-pr-deduce:20"
+      },
+      {
+       "item": "s-pr-deduce:21"
+      },
+      {
+       "item": "s-pr-deduce:22"
+      }
+     ]
+    },
+    {
      "id": "s-gen-boss",
      "title": "Challenge: templates",
      "intro": [
@@ -9110,6 +9276,525 @@
    ],
    "answer": 0,
    "explanation": "`static_assert` is checked by the compiler. Inside a template it is checked when the template is instantiated."
+  },
+  {
+   "id": "s-pr-tmpl:1",
+   "type": "OUTPUT",
+   "topic": "Practice: function and class templates",
+   "prompt": "What does this print?",
+   "code": "template <class It, class V>\nIt myFind(It b, It e, const V& v) {\n    for (; b != e; ++b)\n        if (*b == v) return b;\n    return e;\n}\n\nint main() {\n    std::vector<int> v{3, 5, 7};\n    std::list<std::string> l{\"a\", \"b\"};\n    std::cout << (myFind(v.begin(), v.end(), 5) - v.begin())\n              << (myFind(l.begin(), l.end(), \"c\") == l.end());\n}",
+   "options": [
+    "11",
+    "10",
+    "21",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "One template works for any iterator and any value type that `==` can compare with the elements, here a `std::string` with a string literal. (C++ Primer, Ex. 16.4.)"
+  },
+  {
+   "id": "s-pr-tmpl:2",
+   "type": "OUTPUT",
+   "topic": "Practice: function and class templates",
+   "prompt": "What does this print?",
+   "code": "template <class T, std::size_t N>\nconstexpr std::size_t arrSize(const T (&)[N]) { return N; }\n\nint main() {\n    int a[4];\n    const char s[] = \"hey\";\n    static_assert(arrSize(a) == 4);\n    std::cout << arrSize(a) << arrSize(s);\n}",
+   "options": [
+    "44",
+    "43",
+    "48",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "A reference to an array keeps its size in its type, so `N` is deduced. The string literal's array also holds the terminating `'\\0'`. (C++ Primer, Ex. 16.5 and 16.7.)"
+  },
+  {
+   "id": "s-pr-tmpl:3",
+   "type": "COMPILE",
+   "topic": "Practice: function and class templates",
+   "prompt": "What happens?",
+   "code": "template <class T>\nint compare(const T& a, const T& b) { return a < b ? -1 : b < a; }\n\nstruct S {};\n\nint main() { compare(S{}, S{}); }",
+   "options": [
+    "It does not compile",
+    "It returns 0",
+    "It returns -1",
+    "It is undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "The template itself is fine. The error appears when it is instantiated for `S`, which has no `<`: many errors in templates are only found at instantiation. (C++ Primer, Ex. 16.3.)"
+  },
+  {
+   "id": "s-pr-tmpl:4",
+   "type": "OUTPUT",
+   "topic": "Practice: function and class templates",
+   "prompt": "What does this print?",
+   "code": "template <class T> struct Box {\n    T v;\n    void bad() { v.nonexistent(); }\n    T get() const { return v; }\n};\n\nint main() {\n    Box<int> b{3};\n    std::cout << b.get();\n}",
+   "options": [
+    "3",
+    "It does not compile",
+    "0",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "A member function of a class template is only instantiated if it is used. `bad` is never called, so its error never shows. (C++ Primer, Ex. 16.10.)"
+  },
+  {
+   "id": "s-pr-tmpl:5",
+   "type": "OUTPUT",
+   "topic": "Practice: function and class templates",
+   "prompt": "What does this print?",
+   "code": "template <int H, int W> struct Screen {\n    std::string c = std::string(H * W, '.');\n};\n\nint main() {\n    Screen<2, 3> s;\n    std::cout << s.c.size() << std::is_same_v<Screen<2, 3>, Screen<3, 2>>;\n}",
+   "options": [
+    "60",
+    "61",
+    "50",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "Nontype parameters are values known at compile time. Different values make different types, even when the product is the same. (C++ Primer, Ex. 16.14.)"
+  },
+  {
+   "id": "s-pr-tmpl:6",
+   "type": "CONCEPT",
+   "topic": "Practice: function and class templates",
+   "prompt": "What is the difference between `template <typename T>` and `template <class T>`?",
+   "options": [
+    "None: both declare a type parameter",
+    "`class` only accepts class types",
+    "`typename` only accepts built-in types",
+    "`class` makes the parameter optional"
+   ],
+   "answer": 0,
+   "explanation": "In a template parameter list they mean the same thing. `typename` is still needed elsewhere, to say that a dependent name such as `T::size_type` is a type. (C++ Primer, Ex. 16.17.)"
+  },
+  {
+   "id": "s-pr-tmpl:7",
+   "type": "COMPILE",
+   "topic": "Practice: function and class templates",
+   "prompt": "Which line does **not** compile?",
+   "code": "template <typename T, typename U> void f1(T, U);   // (1)\ntemplate <typename T> T f2(int& t);                // (2)\ntemplate <typename T> inline T foo(T, unsigned*);  // (3)\ntemplate <typename T> f4(T, T);                    // (4)\n\nint main() {}",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "A function template needs a return type like any function. `inline` goes after the template parameter list, as in (3). (C++ Primer, Ex. 16.18.)"
+  },
+  {
+   "id": "s-pr-tmpl:8",
+   "type": "OUTPUT",
+   "topic": "Practice: function and class templates",
+   "prompt": "What does this print?",
+   "code": "template <class C> void print(const C& c) {\n    for (typename C::size_type i = 0; i != c.size(); ++i)\n        std::cout << c[i];\n}\n\nint main() {\n    print(std::string(\"ab\"));\n    print(std::vector<int>{1, 2});\n}",
+   "options": [
+    "ab12",
+    "ab",
+    "12ab",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`C::size_type` depends on `C`, so `typename` tells the compiler it names a type. (C++ Primer, Ex. 16.19.)"
+  },
+  {
+   "id": "s-pr-tmpl:9",
+   "type": "OUTPUT",
+   "topic": "Practice: function and class templates",
+   "prompt": "What does this print?",
+   "code": "struct DebugDelete {\n    template <class T> void operator()(T* p) const {\n        std::cout << \"del \";\n        delete p;\n    }\n};\n\nint main() {\n    std::unique_ptr<int, DebugDelete> p(new int(1));\n    std::unique_ptr<std::string, DebugDelete> q(new std::string);\n    std::cout << \"end \";\n}",
+   "options": [
+    "end del del",
+    "del del end",
+    "end",
+    "del end del"
+   ],
+   "answer": 0,
+   "explanation": "A member template: one call operator works for any pointer type. The pointers are deleted when `q` and `p` are destroyed at the end of `main`. (C++ Primer, Ex. 16.21.)"
+  },
+  {
+   "id": "s-pr-tmpl:10",
+   "type": "OUTPUT",
+   "topic": "Practice: function and class templates",
+   "prompt": "What does this print?",
+   "code": "template <class T> struct Blob {\n    std::vector<T> data;\n    template <class It> Blob(It b, It e) : data(b, e) {}\n};\n\nint main() {\n    int arr[] = {1, 2, 3};\n    std::list<double> l{0.5};\n    Blob<double> a(std::begin(arr), std::end(arr)), b(l.begin(), l.end());\n    std::cout << a.data.size() << b.data[0];\n}",
+   "options": [
+    "30.5",
+    "31",
+    "10.5",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "A class template can have a member template: the constructor takes any kind of iterator, and the elements are converted to `double`. (C++ Primer, Ex. 16.24.)"
+  },
+  {
+   "id": "s-pr-tmpl:11",
+   "type": "CONCEPT",
+   "topic": "Practice: function and class templates",
+   "prompt": "`template <class T> class Stack {};` Which of these instantiates a `Stack` class?",
+   "options": [
+    "A data member `Stack<int> si;`",
+    "A function declaration `void f(Stack<char>);`",
+    "A reference member `Stack<double>& rsd;`",
+    "A pointer `Stack<std::string>* ps;`"
+   ],
+   "answer": 0,
+   "explanation": "A class template is instantiated when a complete type is needed, such as for an object. Declarations, references and pointers do not need it. (C++ Primer, Ex. 16.27.)"
+  },
+  {
+   "id": "s-pr-tmpl:12",
+   "type": "CONCEPT",
+   "topic": "Practice: function and class templates",
+   "prompt": "What does `extern template class std::vector<std::string>;` do?",
+   "options": [
+    "Promises the instantiation is defined in another file",
+    "Defines `vector<string>` in this file",
+    "Forbids using `vector<string>` in this file",
+    "Makes `vector<string>` usable from C"
+   ],
+   "answer": 0,
+   "explanation": "An instantiation declaration stops this file from instantiating the template itself; another file must contain the definition `template class std::vector<std::string>;`. (C++ Primer, Ex. 16.25.)"
+  },
+  {
+   "id": "s-pr-tmpl:13",
+   "type": "COMPILE",
+   "topic": "Practice: function and class templates",
+   "prompt": "What happens?",
+   "code": "struct NoDefault {\n    NoDefault(int) {}\n};\n\ntemplate class std::vector<NoDefault>;\n\nint main() {}",
+   "options": [
+    "It does not compile",
+    "It instantiates the members that work for `NoDefault`",
+    "It instantiates nothing until a vector is made",
+    "It makes every `vector<NoDefault>` empty"
+   ],
+   "answer": 0,
+   "explanation": "An explicit instantiation definition instantiates *every* member, including the ones like `resize(n)` that need a default constructor. (C++ Primer, Ex. 16.26.)"
+  },
+  {
+   "id": "s-pr-deduce:1",
+   "type": "COMPILE",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "Which line does **not** compile?",
+   "code": "template <class T> int compare(const T& a, const T& b) { return 0; }\n\nint main() {\n    compare(\"bye\", \"dad\");                 // (1)\n    compare(\"hi\", \"world\");                // (2)\n    compare(1, 2);                         // (3)\n    compare<std::string>(\"hi\", \"world\");   // (4)\n}",
+   "options": [
+    "(2)",
+    "(1)",
+    "(3)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "Through a reference, a string literal keeps its array type: `const char[3]` and `const char[6]` give two different `T`s. Naming `T` explicitly, as in (4), turns both into `std::string`. (C++ Primer, Ex. 16.34 and 16.39.)"
+  },
+  {
+   "id": "s-pr-deduce:2",
+   "type": "COMPILE",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "Which line does **not** compile?",
+   "code": "template <class T> T calc(T a, int) { return a; }\ntemplate <class T> T fcn(T a, T) { return a; }\n\nint main() {\n    double d = 1; float f = 2; char c = 'c';\n    calc(c, 'c');   // (1)\n    calc(d, f);     // (2)\n    fcn(c, 'c');    // (3)\n    fcn(d, f);      // (4)\n}",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "A parameter of plain type `int` accepts normal conversions, as in (2). But `T` must be deduced as one type from both arguments, and `double` and `float` disagree. (C++ Primer, Ex. 16.35.)"
+  },
+  {
+   "id": "s-pr-deduce:3",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "template <class T> void f1(T, T) { std::cout << std::is_same_v<T, const int*>; }\ntemplate <class T1, class T2> void f2(T1, T2) { std::cout << std::is_same_v<T1, T2>; }\n\nint main() {\n    int i = 0, *p1 = &i;\n    const int* cp1 = &i;\n    f1(cp1, cp1);\n    f2(p1, cp1);\n    f2(p1, p1);\n}",
+   "options": [
+    "101",
+    "111",
+    "100",
+    "001"
+   ],
+   "answer": 0,
+   "explanation": "Each parameter is deduced from its own argument. `int*` and `const int*` are different types, so `T1` and `T2` differ in the second call. (C++ Primer, Ex. 16.36.)"
+  },
+  {
+   "id": "s-pr-deduce:4",
+   "type": "COMPILE",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What happens?",
+   "code": "std::cout << std::max(1, 2.5);",
+   "options": [
+    "It does not compile",
+    "It prints 2.5",
+    "It prints 2",
+    "It prints 1"
+   ],
+   "answer": 0,
+   "explanation": "`std::max` has one type parameter for both arguments, and `int` and `double` disagree. Name it: `std::max<double>(1, 2.5)` converts the `1`. (C++ Primer, Ex. 16.37.)"
+  },
+  {
+   "id": "s-pr-deduce:5",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "template <class It>\nauto fcn3(It beg, It end) -> decltype(*beg + 0) {\n    return *beg;\n}\n\nint main() {\n    std::vector<char> v{'A'};\n    std::cout << fcn3(v.begin(), v.end());\n}",
+   "options": [
+    "65",
+    "A",
+    "It does not compile",
+    "0"
+   ],
+   "answer": 0,
+   "explanation": "`*beg + 0` promotes the `char` to `int`, so the function returns an `int`, which prints as a number. (C++ Primer, Ex. 16.40.)"
+  },
+  {
+   "id": "s-pr-deduce:6",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "template <class T> void g(T&&) {\n    std::cout << std::is_same_v<T, int&> << std::is_same_v<T, const int&>\n              << std::is_same_v<T, int> << ' ';\n}\n\nint main() {\n    int i = 0;\n    const int ci = i;\n    g(i);\n    g(ci);\n    g(i * ci);\n    g(i = ci);\n}",
+   "options": [
+    "100 010 001 100",
+    "001 001 001 001",
+    "100 010 001 001",
+    "100 100 001 100"
+   ],
+   "answer": 0,
+   "explanation": "With `T&&`, an lvalue argument makes `T` an lvalue reference, keeping `const`; an rvalue makes it a plain type. An assignment is an lvalue. (C++ Primer, Ex. 16.42 and 16.43.)"
+  },
+  {
+   "id": "s-pr-deduce:7",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "template <class T> void h(T) { std::cout << std::is_same_v<T, int>; }\n\nint main() {\n    int i = 0;\n    const int ci = i;\n    h(i);\n    h(ci);\n    h(i * ci);\n}",
+   "options": [
+    "111",
+    "101",
+    "100",
+    "011"
+   ],
+   "answer": 0,
+   "explanation": "A parameter taken by value is a copy, so a top-level `const` on the argument does not matter: `T` is `int` every time. (C++ Primer, Ex. 16.44.)"
+  },
+  {
+   "id": "s-pr-deduce:8",
+   "type": "COMPILE",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What happens?",
+   "code": "template <class T> void g(T&& val) { std::vector<T> v; }\n\nint main() {\n    int i = 0;\n    g(i);\n}",
+   "options": [
+    "It does not compile",
+    "It makes an empty `vector<int>`",
+    "It makes a `vector<int&>`",
+    "It moves `i` into the vector"
+   ],
+   "answer": 0,
+   "explanation": "For the lvalue `i`, `T` is `int&`, and a vector of references is not allowed. `g(42)` would work: there `T` is `int`. (C++ Primer, Ex. 16.45.)"
+  },
+  {
+   "id": "s-pr-deduce:9",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "void f(int v1, int& v2) { ++v2; }\n\ntemplate <class F, class T1, class T2>\nvoid flip(F fn, T1&& t1, T2&& t2) {\n    fn(std::forward<T2>(t2), std::forward<T1>(t1));\n}\n\nint main() {\n    int i = 0;\n    flip(f, i, 42);\n    std::cout << i;\n}",
+   "options": [
+    "1",
+    "0",
+    "42",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`T1&&` keeps that `i` is an lvalue, so `f` gets a reference to `i` itself and increments it. (C++ Primer, Ex. 16.47.)"
+  },
+  {
+   "id": "s-pr-deduce:10",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "Now `flip` takes its arguments by value: `void flip(F fn, T1 t1, T2 t2)`. What does it print?",
+   "code": "void f(int v1, int& v2) { ++v2; }\n\ntemplate <class F, class T1, class T2>\nvoid flip(F fn, T1 t1, T2 t2) {\n    fn(t2, t1);\n}\n\nint main() {\n    int i = 0;\n    flip(f, i, 42);\n    std::cout << i;\n}",
+   "options": [
+    "0",
+    "1",
+    "42",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`t1` is a copy of `i`, so `f` increments the copy and the caller's `i` stays 0. (C++ Primer, Ex. 16.47.)"
+  },
+  {
+   "id": "s-pr-deduce:11",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "template <class T> void g(T)  { std::cout << \"g(T) \"; }\ntemplate <class T> void g(T*) { std::cout << \"g(T*) \"; }\n\nint main() {\n    int i = 42, *p = &i;\n    const int ci = 0, *p2 = &ci;\n    g(42); g(p); g(ci); g(p2);\n}",
+   "options": [
+    "g(T) g(T*) g(T) g(T*)",
+    "g(T) g(T) g(T) g(T)",
+    "g(T) g(T*) g(T) g(T)",
+    "It does not compile: ambiguous"
+   ],
+   "answer": 0,
+   "explanation": "For a pointer both templates match exactly, and the more specialized one wins: `g(T*)` accepts only pointers. (C++ Primer, Ex. 16.49 and 16.50.)"
+  },
+  {
+   "id": "s-pr-deduce:12",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "With `f(T)` and `f(const T*)`, what does this print?",
+   "code": "template <class T> void f(T)        { std::cout << \"f(T) \"; }\ntemplate <class T> void f(const T*) { std::cout << \"f(const T*) \"; }\n\nint main() {\n    int i = 42, *p = &i;\n    const int ci = 0, *p2 = &ci;\n    f(42); f(p); f(ci); f(p2);\n}",
+   "options": [
+    "f(T) f(T) f(T) f(const T*)",
+    "f(T) f(const T*) f(T) f(const T*)",
+    "f(T) f(T) f(T) f(T)",
+    "It does not compile: ambiguous"
+   ],
+   "answer": 0,
+   "explanation": "For `p`, `f(T)` with `T = int*` is an exact match, while `f(const T*)` needs a conversion to `const int*`, so `f(T)` wins. For `p2` both are exact and the more specialized one wins. (C++ Primer, Ex. 16.49 and 16.50.)"
+  },
+  {
+   "id": "s-pr-deduce:13",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "template <class T> void d(const T&)  { std::cout << \"T \"; }\nvoid d(const std::string&) { std::cout << \"string \"; }\n\nint main() {\n    d(std::string(\"x\"));\n    d(\"x\");\n}",
+   "options": [
+    "string T",
+    "string string",
+    "T T",
+    "T string"
+   ],
+   "answer": 0,
+   "explanation": "When a nontemplate and a template match equally well, the nontemplate wins. For `\"x\"`, the template matches the array exactly, while the nontemplate needs a conversion to `std::string`. (C++ Primer, section 16.3.)"
+  },
+  {
+   "id": "s-pr-deduce:14",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "template <class T, class... Args>\nvoid foo(const T&, const Args&... rest) {\n    std::cout << sizeof...(Args) << sizeof...(rest) << ' ';\n}\n\nint main() {\n    foo(1, \"a\", 2.0);\n    foo(1);\n    foo(\"x\", 1, 2, 3);\n}",
+   "options": [
+    "22 00 33",
+    "33 11 44",
+    "22 00 34",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`sizeof...` counts the elements of a pack: the type pack `Args` and the function parameter pack `rest` always have the same size. The first argument goes to `T`. (C++ Primer, Ex. 16.51 and 16.52.)"
+  },
+  {
+   "id": "s-pr-deduce:15",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "template <class T>\nstd::ostream& print(std::ostream& os, const T& t) { return os << t; }\n\ntemplate <class T, class... Args>\nstd::ostream& print(std::ostream& os, const T& t, const Args&... rest) {\n    os << t << \", \";\n    return print(os, rest...);\n}\n\nint main() { print(std::cout, 1, \"two\", 3.5); }",
+   "options": [
+    "1, two, 3.5",
+    "1, two, 3.5, ",
+    "3.5, two, 1",
+    "It does not compile: ambiguous"
+   ],
+   "answer": 0,
+   "explanation": "Each call prints one argument and recurses on the rest. With one argument left, the nonvariadic version is more specialized and ends the recursion. (C++ Primer, Ex. 16.53.)"
+  },
+  {
+   "id": "s-pr-deduce:16",
+   "type": "COMPILE",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What happens?",
+   "code": "template <class T, class... Args>\nstd::ostream& print(std::ostream& os, const T& t, const Args&... rest) {\n    os << t << \", \";\n    return print(os, rest...);\n}\n\ntemplate <class T>\nstd::ostream& print(std::ostream& os, const T& t) { return os << t; }\n\nint main() { print(std::cout, 1, 2); }",
+   "options": [
+    "It does not compile",
+    "It prints 1, 2",
+    "It prints 1, 2, ",
+    "It recurses forever"
+   ],
+   "answer": 0,
+   "explanation": "The nonvariadic `print` is declared after the variadic one, so it is not visible inside it. The last call, `print(os)` with an empty pack, finds no function. (C++ Primer, Ex. 16.55.)"
+  },
+  {
+   "id": "s-pr-deduce:17",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "int twice(int x) { return 2 * x; }\ntemplate <class... Ts> int sum(Ts... xs) { return (xs + ... + 0); }\ntemplate <class... Ts> int sumTwice(Ts... xs) { return sum(twice(xs)...); }\n\nint main() { std::cout << sumTwice(1, 2, 3); }",
+   "options": [
+    "12",
+    "6",
+    "8",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "In `twice(xs)...` the pattern `twice(x)` is applied to each element: the call becomes `sum(twice(1), twice(2), twice(3))`. (C++ Primer, Ex. 16.56.)"
+  },
+  {
+   "id": "s-pr-deduce:18",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "struct W {\n    W() {}\n    W(int, char) { std::cout << 'B'; }\n    W(const W&) { std::cout << 'C'; }\n    W(W&&) noexcept { std::cout << 'M'; }\n};\n\nint main() {\n    std::vector<W> v;\n    v.reserve(3);\n    W w;\n    v.emplace_back(w);\n    v.emplace_back(std::move(w));\n    v.emplace_back(1, 'x');\n}",
+   "options": [
+    "CMB",
+    "CMMB",
+    "BBB",
+    "CCB"
+   ],
+   "answer": 0,
+   "explanation": "`emplace_back` forwards its arguments to a constructor: an lvalue `W` picks the copy constructor, an rvalue the move constructor, and `1, 'x'` builds the element in place. (C++ Primer, Ex. 16.58 and 16.59.)"
+  },
+  {
+   "id": "s-pr-deduce:19",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "template <class T, class... Args>\nstd::shared_ptr<T> mk(Args&&... args) {\n    return std::shared_ptr<T>(new T(std::forward<Args>(args)...));\n}\n\nint main() {\n    auto p = mk<std::string>(3, 'z');\n    std::cout << *p;\n}",
+   "options": [
+    "zzz",
+    "3z",
+    "z",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "Like `make_shared`, `mk` needs `T` given explicitly, since nothing in the arguments says what to build, and forwards the arguments to `T`'s constructor. (C++ Primer, Ex. 16.60 and 16.61.)"
+  },
+  {
+   "id": "s-pr-deduce:20",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "struct Sale {\n    std::string isbn;\n    bool operator==(const Sale&) const = default;\n};\n\nnamespace std {\ntemplate <> struct hash<Sale> {\n    size_t operator()(const Sale& s) const { return hash<string>()(s.isbn); }\n};\n}\n\nint main() {\n    std::unordered_set<Sale> s{{\"a\"}, {\"b\"}, {\"a\"}};\n    std::cout << s.size();\n}",
+   "options": [
+    "2",
+    "3",
+    "1",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "Specializing `std::hash` for your type lets the unordered containers use it as a key. Equal keys are stored once. (C++ Primer, Ex. 16.62.)"
+  },
+  {
+   "id": "s-pr-deduce:21",
+   "type": "OUTPUT",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "What does this print?",
+   "code": "template <class T>\nint occurs(const std::vector<T>& v, const T& x) {\n    int n = 0;\n    for (const auto& e : v) n += e == x;\n    return n;\n}\n\ntemplate <>\nint occurs(const std::vector<const char*>& v, const char* const& x) {\n    int n = 0;\n    for (auto e : v) n += std::strcmp(e, x) == 0;\n    return n;\n}\n\nint main() {\n    std::string a = \"hi\";\n    std::vector<const char*> v{\"hi\", \"ho\", \"hi\"};\n    std::cout << occurs(v, a.c_str());\n}",
+   "options": [
+    "2",
+    "0",
+    "1",
+    "3"
+   ],
+   "answer": 0,
+   "explanation": "The specialization compares the characters. The general version would compare pointers, and the string's buffer is never at the same address as a literal: it would print 0. (C++ Primer, Ex. 16.63 and 16.64.)"
+  },
+  {
+   "id": "s-pr-deduce:22",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: deduction, overloading and variadics",
+   "prompt": "Defining a specialization of a function template changes which function a call picks.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "A specialization is not an overload: the call still chooses among the templates and functions as before, and only then uses the specialization if the chosen template matches it. (C++ Primer, Ex. 16.67.)"
   },
   {
    "id": "r-unwind:3",
