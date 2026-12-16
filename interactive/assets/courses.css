@@ -211,3 +211,58 @@ body[data-kind="courses"] main.solo { max-width: none; padding: 0; margin: 0; }
 
 /* last, so no font shorthand above resets it: C++ is read symbol by symbol, no << or -> ligatures */
 .ide, .ide *, body[data-kind="courses"] code, body[data-kind="courses"] pre { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* quiz: overall stats, topic mastery, answer log */
+.md.wide { max-width: 1040px; }
+.ide-status .sbtn { font: inherit; font-size: 11.5px; margin-left: 10px; padding: 0 8px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 2px; background: transparent; color: var(--i-on-status); cursor: pointer; }
+.ide-status .sbtn:hover { background: rgba(255, 255, 255, 0.15); }
+.qstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 0 14px; }
+.qstats > div { border: 1px solid var(--i-bd); border-radius: 4px; background: var(--i-panel); padding: 10px 14px; }
+.qstats b { display: block; font: 700 1.7rem/1.2 var(--mono); }
+.qstats span { color: var(--i-dim); font-size: 12.5px; line-height: 1.4; display: block; }
+.qdist { display: flex; height: 22px; border-radius: 3px; overflow: hidden; margin: 0 0 10px; font-size: 11.5px; }
+.qdist i { font-style: normal; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; color: #fff; padding: 0 4px; }
+.qdays { display: flex; gap: 4px; height: 46px; align-items: flex-end; margin-bottom: 6px; }
+.qdays span { flex: 1; height: 100%; display: flex; align-items: flex-end; background: var(--i-line); border-radius: 2px; }
+.qdays i { display: flex; align-items: flex-end; width: 100%; background: var(--i-bad); border-radius: 2px; min-height: 0; }
+.qdays em { display: block; width: 100%; background: var(--i-ok); border-radius: 2px; }
+.qcourse { margin: 10px 0 14px; }
+.qch { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.qrow { display: flex; align-items: flex-start; gap: 8px; border-bottom: 1px solid var(--i-bd); }
+.qrow input { margin-top: 9px; }
+.qrow details { flex: 1; min-width: 0; }
+.qrow summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 5px 0; cursor: pointer; list-style: none; font-size: 14px; }
+.qrow summary::-webkit-details-marker { display: none; }
+.qrow summary::before { content: "\25B8"; color: var(--i-dim); width: 10px; }
+.qrow details[open] > summary::before { content: "\25BE"; }
+.qname { flex: 1 1 180px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qn { color: var(--i-dim); font-size: 12px; white-space: nowrap; min-width: 70px; text-align: right; }
+.qmeter { flex: none; width: 110px; height: 6px; background: var(--i-line); border-radius: 3px; overflow: hidden; }
+.qmeter i { display: block; height: 100%; }
+.qlv { flex: none; width: 112px; font-size: 11.5px; padding: 1px 0; border-radius: 3px; text-align: center; border: 1px solid currentColor; }
+.qles { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 0 4px 22px; font-size: 13px; }
+.qles > a:first-child { flex: 1 1 180px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qrow .qles:last-child { padding-bottom: 10px; }
+.qrow .qles:last-child a { flex: none; }
+.qlv.new, .qlv.few { color: var(--i-dim); }
+.qlv.weak { color: var(--i-bad); }
+.qlv.shaky { color: var(--i-chg); }
+.qlv.good { color: var(--i-acc); }
+.qlv.strong { color: var(--i-ok); }
+.qmeter i.weak, .qdist i.weak { background: var(--i-bad); }
+.qmeter i.shaky, .qdist i.shaky { background: var(--i-chg); }
+.qmeter i.good, .qdist i.good { background: var(--i-acc); }
+.qmeter i.strong, .qdist i.strong { background: var(--i-ok); }
+.qmeter i.few, .qdist i.few { background: var(--i-gut); }
+.qdist i.new { background: var(--i-line); color: var(--i-dim); }
+details.qlog { border-bottom: 1px solid var(--i-bd); }
+details.qlog summary { display: flex; align-items: center; gap: 10px; padding: 6px 0; cursor: pointer; list-style: none; font-size: 13.5px; }
+details.qlog summary::-webkit-details-marker { display: none; }
+.qic { flex: none; width: 16px; text-align: center; font-weight: 700; }
+details.qlog.ok .qic { color: var(--i-ok); }
+details.qlog.no .qic { color: var(--i-bad); }
+.qhd { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qbody { padding: 2px 0 12px 26px; font-size: 14.5px; line-height: 1.6; }
+.qbody p { margin: 6px 0; }
+.qbody .why { border-left: 3px solid var(--i-bd); padding-left: 10px; margin: 8px 0; }
+@media (max-width: 1100px) { .qstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .qrow summary .qn:last-child { display: none; } }

@@ -260,6 +260,8 @@
       '<a class="top-link' + (where === 'home' ? ' on' : '') + '" href="#"><span class="ic">&#8962;</span><span class="n">Welcome</span></a>' +
       '<a class="top-link' + (where === 'review' ? ' on' : '') + '" href="#review"><span class="ic">&#8635;</span><span class="n">Review</span>' + (due ? '<span class="cnt">' + due + '</span>' : '') + '</a>' +
       '<a class="top-link' + (where === 'play' ? ' on' : '') + '" href="#play"><span class="ic">&#9654;</span><span class="n">Playground</span></a>' +
+      '<a class="top-link' + (where === 'quiz' ? ' on' : '') + '" href="#quiz"><span class="ic">?</span><span class="n">Quiz</span>' +
+        (Q.answers().length ? '<span class="cnt" title="Understanding across all topics">' + pct(understanding(Q.answers())) + '</span>' : '') + '</a>' +
       '<a class="top-link' + (where === 'endless' ? ' on' : '') + '" href="#endless=all"><span class="ic">&#8734;</span><span class="n">Endless practice</span></a>' +
       A.courses.map((c) => {
         const nodes = courseNodes(c);
@@ -283,6 +285,7 @@
   function route() {
     keyHandler = null;
     runner = null;
+    quizEnd = null;
     const h = decodeURIComponent(location.hash.slice(1));
     const i = h.indexOf('=');
     const k = i < 0 ? h : h.slice(0, i), v = i < 0 ? '' : h.slice(i + 1);
@@ -292,6 +295,7 @@
     else if (k === 'review') reviewView(v);
     else if (k === 'play') playView();
     else if (k === 'endless') endlessView(v || 'all');
+    else if (k === 'quiz') quizRoute(v);
     else homeView();
   }
   window.addEventListener('hashchange', route);
@@ -313,14 +317,16 @@
         return '<a class="item" href="#course=' + encodeURIComponent(c.id) + '"><b>' + esc(c.title) + '</b><span>' + esc(c.blurb) + '</span>' +
           '<div class="bar"><i style="width:' + (nodes.length ? 100 * n / nodes.length : 0) + '%"></i></div></a>';
       }).join('') + '</div>' +
-      '<h2>Daily goal</h2><p>Lessons or reviews a day that keep your streak going.</p><div class="row2" id="ac-goal">' + [1, 2, 3].map((g) =>
+      '<h2>Daily goal</h2><p>Lessons, reviews or quizzes of 10 answers a day that keep your streak going.</p><div class="row2" id="ac-goal">' + [1, 2, 3].map((g) =>
         '<button type="button" class="btn2' + (P.goal() === g ? '' : ' ghost') + '" data-g="' + g + '">' + g + ' a day</button>').join('') + '</div>' +
+      '<h2>Quiz</h2><p>Unlimited questions across all topics. Every answer is recorded, with a mastery level for each topic and lesson, your mistakes, and your overall understanding.</p>' +
+      '<div class="row2"><a class="btn2" href="#quiz=go:all" style="text-decoration:none">Start a quiz</a><a class="btn2 ghost" href="#quiz" style="text-decoration:none">Progress and answer log</a></div>' +
       '<h2>Endless practice</h2><p>One program, small changes: each question differs from the last in one detail. Three lives; a streak multiplies the points.</p>' +
       '<div class="row2"><select id="ac-scope" aria-label="Topics">' + scopes.map((s) => '<option value="' + esc(s) + '">' + esc(scopeName(s)) + '</option>').join('') + '</select>' +
       '<button class="btn2" id="ac-endless" type="button">Start a run</button><span class="note" id="ac-best"></span></div>' +
       '<h2>Progress with the app</h2><p><b>From the phone:</b> in the app, Profile, Back up progress to a file, then load that file here.</p>' +
       '<div class="row2"><input type="file" id="ac-import" accept=".json,application/json"><span class="note" id="ac-msg"></span></div>' +
-      '<p><b>To the phone:</b> save a file with your lessons from here and the phone\'s, then restore it in the app. Restoring replaces the app\'s progress, so load your latest phone backup here first.</p>' +
+      '<p><b>To the phone:</b> save a file with your lessons and quiz answers from here and the phone\'s, then restore it in the app. Restoring replaces the app\'s progress, so load your latest phone backup here first.</p>' +
       '<div class="row2"><button class="btn2 ghost" id="ac-export" type="button">Save a backup for the app</button><span class="note">' +
       (get('appBackup', null) ? 'Includes the phone backup you loaded.' : 'No phone backup loaded yet: the file will hold only your lessons from here.') + '</span></div></div>';
     side('Keyboard', '<div class="say"><p><b>Enter</b> check, continue<br><b>1</b> to <b>4</b> pick an answer<br><b>Ctrl+Enter</b> run the code<br><b>F10</b> or <b>&rarr;</b> step over in a step-through<br>' +
@@ -345,7 +351,8 @@
         set.v.forEach((id) => { if (nodeById.has(id)) dd.add(id); });
         put('done', Array.from(dd));
         put('appBackup', j);
-        msg.textContent = set.v.length + ' lessons imported.';
+        const added = j.files ? mergeLog(j.files) : 0;
+        msg.textContent = set.v.length + ' lessons and ' + added + ' new quiz answers imported.';
         setTimeout(homeView, 900);
       }).catch((err) => { msg.textContent = 'Could not read it: ' + err.message; });
     });
@@ -365,6 +372,9 @@
     const missed = new Set(pc.missed ? pc.missed.v : []);
     Object.keys(P.srs()).forEach((id) => missed.add(id));
     pc.missed = { t: 'set', v: Array.from(missed) };
+    // the quiz log: the phone's (merged when its backup was loaded) and this browser's, each answer once
+    if (out.files) mergeLog(out.files);
+    out.files = Object.assign({}, out.files || {}, logFiles());
     const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -535,12 +545,15 @@
    * The shared answer flow in the side panel: Check, then right (Continue) or wrong (Try again / Show the answer).
    * check() returns true, false, null (nothing to check yet) or a promise of { ok, note }.
    */
-  function answerFlow({ check, reveal, reset, why, retry, onDone }, onResult, next) {
+  function answerFlow({ check, reveal, reset, why, retry, onDone, ctx }, onResult, next) {
     const fb = document.createElement('div');
     U.sideB.appendChild(fb);
+    // in a quiz (ctx.once) there is one try, and Don't know shows the answer at once
+    const once = !!(ctx && ctx.once);
     let tries = 0, over = false, wrongNow = false, busy = false;
     const setFoot = (html, k) => { U.sideF.innerHTML = '<span class="k">' + (k == null ? 'Enter' : k) + '</span><span class="grow"></span>' + html; };
-    setFoot('<button class="btn2" type="button" data-a="check">Check</button>');
+    const checkFoot = () => setFoot((once ? '<button class="btn2 ghost" type="button" data-a="dunno" title="Show the answer (D)">Don\'t know</button>' : '') + '<button class="btn2" type="button" data-a="check">Check</button>');
+    checkFoot();
     function finishWith(ok, label, extra) {
       over = true;
       fb.className = 'fb ' + (ok ? 'ok' : 'no');
@@ -551,6 +564,7 @@
     }
     function settle(ok, extra) {
       if (ok) { onResult(tries === 0); finishWith(true, retry ? 'Got it this time.' : 'Correct.', extra); }
+      else if (once) { onResult(false); reveal(); finishWith(false, 'Not right.', extra); }
       else {
         tries++; wrongNow = true;
         fb.className = 'fb no';
@@ -572,10 +586,16 @@
     U.sideF.onclick = (e) => {
       const a = e.target.dataset && e.target.dataset.a;
       if (a === 'check' || a === 'next') doCheck();
-      else if (a === 'retry') { wrongNow = false; fb.className = ''; fb.innerHTML = ''; reset(); setFoot('<button class="btn2" type="button" data-a="check">Check</button>'); }
+      else if (a === 'retry') { wrongNow = false; fb.className = ''; fb.innerHTML = ''; reset(); checkFoot(); }
       else if (a === 'reveal') { wrongNow = false; onResult(false); reveal(); finishWith(false, 'The answer.'); }
+      else if (a === 'dunno') dunno();
     };
-    return { doCheck, isOver: () => over };
+    function dunno() {
+      if (over || busy || !once) return;
+      if (ctx.give) ctx.give('(don\'t know)');
+      onResult(false); reveal(); finishWith(false, 'The answer.');
+    }
+    return { doCheck, dunno, isOver: () => over };
   }
 
   function quizStep(s, ctx, onResult, next) {
@@ -593,6 +613,7 @@
       check: () => {
         if (pick < 0) return null;
         const ok = pick === right;
+        if (ctx.give) ctx.give(order[pick].t);
         opts[pick].classList.remove('sel');
         opts[pick].classList.add(ok ? 'right' : 'wrong');
         if (ok) opts.forEach((b) => { b.disabled = true; });
@@ -600,10 +621,11 @@
       },
       reset: () => { if (pick >= 0) { opts[pick].classList.remove('wrong'); opts[pick].classList.add('out'); opts[pick].disabled = true; } pick = -1; },
       reveal: () => { opts.forEach((b, k) => { b.disabled = true; if (k === right) b.classList.add('right'); }); },
-      why: () => fmt(q.explanation), retry: s.retry,
+      why: () => fmt(q.explanation), retry: s.retry, ctx,
       onDone: () => {
         const t = q.options[q.answer];
-        if (q.type === 'OUTPUT' && !/compile|undefined|unspecified/i.test(t)) term(run(t), 'output');
+        if (q.raw != null) term(q.raw === '!CE' ? ceText : run(q.raw), q.raw === '!CE' ? 'build' : 'output');
+        else if (q.type === 'OUTPUT' && !/compile|undefined|unspecified/i.test(t)) term(run(t), 'output');
         else if (/does not compile|compile error/i.test(t)) term(ceText, 'build');
         if (tools) tools.sync();
       },
@@ -616,6 +638,7 @@
       const n = parseInt(e.key, 10);
       if (n >= 1 && n <= opts.length) choose(n - 1);
       else if (e.key === 'Enter') { e.preventDefault(); flow.doCheck(); }
+      else if ((e.key === 'd' || e.key === 'D') && ctx.once) flow.dunno();
     };
   }
 
@@ -634,10 +657,10 @@
       btns.forEach((x, k) => { x.disabled = picked.includes(k); });
     }
     const flow = answerFlow({
-      check: () => { if (!picked.length) return null; const ok = picked.map((k) => tiles[k]).join('\u0000') === b.answer.join('\u0000'); area.className = 'slot-box ' + (ok ? 'right' : 'wrong'); return ok; },
+      check: () => { if (!picked.length) return null; if (ctx.give) ctx.give(picked.map((k) => tiles[k]).join(' ').replace(/ ;/g, ';')); const ok = picked.map((k) => tiles[k]).join('\u0000') === b.answer.join('\u0000'); area.className = 'slot-box ' + (ok ? 'right' : 'wrong'); return ok; },
       reset: () => { picked = []; area.className = 'slot-box'; draw(); },
       reveal: () => { area.className = 'slot-box'; area.innerHTML = highlight(b.answer.join(' ').replace(/ ;/g, ';')); btns.forEach((x) => { x.disabled = true; }); },
-      why: () => fmt(b.explanation), retry: s.retry,
+      why: () => fmt(b.explanation), retry: s.retry, ctx,
     }, onResult, next);
     btns.forEach((x, k) => x.addEventListener('click', () => { if (!flow.isOver()) { picked.push(k); area.className = 'slot-box'; draw(); } }));
     area.addEventListener('click', (e) => { const j = e.target.dataset.j; if (j != null && !flow.isOver()) { picked.splice(+j, 1); area.className = 'slot-box'; draw(); } });
@@ -676,6 +699,7 @@
     const flow = answerFlow({
       check: () => {
         inp.readOnly = true;
+        if (ctx.give) ctx.give(inp.value.trim());
         if (f.accept.some((a) => normCode(a) === normCode(inp.value))) {
           inp.className = 'right';
           if (f.out != null) term(run(f.out), 'output');
@@ -691,7 +715,7 @@
       },
       reset: () => { inp.className = ''; inp.readOnly = false; inp.focus(); },
       reveal: () => { inp.value = f.accept[0]; inp.className = ''; inp.readOnly = true; if (f.out != null) term(run(f.out), 'output'); },
-      why: () => fmt(f.explanation), retry: s.retry,
+      why: () => fmt(f.explanation), retry: s.retry, ctx,
     }, onResult, next);
     setTimeout(() => { inp.focus(); inp.setSelectionRange(start.length, start.length); }, 30);
     ctx.status('Ln ' + (f.line + 1));
@@ -715,10 +739,10 @@
     document.getElementById('ac-hint').addEventListener('click', (e) => { e.preventDefault(); e.target.parentNode.innerHTML = mdLite(supText(p.hint)); });
     const answerText = () => p.result === 'OK' ? 'It prints <code>' + esc(p.answer === '' ? '(nothing)' : p.answer) + '</code>.' : RESULTS[p.result] + '.';
     const flow = answerFlow({
-      check: () => { const r = U.sideB.querySelector('input[name="pz"]:checked').value; return r === p.result && (r !== 'OK' || out.value.trim() === p.answer.trim()); },
+      check: () => { const r = U.sideB.querySelector('input[name="pz"]:checked').value; if (ctx.give) ctx.give(r === 'OK' ? 'It prints: ' + out.value.trim() : RESULTS[r]); return r === p.result && (r !== 'OK' || out.value.trim() === p.answer.trim()); },
       reset: () => { out.focus(); },
       reveal: () => { U.sideB.querySelectorAll('.modes input').forEach((x) => { x.disabled = true; }); },
-      why: () => answerText() + mdLite(supText(p.explanation)), retry: s.retry,
+      why: () => answerText() + mdLite(supText(p.explanation)), retry: s.retry, ctx,
       onDone: () => {
         if (p.result === 'OK') term(run(p.answer), 'output');
         else if (p.result === 'CE') term(PROMPT + 'g++ ' + FLAGS + ' main.cpp\n<span class="err">error: the program is ill-formed</span>\n' + CURSOR, 'build');
@@ -862,17 +886,17 @@
   const showOutput = (o) => o === '!CE' ? 'It does not compile' : o === '' ? '(prints nothing)' : o.replace(/\n/g, '↵');
   const multiplier = (streak) => 1 + Math.min(streak, 4) * 0.5;
 
-  function endlessView(scope) {
-    const fams = A.families.filter((f) => scope === 'all' || f.course === scope).map(family);
-    if (!fams.length) { go(''); return; }
+  /**
+   * Picks generated questions from [fams] as the app does: a family weighted by past mistakes, then a neighbour of its
+   * last combo (one switch different), never a variant seen before. The seen list and mistakes are kept in this browser.
+   */
+  function makeGen(fams) {
     const seen = new Set(get('seen', []));
     const last = new Map();
-    let lastFamily = null, lives = 3, score = 0, streak = 0, count = 0;
+    let lastFamily = null;
     const mistakes = (fid, k) => get('miss:' + fid + ':' + k, 0);
     const addMistake = (fid, k, d) => put('miss:' + fid + ':' + k, Math.max(0, mistakes(fid, k) + d));
-    tree(null, 'endless');
-
-    function nextVariant() {
+    function next() {
       const pool = fams.filter((x) => x.f.id !== lastFamily || fams.length === 1);
       const weights = pool.map((x) => 1 + x.f.switches.reduce((n, _s, k) => n + mistakes(x.f.id, k), 0) * 0.5);
       let r = Math.random() * weights.reduce((a, b) => a + b, 0);
@@ -904,6 +928,17 @@
       last.set(fam.f.id, { combo, code: src });
       return { fam, combo, set, code: src, answer, options: shuffle([...opts, answer]), changed: changed >= 0 ? changed : null, prevCode: prev ? prev.code : null };
     }
+    return { next, addMistake };
+  }
+
+  function endlessView(scope) {
+    const fams = A.families.filter((f) => scope === 'all' || f.course === scope).map(family);
+    if (!fams.length) { go(''); return; }
+    const gen = makeGen(fams);
+    const nextVariant = gen.next, addMistake = gen.addMistake;
+    let lives = 3, score = 0, streak = 0, count = 0;
+    tree(null, 'endless');
+
     const hud = () => '<span class="hud"><span class="hearts">' + '♥'.repeat(lives) + '<span style="opacity:.35">' + '♥'.repeat(3 - lives) + '</span></span><span>×' + multiplier(streak).toFixed(1) + '</span><span>Score ' + score + '</span></span>';
 
     function question() {
@@ -968,6 +1003,378 @@
     }
     question();
   }
+
+  // ---------------------------------------------------------------- quiz: unlimited questions across topics (the app's Quiz)
+  /*
+   * Every answer is recorded in the app's format, so the log merges with a phone backup both ways:
+   * answer { t, s (session id), id, sec (topic), les (lesson), ok, a (the answer given), ms, code?, right?, opts? }
+   * (code, right and opts only for generated questions, which exist nowhere else) and session { id, t, n, right, secs }.
+   */
+  let qlog = null, qsess = null;
+  const Q = {
+    answers: () => qlog || (qlog = get('qlog', [])),
+    sessions: () => qsess || (qsess = get('qsess', [])),
+    add: (a) => { Q.answers().push(a); put('qlog', qlog); },
+    saveSession: (x) => { const l = Q.sessions(); const k = l.findIndex((y) => y.id === x.id); if (k >= 0) l[k] = x; else l.push(x); put('qsess', l); },
+    set: (answers, sessions) => { qlog = answers; qsess = sessions; put('qlog', qlog); put('qsess', qsess); },
+  };
+  const dayOf = (t) => Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / 86400000);
+
+  /** A quiz topic is one course section: its exercises, and the generated-question families that belong to it. */
+  const topics = A.courses.flatMap((c) => c.chapters.map((id) => chById.get(id)).filter(Boolean).map((ch) => ({
+    id: ch.id, course: c.id, courseTitle: c.title, name: ch.title.replace(/^\d+\.\s*/, ''), nodes: ch.nodes,
+    items: ch.nodes.flatMap((n) => n.items).filter((i) => itemStep(i)),
+    fams: A.families.filter((f) => f.section === ch.id).map(family),
+  })));
+  const topicById = new Map(topics.map((t) => [t.id, t]));
+
+  const LEVEL = { NEW: 'Not quizzed', FEW: 'Just started', WEAK: 'Weak', SHAKY: 'Shaky', GOOD: 'Good', STRONG: 'Strong' };
+  /**
+   * How well a topic or lesson is known, as in the app: recent answers count most (each older one weighs 0.9 of the
+   * one after it, over the last 40), and the score is pulled towards 50% until there are 8 answers.
+   */
+  function mastery(list, total) {
+    const m = { n: list.length, right: 0, score: 0, shown: 0, last: null, seen: 0, total: total || 0 };
+    if (list.length) {
+      const recent = list.slice().sort((a, b) => a.t - b.t).slice(-40).reverse();
+      let w = 0, s = 0;
+      recent.forEach((a, k) => { const wk = Math.pow(0.9, k); w += wk; if (a.ok) s += wk; });
+      const conf = Math.min(1, list.length / 8);
+      m.score = (s / w) * conf + 0.5 * (1 - conf);
+      m.shown = (s / w) * conf;           // what the answers prove: no benefit of the doubt
+      m.right = list.filter((a) => a.ok).length;
+      m.last = list.reduce((x, a) => Math.max(x, a.t), 0);
+      m.seen = new Set(list.filter((a) => !a.id.startsWith('fam:')).map((a) => a.id)).size;
+    }
+    m.level = m.n === 0 ? 'NEW' : m.n < 3 ? 'FEW' : m.score >= 0.85 && m.n >= 8 ? 'STRONG' : m.score >= 0.68 ? 'GOOD' : m.score >= 0.48 ? 'SHAKY' : 'WEAK';
+    m.acc = m.n ? Math.round(100 * m.right / m.n) : 0;
+    m.rusty = m.last != null && today() - dayOf(m.last) >= 14;
+    m.need = m.n === 0 ? 0.75 : Math.min(1, Math.max(0.05, (1 - m.score) + (m.rusty ? 0.25 : 0)));
+    return m;
+  }
+  const topicMastery = (t, log) => mastery((log || Q.answers()).filter((a) => a.sec === t.id), t.items.length);
+  /** Weak or rusty topics with enough answers to judge, weakest first. */
+  const reviseNext = (log, n) => topics.map((t) => [t, topicMastery(t, log)])
+    .filter(([, m]) => m.n >= 3 && (m.level === 'WEAK' || m.level === 'SHAKY' || m.rusty)).sort((a, b) => b[1].need - a[1].need).slice(0, n || 3);
+  /** Exercises whose last answer was wrong. */
+  function missedItems(log) {
+    const last = new Map();
+    log.forEach((a) => { if (!a.id.startsWith('fam:') && (!last.has(a.id) || a.t >= last.get(a.id).t)) last.set(a.id, a); });
+    return [...last.values()].filter((a) => !a.ok && itemStep(a.id)).map((a) => a.id);
+  }
+
+  /**
+   * Picks the next question, as the app does: topics that need practice come up more often; within a topic,
+   * exercises never seen or last answered wrong come first, then the ones not seen for longest; generated
+   * questions are mixed in (never one seen before), so it never runs out. With [only], just those exercises.
+   */
+  function makePicker(tps, only) {
+    const log = Q.answers();
+    const state = new Map();
+    log.forEach((a) => {
+      const s = state.get(a.id) || { last: 0, lastOk: true, wrongs: 0 };
+      if (a.t >= s.last) { s.last = a.t; s.lastOk = a.ok; }
+      if (!a.ok) s.wrongs++;
+      state.set(a.id, s);
+    });
+    const need = new Map(tps.map((t) => [t.id, topicMastery(t, log).need]));
+    const used = new Set(), per = new Map(), gens = new Map();
+    const free = (t) => t.items.filter((id) => !used.has(id) && (!only || only.has(id)));
+    function weighted(list, w) {
+      const total = w.reduce((a, b) => a + b, 0);
+      if (!list.length || total <= 0) return null;
+      let r = Math.random() * total;
+      for (let k = 0; k < list.length; k++) { r -= w[k]; if (r <= 0) return list[k]; }
+      return list[list.length - 1];
+    }
+    function generated(t) {
+      if (!t.fams.length) return null;
+      let g = gens.get(t.id);
+      if (!g) gens.set(t.id, g = makeGen(t.fams));
+      const v = g.next();
+      const opts = v.options.map(showOutput);
+      return { kind: 'quiz', id: 'fam:' + v.fam.f.id + ':' + v.combo.join('.') + ':' + v.set, sec: t.id, les: null, gen: true,
+        q: { type: 'OUTPUT', prompt: v.fam.f.question, code: v.code, options: opts, answer: v.options.indexOf(v.answer), explanation: v.fam.explain(v.set), raw: v.answer } };
+    }
+    function pickIn(t) {
+      const now = Date.now();
+      const fr = free(t);
+      const unseen = fr.filter((id) => !state.has(id)).length;
+      const famShare = only || !t.fams.length ? 0 : !fr.length ? 1 : unseen > fr.length / 2 ? 0.25 : 0.45;
+      if (Math.random() < famShare) { const g = generated(t); if (g) return g; }
+      if (!fr.length) return null;
+      const id = weighted(fr, fr.map((x) => {
+        const s = state.get(x);
+        return !s ? 3 : !s.lastOk ? 4 + s.wrongs : 0.4 + Math.min(30, (now - s.last) / 86400000) / 5;
+      }));
+      const n = nodeOfItem.get(id);
+      return Object.assign({}, itemStep(id), { sec: t.id, les: n ? n.id : null });
+    }
+    return {
+      next() {
+        const live = tps.filter((t) => free(t).length || (!only && t.fams.length));
+        for (let guard = 0; guard < 20 && live.length; guard++) {
+          const t = weighted(live, live.map((x) => (0.35 + need.get(x.id)) / (1 + (per.get(x.id) || 0) * 0.8)));
+          const step = t && pickIn(t);
+          if (!step) continue;
+          used.add(step.id);
+          per.set(t.id, (per.get(t.id) || 0) + 1);
+          return step;
+        }
+        return null;
+      },
+    };
+  }
+
+  /** What a recorded answer was about: the question, its code, the right answer and the explanation. */
+  function viewOf(a) {
+    if (a.id.startsWith('fam:')) {
+      const f = A.families.find((x) => x.id === a.id.split(':')[1]);
+      const fam = f && family(f);
+      const set = Math.max(0, Math.min(+a.id.split(':').pop() || 0, fam ? fam.nameSets - 1 : 0));
+      return { prompt: f ? f.question : 'What does this print?', code: a.code, right: a.right || '', why: fam ? fmt(fam.explain(set)) : '', kind: 'Generated' };
+    }
+    const st = itemStep(a.id);
+    if (!st) return null;
+    if (st.q) return { prompt: st.q.prompt, code: st.q.code, right: st.q.options[st.q.answer], why: fmt(st.q.explanation), kind: KIND[st.q.type] || 'Question' };
+    if (st.f) return { prompt: st.f.prompt, code: st.f.code, right: st.f.accept[0], why: fmt(st.f.explanation), kind: 'Fix the code' };
+    if (st.b) return { prompt: st.b.prompt, code: null, right: st.b.answer.join(' ').replace(/ ;/g, ';'), why: fmt(st.b.explanation), kind: 'Build the code' };
+    const p = st.p;
+    return { prompt: 'According to the C++ standard, what does this program do?', code: p.code,
+      right: p.result === 'OK' ? 'It prints: ' + (p.answer === '' ? '(nothing)' : p.answer) : RESULTS[p.result], why: mdLite(supText(p.explanation)), kind: 'CppQuiz puzzle' };
+  }
+
+  const pct = (x) => Math.round(100 * x) + '%';
+  const when = (t) => { const d = today() - dayOf(t); const hm = new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d === 0 ? 'today ' + hm : d === 1 ? 'yesterday ' + hm : new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short', year: d > 300 ? 'numeric' : undefined }); };
+  const chip = (m) => '<span class="qlv ' + m.level.toLowerCase() + '">' + LEVEL[m.level] + (m.rusty ? ', rusty' : '') + '</span>';
+  const meter = (m) => '<span class="qmeter" title="Mastery ' + (m.n ? pct(m.score) : 'unknown') + '"><i class="' + m.level.toLowerCase() + '" style="width:' + (m.n ? Math.round(100 * m.score) : 0) + '%"></i></span>';
+  /** Days in a row (ending today, or yesterday if none today) with at least one quiz answer. */
+  function quizStreak(log) {
+    const days = new Set(log.map((a) => dayOf(a.t)));
+    let d = today();
+    if (!days.has(d)) d--;
+    let n = 0;
+    while (days.has(d)) { n++; d--; }
+    return n;
+  }
+  /**
+   * Overall understanding, over all topics: each topic's recent accuracy, scaled down until it has 8 answers, so a
+   * topic not quizzed yet counts as zero and a few lucky answers count little.
+   */
+  const understanding = (log) => topics.reduce((s, t) => s + topicMastery(t, log).shown, 0) / topics.length;
+  const UNDERSTANDING = 'Each topic counts its recent accuracy, scaled down until it has 8 answers; topics not quizzed yet count as zero.';
+
+  let quizEnd = null;           // ends the running quiz, or null
+  U.status.addEventListener('click', (e) => { if (e.target.dataset && e.target.dataset.a === 'endquiz' && quizEnd) quizEnd(); });
+
+  function quizRoute(v) {
+    if (v.startsWith('go:')) quizRun(v.slice(3));
+    else if (v === 'log' || v.startsWith('log:')) quizLog(v.slice(4));
+    else quizHome();
+  }
+
+  // the quiz home: overall understanding, topics with their mastery, revise next, history
+  function quizHome() {
+    const log = Q.answers();
+    const ms = new Map(topics.map((t) => [t.id, topicMastery(t, log)]));
+    const sel = new Set(get('qtopics', []).filter((id) => topicById.has(id)));
+    const all = mastery(log, 0);
+    const last100 = mastery(log.slice(-100), 0);
+    const quizzed = topics.filter((t) => ms.get(t.id).n).length;
+    const todayN = log.filter((a) => dayOf(a.t) === today()).length;
+    const missed = missedItems(log);
+    const rev = reviseNext(log);
+    const lvls = ['STRONG', 'GOOD', 'SHAKY', 'WEAK', 'FEW', 'NEW'];
+    const byLvl = lvls.map((l) => [l, topics.filter((t) => ms.get(t.id).level === l).length]).filter(([, n]) => n);
+    // the last 14 days
+    const days = Array.from({ length: 14 }, (_, k) => today() - 13 + k);
+    const perDay = new Map(days.map((d) => [d, { n: 0, ok: 0 }]));
+    log.forEach((a) => { const x = perDay.get(dayOf(a.t)); if (x) { x.n++; if (a.ok) x.ok++; } });
+    const peak = Math.max(1, ...[...perDay.values()].map((x) => x.n));
+    tree(null, 'quiz');
+    tabs('quiz.md', 'quiz');
+    U.ed.innerHTML = '<div class="md wide"><h1>Quiz</h1><p class="sub">Questions from every topic, as many as you like: they never run out, because generated, compiler-checked programs are mixed in. ' +
+      'Weak topics and questions you missed come up more often. Every answer is recorded.</p>' +
+      '<div class="qstats">' +
+      '<div title="' + UNDERSTANDING + '"><b>' + pct(understanding(log)) + '</b><span>understanding of C++<br>across all ' + topics.length + ' topics</span></div>' +
+      '<div><b>' + log.length + '</b><span>questions answered<br>' + todayN + ' today</span></div>' +
+      '<div><b>' + (log.length ? all.acc + '%' : '-') + '</b><span>right overall<br>' + (log.length ? last100.acc + '% in the last ' + Math.min(100, log.length) : 'no answers yet') + '</span></div>' +
+      '<div><b>' + quizzed + '/' + topics.length + '</b><span>topics quizzed<br>' + quizStreak(log) + ' day quiz streak</span></div></div>' +
+      (byLvl.length ? '<div class="qdist" title="Topics by level">' + byLvl.map(([l, n]) => '<i class="' + l.toLowerCase() + '" style="flex:' + n + '" title="' + n + ' ' + LEVEL[l].toLowerCase() + '">' + n + (n / topics.length >= 0.15 ? ' ' + LEVEL[l].toLowerCase() : '') + '</i>').join('') + '</div>' : '') +
+      '<div class="qdays" title="Answers in the last 14 days (green: right)">' + days.map((d) => { const x = perDay.get(d);
+        return '<span title="' + x.n + ' answered, ' + x.ok + ' right"><i style="height:' + Math.round(100 * x.n / peak) + '%"><em style="height:' + (x.n ? Math.round(100 * x.ok / x.n) : 0) + '%"></em></i></span>'; }).join('') + '</div>' +
+      '<h2>Start a quiz</h2><div class="row2">' +
+      '<a class="btn2" href="#quiz=go:all" style="text-decoration:none">All topics</a>' +
+      (rev.length ? '<a class="btn2 ghost" href="#quiz=go:weak" style="text-decoration:none">Weak topics (' + rev.length + ')</a>' : '') +
+      (missed.length ? '<a class="btn2 ghost" href="#quiz=go:miss" style="text-decoration:none">My mistakes (' + missed.length + ')</a>' : '') +
+      '<button class="btn2 ghost" type="button" id="qz-sel"' + (sel.size ? '' : ' disabled') + '>Selected topics (' + sel.size + ')</button>' +
+      '<a href="#quiz=log" class="note" style="margin-left:auto">Answer log &rsaquo;</a></div>' +
+      '<p class="note">The quiz goes on until you press <b>End quiz</b> in the status bar (or <b>Esc</b>). <b>D</b> is Don\'t know.</p>' +
+      '<h2>Topics</h2><p class="note">Tick topics to quiz just those. Open a topic to see its lessons.</p>' +
+      A.courses.map((c) => '<div class="qcourse"><div class="qch">' + esc(c.title) + '</div>' + topics.filter((t) => t.course === c.id).map((t) => {
+        const m = ms.get(t.id);
+        const les = t.nodes.filter((n) => n.items.length).map((n) => {
+          const lm = mastery(log.filter((a) => a.les === n.id), n.items.length);
+          return '<div class="qles"><a href="#lesson=' + encodeURIComponent(n.id) + '">' + esc(n.title) + '</a>' + meter(lm) + chip(lm) +
+            '<span class="qn">' + (lm.n ? lm.right + '/' + lm.n : '') + '</span><span class="qn">' + lm.seen + '/' + lm.total + ' seen</span></div>';
+        }).join('');
+        return '<div class="qrow"><input type="checkbox" data-t="' + t.id + '"' + (sel.has(t.id) ? ' checked' : '') + ' aria-label="Quiz ' + esc(t.name) + '">' +
+          '<details><summary><span class="qname">' + esc(t.name) + '</span>' + meter(m) + chip(m) +
+          '<span class="qn" title="Right / answered">' + (m.n ? m.right + '/' + m.n + ' (' + m.acc + '%)' : '') + '</span>' +
+          '<span class="qn" title="Exercises seen">' + m.seen + '/' + m.total + ' seen</span>' +
+          '<span class="qn">' + (m.last ? when(m.last) : '') + '</span></summary>' + les +
+          '<div class="qles"><a href="#quiz=go:' + t.id + '">Quiz this topic</a><a href="#quiz=log:' + t.id + '">Its answers</a></div></details></div>';
+      }).join('') + '</div>').join('') + '</div>';
+    const sess = Q.sessions().slice(-12).reverse();
+    side('Quiz', '<div class="say"><p><b>Revise next</b></p>' + (rev.length ? rev.map(([t, m]) =>
+      '<p><a href="#quiz=go:' + t.id + '">' + esc(t.name) + '</a><br><span class="kind">' + LEVEL[m.level] + (m.rusty ? ', not quizzed for two weeks' : '') + ', ' + pct(m.score) + '</span></p>').join('')
+      : '<p class="kind">Nothing yet. Topics show up here once they have three answers and are weak, shaky or rusty.</p>') +
+      '<p><b>Recent quizzes</b></p>' + (sess.length ? sess.map((x) => '<p>' + when(x.t) + ': <b>' + x.right + '/' + x.n + '</b>' + (x.n ? ' (' + Math.round(100 * x.right / x.n) + '%)' : '') +
+        '<br><span class="kind">' + esc(x.secs.map((id) => topicById.has(id) ? topicById.get(id).name : id).slice(0, 4).join(', ') + (x.secs.length > 4 ? ', +' + (x.secs.length - 4) : '')) + '</span></p>').join('')
+        : '<p class="kind">No quizzes yet.</p>') + '</div>',
+      '<a class="btn2 ghost" href="#quiz=log" style="text-decoration:none">Answer log</a><span class="grow"></span><a class="btn2" href="#quiz=go:all" style="text-decoration:none">Start</a>');
+    term(PROMPT + 'quiz --stats\n' + log.length + ' answers, ' + Q.sessions().length + ' quizzes, ' + quizzed + ' of ' + topics.length + ' topics\n' + CURSOR);
+    status('Quiz', 'Enter to start');
+    const selBtn = document.getElementById('qz-sel');
+    U.ed.querySelectorAll('.qrow input').forEach((b) => b.addEventListener('change', () => {
+      const s = new Set(get('qtopics', []));
+      if (b.checked) s.add(b.dataset.t); else s.delete(b.dataset.t);
+      put('qtopics', Array.from(s));
+      selBtn.textContent = 'Selected topics (' + s.size + ')';
+      selBtn.disabled = !s.size;
+    }));
+    selBtn.addEventListener('click', () => go('quiz=go:sel'));
+    keyHandler = (e) => { if (e.key === 'Enter') go('quiz=go:all'); };
+  }
+
+  /** Runs a quiz. arg: all, weak, miss, sel, or a topic id. It goes on until it is ended. */
+  function quizRun(arg) {
+    let tps = topics, only = null, label = 'All topics';
+    if (arg === 'weak') { tps = reviseNext(Q.answers(), 5).map(([t]) => t); label = 'Weak topics'; }
+    else if (arg === 'miss') { only = new Set(missedItems(Q.answers())); tps = topics.filter((t) => t.items.some((i) => only.has(i))); label = 'My mistakes'; }
+    else if (arg === 'sel') { tps = topics.filter((t) => get('qtopics', []).includes(t.id)); label = tps.length === 1 ? tps[0].name : tps.length + ' topics'; }
+    else if (topicById.has(arg)) { tps = [topicById.get(arg)]; label = tps[0].name; }
+    if (!tps.length) { go('quiz'); return; }
+    const picker = makePicker(tps, only);
+    const sid = Date.now();
+    const mine = [];
+    let right = 0, given = '', t0 = 0, recorded = false;
+    tree(null, 'quiz');
+    const hud = () => mine.length + ' answered &middot; ' + right + ' right' + (mine.length ? ' (' + Math.round(100 * right / mine.length) + '%)' : '') +
+      ' <button type="button" class="sbtn" data-a="endquiz" title="End the quiz (Esc)">End quiz</button>';
+    const ctx = {
+      crumb: 'quiz', once: true,
+      give: (t) => { given = t; },
+      status: (extra) => status('Quiz &middot; ' + esc(label), (extra ? extra + ' &middot; ' : '') + hud()),
+    };
+    function record(step, ok) {
+      if (recorded) return;
+      recorded = true;
+      const a = { t: Date.now(), s: sid, id: step.id, sec: step.sec, ok, a: given, ms: Date.now() - t0 };
+      if (step.les) a.les = step.les;
+      if (step.gen) { a.code = step.q.code; a.right = step.q.options[step.q.answer]; a.opts = step.q.options; }
+      Q.add(a);
+      mine.push(a);
+      if (ok) right++;
+      Q.saveSession({ id: sid, t: sid, n: mine.length, right, secs: [...new Set(mine.map((x) => x.sec))] });
+      if (step.gen) { if (ok) P.addXp(10); } else P.record(step.id, ok, false);
+      if (mine.length === 10) P.countToday();
+      ctx.status();
+    }
+    function show() {
+      const step = picker.next();
+      if (!step) { end(); return; }
+      given = ''; t0 = Date.now(); recorded = false;
+      ctx.crumb = 'quiz &rsaquo; ' + esc(topicById.get(step.sec).name) + ' &middot; #' + (mine.length + 1);
+      U.ed.scrollTop = 0;
+      term();
+      ({ quiz: quizStep, build: buildStep, fix: fixStep, puzzle: puzzleStep })[step.kind](step, ctx, (ok) => record(step, ok), show);
+      const h = keyHandler;
+      keyHandler = (e) => { if (e.key === 'Escape') { e.preventDefault(); end(); } else if (h) h(e); };
+    }
+    function end() {
+      quizEnd = null; runner = null;
+      const n = mine.length;
+      const log = Q.answers();
+      tree(null, 'quiz');
+      tabs('quiz-results', 'quiz &rsaquo; ' + esc(label));
+      const secs = [...new Set(mine.map((a) => a.sec))];
+      const wrong = mine.filter((a) => !a.ok);
+      U.ed.innerHTML = '<div class="md wide"><div class="center" style="padding-top:20px"><p class="note">Quiz over</p><div class="big">' + right + ' / ' + n + '</div><p class="note">' +
+        (n ? Math.round(100 * right / n) + '% right' : 'No answers') + ' &middot; understanding now ' + pct(understanding(log)) + '</p></div>' +
+        (secs.length ? '<h2>By topic</h2>' + secs.map((id) => {
+          const t = topicById.get(id), here = mine.filter((a) => a.sec === id), m = topicMastery(t, log);
+          return '<div class="qles"><a href="#quiz=log:' + id + '">' + esc(t.name) + '</a>' + meter(m) + chip(m) + '<span class="qn">' + here.filter((a) => a.ok).length + '/' + here.length + ' this time</span></div>';
+        }).join('') : '') +
+        (wrong.length ? '<h2>Missed (' + wrong.length + ')</h2>' + wrong.map(logEntry).join('') : '') + '</div>';
+      side('Quiz over', '<div class="say"><p>' + (n ? 'All ' + n + ' answers are in the answer log.' + (wrong.length ? ' Missed exercises also go to <b>Problems</b> for spaced review.' : '') : 'Nothing was answered.') + '</p></div>',
+        '<a class="btn2 ghost" href="#quiz" style="text-decoration:none">Progress</a><span class="grow"></span><button class="btn2" type="button" data-a="again">Another quiz</button>');
+      U.sideF.onclick = (e) => { if (e.target.dataset && e.target.dataset.a === 'again') quizRun(arg); };
+      term();
+      status('Quiz &middot; ' + esc(label), 'Over: ' + right + ' of ' + n + ' right');
+      keyHandler = (e) => { if (e.key === 'Enter') quizRun(arg); };
+    }
+    quizEnd = end;
+    show();
+  }
+
+  /** One answer in the log: closed, a line; open, the question, both answers and the explanation. */
+  function logEntry(a) {
+    const v = viewOf(a);
+    const t = topicById.get(a.sec);
+    const first = v && v.code ? v.code.split('\n').find((l) => l.trim() && !/^#include/.test(l)) : '';
+    const head = v ? v.prompt.replace(/[`*]/g, '') + (first ? '  ' + first.trim() : '') : a.id;
+    return '<details class="qlog' + (a.ok ? ' ok' : ' no') + '"><summary><span class="qic">' + (a.ok ? '&#10003;' : '&#10007;') + '</span><span class="qhd">' + esc(head.slice(0, 120)) + '</span>' +
+      '<span class="qn">' + esc(t ? t.name : '') + '</span><span class="qn">' + when(a.t) + '</span></summary>' + (v ? '<div class="qbody"><p class="note">' + esc(v.kind) + '</p><p>' + fmt(v.prompt) + '</p>' +
+      (v.code ? '<figure class="code"><pre><code>' + highlight(v.code) + '</code></pre></figure>' : '') +
+      '<p><b>Your answer:</b> <code>' + esc(a.a || '(none)') + '</code>' + (a.ms ? ' <span class="note">in ' + Math.round(a.ms / 1000) + ' s</span>' : '') + '</p>' +
+      '<p><b>Right answer:</b> <code>' + esc(v.right) + '</code></p><div class="why">' + v.why + '</div>' +
+      (!a.id.startsWith('fam:') ? '<p><a href="#review=' + encodeURIComponent(a.id) + '">Try it again</a></p>' : '') + '</div>' : '<div class="qbody"><p class="note">This exercise is no longer in the courses.</p></div>') + '</details>';
+  }
+
+  /** The answer log, newest first. f: '', wrong, right, or a topic id. */
+  function quizLog(f) {
+    const log = Q.answers();
+    const list = log.filter((a) => f === 'wrong' ? !a.ok : f === 'right' ? a.ok : topicById.has(f) ? a.sec === f : true).slice().reverse();
+    let shown = 0;
+    tree(null, 'quiz');
+    tabs('answers.log', 'quiz &rsaquo; answer log');
+    const opt = (v, t) => '<option value="' + v + '"' + (f === v ? ' selected' : '') + '>' + esc(t) + '</option>';
+    U.ed.innerHTML = '<div class="md wide"><h1>Answer log</h1><p class="sub">Every quiz answer, newest first. Open one to see the question, your answer, the right one and why.</p>' +
+      '<div class="row2"><select id="qz-f" aria-label="Show">' + opt('', 'All answers (' + log.length + ')') + opt('wrong', 'Wrong only (' + log.filter((a) => !a.ok).length + ')') +
+      opt('right', 'Right only (' + log.filter((a) => a.ok).length + ')') + topics.map((t) => opt(t.id, t.name + ' (' + log.filter((a) => a.sec === t.id).length + ')')).join('') + '</select>' +
+      '<a href="#quiz" class="note" style="margin-left:auto">&lsaquo; Quiz progress</a></div><div id="qz-list"></div><div class="row2" id="qz-more"></div></div>';
+    const box = document.getElementById('qz-list'), more = document.getElementById('qz-more');
+    function page() {
+      box.insertAdjacentHTML('beforeend', list.slice(shown, shown + 100).map(logEntry).join(''));
+      shown = Math.min(list.length, shown + 100);
+      more.innerHTML = shown < list.length ? '<button class="btn2 ghost" type="button">Show more (' + (list.length - shown) + ')</button>' : '';
+      if (!list.length) box.innerHTML = '<p class="note">No answers here yet.</p>';
+    }
+    more.addEventListener('click', (e) => { if (e.target.closest('button')) page(); });
+    document.getElementById('qz-f').addEventListener('change', (e) => go('quiz=log' + (e.target.value ? ':' + e.target.value : '')));
+    page();
+    const m = mastery(list, 0);
+    side('Answer log', '<div class="say"><p><b>' + list.length + '</b> answers shown, ' + m.right + ' right' + (list.length ? ' (' + m.acc + '%)' : '') + '.</p>' +
+      '<p>Exercises you missed are also in <b>Problems</b> under the editor, for spaced review. <b>My mistakes</b> on the quiz page asks again every exercise whose last answer was wrong.</p></div>',
+      '<a class="btn2 ghost" href="#quiz" style="text-decoration:none">Progress</a><span class="grow"></span><a class="btn2" href="#quiz=go:' + (f === 'wrong' ? 'miss' : topicById.has(f) ? f : 'all') + '" style="text-decoration:none">Quiz</a>');
+    term();
+    status('Answer log', log.length + ' answers');
+  }
+
+  /** Adds a phone backup's answer log to this browser's (each answer once). Returns how many were new. */
+  function mergeLog(files) {
+    const lines = (t) => (t || '').split('\n').map((l) => { try { return l.trim() ? JSON.parse(l) : null; } catch (e) { return null; } }).filter((x) => x && x.id != null);
+    const key = (a) => a.t + '|' + a.id;
+    const have = new Set(Q.answers().map(key));
+    const add = lines(files['answers.jsonl']).filter((a) => !have.has(key(a)));
+    const ids = new Set(Q.sessions().map((x) => x.id));
+    const sess = lines(files['sessions.jsonl']).filter((x) => !ids.has(x.id));
+    Q.set(Q.answers().concat(add).sort((a, b) => a.t - b.t), Q.sessions().concat(sess).sort((a, b) => a.t - b.t));
+    return add.length;
+  }
+  const logFiles = () => ({ 'answers.jsonl': Q.answers().map((a) => JSON.stringify(a) + '\n').join(''), 'sessions.jsonl': Q.sessions().map((x) => JSON.stringify(x) + '\n').join('') });
 
   route();
 })();
