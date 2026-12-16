@@ -1588,6 +1588,95 @@
      ]
     },
     {
+     "id": "c-pr-ops",
+     "title": "Practice: overloaded operators and conversions",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "c-pr-ops:1",
+      "c-pr-ops:2",
+      "c-pr-ops:3",
+      "c-pr-ops:4",
+      "c-pr-ops:5",
+      "c-pr-ops:6",
+      "c-pr-ops:7",
+      "c-pr-ops:8",
+      "c-pr-ops:9",
+      "c-pr-ops:10",
+      "c-pr-ops:11",
+      "c-pr-ops:12",
+      "c-pr-ops:13",
+      "c-pr-ops:14",
+      "c-pr-ops:15",
+      "c-pr-ops:16",
+      "c-pr-ops:17",
+      "c-pr-ops:18",
+      "c-pr-ops:19"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 14: input and output operators, arithmetic and assignment operators, subscript, increment and arrow, function objects and the library's, and conversion operators. The questions are new; each one names the exercise it practises."
+      },
+      {
+       "item": "c-pr-ops:1"
+      },
+      {
+       "item": "c-pr-ops:2"
+      },
+      {
+       "item": "c-pr-ops:3"
+      },
+      {
+       "item": "c-pr-ops:4"
+      },
+      {
+       "item": "c-pr-ops:5"
+      },
+      {
+       "item": "c-pr-ops:6"
+      },
+      {
+       "item": "c-pr-ops:7"
+      },
+      {
+       "item": "c-pr-ops:8"
+      },
+      {
+       "item": "c-pr-ops:9"
+      },
+      {
+       "item": "c-pr-ops:10"
+      },
+      {
+       "item": "c-pr-ops:11"
+      },
+      {
+       "item": "c-pr-ops:12"
+      },
+      {
+       "item": "c-pr-ops:13"
+      },
+      {
+       "item": "c-pr-ops:14"
+      },
+      {
+       "item": "c-pr-ops:15"
+      },
+      {
+       "item": "c-pr-ops:16"
+      },
+      {
+       "item": "c-pr-ops:17"
+      },
+      {
+       "item": "c-pr-ops:18"
+      },
+      {
+       "item": "c-pr-ops:19"
+      }
+     ]
+    },
+    {
      "id": "c-build-boss",
      "title": "Challenge: construction",
      "intro": [
@@ -2229,6 +2318,83 @@
       },
       {
        "item": "virtual:4:8"
+      }
+     ]
+    },
+    {
+     "id": "c-pr-oop",
+     "title": "Practice: inheritance and dynamic binding",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "c-pr-oop:1",
+      "c-pr-oop:2",
+      "c-pr-oop:3",
+      "c-pr-oop:4",
+      "c-pr-oop:5",
+      "c-pr-oop:6",
+      "c-pr-oop:7",
+      "c-pr-oop:8",
+      "c-pr-oop:9",
+      "c-pr-oop:10",
+      "c-pr-oop:11",
+      "c-pr-oop:12",
+      "c-pr-oop:13",
+      "c-pr-oop:14",
+      "c-pr-oop:15",
+      "c-pr-oop:16"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 15: dynamic binding through references, static and dynamic types, `protected`, kinds of inheritance, name lookup and hiding, copy control and inherited constructors in hierarchies, and containers of base objects."
+      },
+      {
+       "item": "c-pr-oop:1"
+      },
+      {
+       "item": "c-pr-oop:2"
+      },
+      {
+       "item": "c-pr-oop:3"
+      },
+      {
+       "item": "c-pr-oop:4"
+      },
+      {
+       "item": "c-pr-oop:5"
+      },
+      {
+       "item": "c-pr-oop:6"
+      },
+      {
+       "item": "c-pr-oop:7"
+      },
+      {
+       "item": "c-pr-oop:8"
+      },
+      {
+       "item": "c-pr-oop:9"
+      },
+      {
+       "item": "c-pr-oop:10"
+      },
+      {
+       "item": "c-pr-oop:11"
+      },
+      {
+       "item": "c-pr-oop:12"
+      },
+      {
+       "item": "c-pr-oop:13"
+      },
+      {
+       "item": "c-pr-oop:14"
+      },
+      {
+       "item": "c-pr-oop:15"
+      },
+      {
+       "item": "c-pr-oop:16"
       }
      ]
     }
@@ -7229,6 +7395,281 @@
    "explanation": "`std::vector<int> v = 10;` or passing `10` where a vector is expected would silently make ten zeros. Making a `string` from a literal is what everyone expects. (C++ Primer, Ex. 7.51.)"
   },
   {
+   "id": "c-pr-ops:1",
+   "type": "CONCEPT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "`svec1` and `svec2` are `std::vector<std::string>`. Which `==` does `svec1[0] == \"stone\"` use?",
+   "options": [
+    "`std::string`'s, after converting the literal",
+    "`std::vector`'s, comparing two vectors",
+    "The built-in `==`, comparing two pointers",
+    "None: the expression does not compile"
+   ],
+   "answer": 0,
+   "explanation": "The left operand is a `std::string`, so the `string` operator is chosen and `\"stone\"` is converted. `svec1 == svec2` would use the `vector` one. (C++ Primer, Ex. 14.3.)"
+  },
+  {
+   "id": "c-pr-ops:2",
+   "type": "CONCEPT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "Which operators must be defined as members?",
+   "options": [
+    "`=`, `[]`, `()` and `->`",
+    "`<<` and `>>`",
+    "`+`, `-`, `*` and `/`",
+    "`==` and `!=`"
+   ],
+   "answer": 0,
+   "explanation": "Assignment, subscript, call and arrow must be members. `<<` and `>>` cannot be members of your class, since the stream is the left operand; symmetric operators are usually nonmembers. (C++ Primer, Ex. 14.4.)"
+  },
+  {
+   "id": "c-pr-ops:3",
+   "type": "OUTPUT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "What does this print?",
+   "code": "struct Item {\n    std::string isbn;\n    int units = 0;\n    double price = 0;\n};\n\nstd::istream& operator>>(std::istream& in, Item& s) {\n    in >> s.isbn >> s.units >> s.price;\n    if (!in) s = Item();\n    return in;\n}\n\nint main() {\n    std::istringstream a(\"0-201 10 24.95\"), b(\"10 24.95 0-210\");\n    Item x, y;\n    a >> x;\n    b >> y;\n    std::cout << x.units << ' ' << y.units << ' ' << y.isbn;\n}",
+   "options": [
+    "10 24 10",
+    "10 0 ",
+    "10 24 0-210",
+    "10 10 24"
+   ],
+   "answer": 0,
+   "explanation": "The second line is in the wrong order, but it still reads: `isbn` takes `\"10\"`, `units` reads the `24` of `24.95`, and `price` reads `.95`. An input operator can only catch what fails to parse. (C++ Primer, Ex. 14.10.)"
+  },
+  {
+   "id": "c-pr-ops:4",
+   "type": "BUG",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "What is wrong here?",
+   "code": "std::istream& operator>>(std::istream& in, Sale& s) {\n    double price;\n    in >> s.isbn >> s.units >> price;\n    s.revenue = s.units * price;\n    return in;\n}",
+   "options": [
+    "It never checks whether reading failed",
+    "It must return the stream by value",
+    "`price` should be a member of `Sale`",
+    "It reads the fields in the wrong order"
+   ],
+   "answer": 0,
+   "explanation": "If a read fails, `price` stays uninitialized and `s` is left half changed. Check the stream after reading and reset `s` to a valid state. (C++ Primer, Ex. 14.11.)"
+  },
+  {
+   "id": "c-pr-ops:5",
+   "type": "OUTPUT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "What does this print?",
+   "code": "struct Money {\n    int c;\n    Money& operator+=(const Money& o) { c += o.c; return *this; }\n};\n\nMoney operator+(Money a, const Money& b) { a += b; return a; }\n\nint main() {\n    Money x{5}, y{7};\n    Money z = x + y;\n    z += x;\n    std::cout << x.c << ' ' << z.c;\n}",
+   "options": [
+    "5 17",
+    "12 17",
+    "5 12",
+    "17 17"
+   ],
+   "answer": 0,
+   "explanation": "`+` takes its left operand by value, adds to that copy with `+=`, and returns it, so neither operand changes. (C++ Primer, Ex. 14.14 and 14.20.)"
+  },
+  {
+   "id": "c-pr-ops:6",
+   "type": "CONCEPT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "Why define `+` in terms of `+=`, rather than `+=` in terms of `+`?",
+   "options": [
+    "`+=` works in place; `+` needs a copy anyway",
+    "`+=` must be a nonmember function",
+    "`+` cannot return a new object",
+    "Only `+=` can take a `const&` parameter"
+   ],
+   "answer": 0,
+   "explanation": "Built on `+=`, the `+` makes the one copy it must return. Built the other way, every `+=` would create and copy a temporary. (C++ Primer, Ex. 14.14 and 14.21.)"
+  },
+  {
+   "id": "c-pr-ops:7",
+   "type": "OUTPUT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "What does this print?",
+   "code": "struct Vec {\n    std::vector<int> d{1, 2};\n    int& operator[](std::size_t i) { std::cout << 'N'; return d[i]; }\n    const int& operator[](std::size_t i) const { std::cout << 'C'; return d[i]; }\n};\n\nint main() {\n    Vec v;\n    const Vec& cv = v;\n    v[0] = 5;\n    std::cout << cv[0];\n}",
+   "options": [
+    "NC5",
+    "NN5",
+    "CC5",
+    "N5C"
+   ],
+   "answer": 0,
+   "explanation": "A subscript operator usually comes in two versions: the non-`const` one returns a reference you can assign through, the `const` one is used on `const` objects. (C++ Primer, Ex. 14.26.)"
+  },
+  {
+   "id": "c-pr-ops:8",
+   "type": "OUTPUT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "What does this print?",
+   "code": "struct Ctr {\n    int n = 0;\n    Ctr& operator++() { ++n; return *this; }\n    Ctr operator++(int) { Ctr old = *this; ++*this; return old; }\n};\n\nint main() {\n    Ctr c;\n    Ctr a = c++;\n    Ctr b = ++c;\n    std::cout << a.n << b.n << c.n;\n}",
+   "options": [
+    "022",
+    "122",
+    "012",
+    "112"
+   ],
+   "answer": 0,
+   "explanation": "The unused `int` parameter marks the postfix version, which returns the old value. The prefix version returns the object after the change. (C++ Primer, Ex. 14.27.)"
+  },
+  {
+   "id": "c-pr-ops:9",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "Increment and decrement operators are usually `const` member functions.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "They change the object they are called on, so they cannot be `const`. (C++ Primer, Ex. 14.29.)"
+  },
+  {
+   "id": "c-pr-ops:10",
+   "type": "OUTPUT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "What does this print?",
+   "code": "struct P {\n    std::string s = \"hi\";\n    std::string* operator->() { return &s; }\n};\nstruct PP {\n    P p;\n    P& operator->() { return p; }\n};\n\nint main() {\n    PP x;\n    std::cout << x->size();\n}",
+   "options": [
+    "2",
+    "It does not compile",
+    "1",
+    "0"
+   ],
+   "answer": 0,
+   "explanation": "When `operator->` returns an object rather than a pointer, `->` is applied again to that object, until a pointer comes out: `x->size()` reaches the string. (C++ Primer, Ex. 14.32.)"
+  },
+  {
+   "id": "c-pr-ops:11",
+   "type": "OUTPUT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "What does this print?",
+   "code": "struct LenIs {\n    std::size_t n;\n    bool operator()(const std::string& s) const { return s.size() == n; }\n};\n\nint main() {\n    std::vector<std::string> w{\"a\", \"bb\", \"cc\", \"ddd\"};\n    for (std::size_t i = 1; i <= 3; ++i)\n        std::cout << std::count_if(w.begin(), w.end(), LenIs{i});\n}",
+   "options": [
+    "121",
+    "111",
+    "123",
+    "211"
+   ],
+   "answer": 0,
+   "explanation": "A function object keeps state, here the length, so one class makes many different predicates. (C++ Primer, Ex. 14.38.)"
+  },
+  {
+   "id": "c-pr-ops:12",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "An overloaded function-call operator can take any number of parameters.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explanation": "`operator()` may have any parameters, and a class can overload it several times, like ordinary functions. (C++ Primer, Ex. 14.33.)"
+  },
+  {
+   "id": "c-pr-ops:13",
+   "type": "OUTPUT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "What does this print?",
+   "code": "using namespace std::placeholders;\nstd::vector<int> v{500, 2000, 1025, 7};\nstd::cout << std::count_if(v.begin(), v.end(), std::bind(std::greater<int>(), _1, 1024));\nstd::transform(v.begin(), v.end(), v.begin(), std::bind(std::multiplies<int>(), _1, 2));\nstd::cout << ' ' << v[3];",
+   "options": [
+    "2 14",
+    "3 14",
+    "2 7",
+    "1 14"
+   ],
+   "answer": 0,
+   "explanation": "`std::greater` and `std::multiplies` are library function objects for `>` and `*`. `bind` fixes their second operand. (C++ Primer, Ex. 14.42.)"
+  },
+  {
+   "id": "c-pr-ops:14",
+   "type": "OUTPUT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "What does this print?",
+   "code": "std::map<std::string, std::function<int(int, int)>> ops{\n    {\"+\", std::plus<int>()},\n    {\"%\", std::modulus<int>()},\n    {\"*\", [](int a, int b) { return a * b; }}\n};\nstd::cout << ops[\"+\"](7, 3) << ' ' << ops[\"%\"](7, 3) << ' ' << ops[\"*\"](7, 3);",
+   "options": [
+    "10 1 21",
+    "10 2 21",
+    "73 1 21",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`std::function<int(int, int)>` can hold any callable with that signature: library function objects and lambdas alike, so they fit in one table. (C++ Primer, Ex. 14.44.)"
+  },
+  {
+   "id": "c-pr-ops:15",
+   "type": "CONCEPT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "`struct Integral { operator const int(); operator int() const; };` How do the two conversions differ?",
+   "options": [
+    "Only the second can be used on a `const` object",
+    "Only the first can be used on a `const` object",
+    "They do the same; the class does not compile",
+    "The first one is `explicit`"
+   ],
+   "answer": 0,
+   "explanation": "In the second, `const` after the parameter list makes it a `const` member function. The first returns a `const int`, which is pointless for a value. (C++ Primer, Ex. 14.47.)"
+  },
+  {
+   "id": "c-pr-ops:16",
+   "type": "OUTPUT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "What does this print?",
+   "code": "struct SmallInt {\n    int v;\n    SmallInt(int i = 0) : v(i) {}\n    operator int() const { return v; }\n};\n\nint main() {\n    SmallInt s1(3);\n    std::cout << s1 + 3.14;\n}",
+   "options": [
+    "6.14",
+    "6",
+    "It does not compile",
+    "3.14"
+   ],
+   "answer": 0,
+   "explanation": "`s1` converts to `int` through the conversion operator, and then the built-in `int + double` gives a `double`. (C++ Primer, Ex. 14.53.)"
+  },
+  {
+   "id": "c-pr-ops:17",
+   "type": "COMPILE",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "What happens?",
+   "code": "struct SmallInt {\n    int v;\n    SmallInt(int i = 0) : v(i) {}\n    operator int() const { return v; }\n};\n\nSmallInt operator+(const SmallInt& a, const SmallInt& b) { return a.v + b.v; }\n\nint main() {\n    SmallInt s1(3);\n    std::cout << s1 + 3.14;\n}",
+   "options": [
+    "It does not compile",
+    "It prints 6.14",
+    "It prints 6",
+    "It prints 3"
+   ],
+   "answer": 0,
+   "explanation": "Now two candidates are equally good: your `+`, converting `3.14` to `SmallInt`, and the built-in `+`, converting `s1` to `int`. The call is ambiguous. (C++ Primer, Ex. 14.53.)"
+  },
+  {
+   "id": "c-pr-ops:18",
+   "type": "COMPILE",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "Which line does **not** compile?",
+   "code": "struct LongDouble {\n    LongDouble(double = 0.0) {}\n    operator double() { return 1; }\n    operator float()  { return 2; }\n};\n\nint main() {\n    LongDouble ld;\n    float ex2 = ld;          // (1)\n    double ex3 = ld;         // (2)\n    int ex1 = ld;            // (3)\n    LongDouble ld2 = 2.5;    // (4)\n}",
+   "options": [
+    "(3)",
+    "(1)",
+    "(2)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "For `int`, both conversion operators need a further standard conversion of the same rank, so neither is better: ambiguous. For `float` and `double`, one of them is an exact match. (C++ Primer, Ex. 14.50.)"
+  },
+  {
+   "id": "c-pr-ops:19",
+   "type": "OUTPUT",
+   "topic": "Practice: overloaded operators and conversions",
+   "prompt": "What does this print?",
+   "code": "struct LongDouble {\n    LongDouble(double = 0.0) {}\n    operator double() { return 1; }\n    operator float()  { return 2; }\n};\n\nvoid calc(int)        { std::cout << \"int\"; }\nvoid calc(LongDouble) { std::cout << \"LongDouble\"; }\n\nint main() {\n    double dval = 1.5;\n    calc(dval);\n}",
+   "options": [
+    "int",
+    "LongDouble",
+    "It does not compile: ambiguous",
+    "1.5"
+   ],
+   "answer": 0,
+   "explanation": "Converting `double` to `int` is a standard conversion; building a `LongDouble` is a user-defined one. A standard conversion is always better. (C++ Primer, Ex. 14.51.)"
+  },
+  {
    "id": "c-copyctor:2",
    "type": "OUTPUT",
    "topic": "Copy or assignment?",
@@ -8049,6 +8490,239 @@
    ],
    "answer": 1,
    "explanation": "Static functions have no this pointer and no object, so there is nothing to dispatch on. virtual applies only to non-static member functions."
+  },
+  {
+   "id": "c-pr-oop:1",
+   "type": "OUTPUT",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "What does this print?",
+   "code": "struct Quote {\n    double price;\n    Quote(double p) : price(p) {}\n    virtual double net_price(int n) const { return n * price; }\n    virtual ~Quote() = default;\n};\nstruct Bulk : Quote {\n    int min; double disc;\n    Bulk(double p, int m, double d) : Quote(p), min(m), disc(d) {}\n    double net_price(int n) const override {\n        return n >= min ? n * price * (1 - disc) : n * price;\n    }\n};\n\ndouble print_total(const Quote& q, int n) { return q.net_price(n); }\n\nint main() {\n    Quote q(10);\n    Bulk b(10, 5, 0.5);\n    std::cout << print_total(q, 6) << ' ' << print_total(b, 6) << ' ' << print_total(b, 4);\n}",
+   "options": [
+    "60 30 40",
+    "60 60 40",
+    "60 30 20",
+    "30 30 40"
+   ],
+   "answer": 0,
+   "explanation": "Through a reference to `Quote`, the virtual call runs the version of the object's real type. `Bulk` gives the discount only from `min` copies on. (C++ Primer, Ex. 15.3 and 15.6.)"
+  },
+  {
+   "id": "c-pr-oop:2",
+   "type": "CONCEPT",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "`Derived d; Base* p = &d;` What are the static and dynamic types of `*p`?",
+   "options": [
+    "Static `Base`, dynamic `Derived`",
+    "Static `Derived`, dynamic `Base`",
+    "Both are `Base`",
+    "Both are `Derived`"
+   ],
+   "answer": 0,
+   "explanation": "The static type is what the code says, known at compile time. The dynamic type is the type of the object in memory, known only at run time. (C++ Primer, Ex. 15.8 and 15.9.)"
+  },
+  {
+   "id": "c-pr-oop:3",
+   "type": "COMPILE",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "Which line does **not** compile?",
+   "code": "class Base {\nprotected:\n    int prot = 1;\n};\n\nstruct D : Base {\n    int f() { return prot; }                    // (1)\n    int g(D& d) { return d.prot; }              // (2)\n    int h(Base& b) { return b.prot; }           // (3)\n    int k(const D& d) const { return d.prot; }  // (4)\n};\n\nint main() {}",
+   "options": [
+    "(3)",
+    "(1)",
+    "(2)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "A derived class may use protected members only through objects of its own type. Through a plain `Base`, `prot` is as inaccessible as a private member. (C++ Primer, Ex. 15.2.)"
+  },
+  {
+   "id": "c-pr-oop:4",
+   "type": "COMPILE",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "Which line does **not** compile?",
+   "code": "class Base {};\nclass D1 : private Base {};    // (1)\nclass D2 : public Base;        // (2)\nclass D3 : public Base {};     // (3)\nstruct D4 : D3 {};             // (4)\n\nint main() {}",
+   "options": [
+    "(2)",
+    "(1)",
+    "(3)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "The derivation list belongs to the class definition. A declaration only names the class: `class D2;`. (C++ Primer, Ex. 15.4.)"
+  },
+  {
+   "id": "c-pr-oop:5",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "A member function can be declared both `override` and `final`.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explanation": "`override` checks that it overrides a base function; `final` stops further derived classes from overriding it again. (C++ Primer, Ex. 15.12.)"
+  },
+  {
+   "id": "c-pr-oop:6",
+   "type": "BUG",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "What is wrong here?",
+   "code": "struct base {\n    virtual void print(std::ostream& os) { os << \"base\"; }\n};\nstruct derived : base {\n    int i = 1;\n    void print(std::ostream& os) override {\n        print(os);\n        os << ' ' << i;\n    }\n};",
+   "options": [
+    "`print(os)` calls itself forever",
+    "`derived` cannot use `override` here",
+    "`base::print` is hidden by the override",
+    "`i` is printed before the base part"
+   ],
+   "answer": 0,
+   "explanation": "Inside `derived`, `print` names `derived::print`, so it recurses until the stack overflows. Call the base version explicitly: `base::print(os);`. (C++ Primer, Ex. 15.13.)"
+  },
+  {
+   "id": "c-pr-oop:7",
+   "type": "OUTPUT",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "What does this print?",
+   "code": "struct base {\n    std::string name() { return \"b\"; }\n    virtual std::string print() { return \"B\"; }\n};\nstruct derived : base {\n    std::string name() { return \"d\"; }\n    std::string print() override { return \"D\"; }\n};\n\nint main() {\n    derived d;\n    base& br = d;\n    base* bp = &d;\n    std::cout << br.name() << br.print() << bp->name() << d.name();\n}",
+   "options": [
+    "bDbd",
+    "dDdd",
+    "bBbd",
+    "bDbb"
+   ],
+   "answer": 0,
+   "explanation": "Only virtual calls look at the object's dynamic type. `name` is not virtual, so through a `base` reference or pointer you get `base::name`. (C++ Primer, Ex. 15.14.)"
+  },
+  {
+   "id": "c-pr-oop:8",
+   "type": "COMPILE",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "Which line does **not** compile?",
+   "code": "struct Base {};\nstruct Pub  : public Base {};\nstruct Priv : private Base {};\n\nint main() {\n    Pub d1;\n    Priv d2;\n    Base* p = &d1;   // (1)\n    Base& r = d1;    // (2)\n    p = &d2;         // (3)\n    Pub* q = &d1;    // (4)\n}",
+   "options": [
+    "(3)",
+    "(1)",
+    "(2)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "Outside the class, code may convert to a base only if the inheritance is `public`. With `private` inheritance, that `Priv` is a `Base` is hidden. (C++ Primer, Ex. 15.18.)"
+  },
+  {
+   "id": "c-pr-oop:9",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "A member function of a class that inherits `private`ly from `Base` can still convert `*this` to `Base&`.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explanation": "The class itself always knows its own bases, whatever the kind of inheritance, so `void memfcn(Base& b) { b = *this; }` is legal in its members. (C++ Primer, Ex. 15.19.)"
+  },
+  {
+   "id": "c-pr-oop:10",
+   "type": "OUTPUT",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "What does this print?",
+   "code": "struct Base { virtual int fcn() { return 1; } };\nstruct D1 : Base { int fcn(int) { return 2; } };\nstruct D2 : D1 {\n    int fcn(int) { return 3; }\n    int fcn() override { return 4; }\n};\n\nint main() {\n    D1 d1;\n    D2 d2;\n    Base* bp1 = &d1;\n    Base* bp2 = &d2;\n    D1* p = &d2;\n    std::cout << bp1->fcn() << bp2->fcn() << p->fcn(42);\n}",
+   "options": [
+    "142",
+    "143",
+    "442",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`D1::fcn(int)` does not override `fcn()`: it is a different function that hides it. `D2` does override `fcn()`. `fcn(int)` is not virtual, so `p->fcn(42)` uses `D1`'s. (C++ Primer, Ex. 15.23.)"
+  },
+  {
+   "id": "c-pr-oop:11",
+   "type": "COMPILE",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "Which line does **not** compile?",
+   "code": "struct Base { virtual int fcn() { return 1; } };\nstruct D1 : Base { int fcn(int) { return 2; } };\n\nint main() {\n    D1 d;\n    d.fcn(1);                          // (1)\n    d.Base::fcn();                     // (2)\n    static_cast<Base&>(d).fcn();       // (3)\n    d.fcn();                           // (4)\n}",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "Name lookup stops at the first scope that has the name: `D1::fcn(int)` hides `Base::fcn()`, whatever the parameters. `using Base::fcn;` inside `D1` would bring it back. (C++ Primer, section 15.6.)"
+  },
+  {
+   "id": "c-pr-oop:12",
+   "type": "OUTPUT",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "What does this print?",
+   "code": "struct Q {\n    int p = 1;\n    virtual void debug() const { std::cout << \"p=\" << p << ' '; }\n};\nstruct B : Q {\n    int m = 2;\n    void debug() const override { Q::debug(); std::cout << \"m=\" << m; }\n};\n\nint main() {\n    B b;\n    const Q& q = b;\n    q.debug();\n}",
+   "options": [
+    "p=1 m=2",
+    "m=2",
+    "p=1",
+    "It recurses forever"
+   ],
+   "answer": 0,
+   "explanation": "The call through `q` is dispatched to `B::debug`. Inside it, `Q::debug()` names the base version directly, so it is not a virtual call. (C++ Primer, Ex. 15.11.)"
+  },
+  {
+   "id": "c-pr-oop:13",
+   "type": "OUTPUT",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "What does this print?",
+   "code": "struct Q {\n    Q() { std::cout << \"Q \"; }\n    Q(const Q&) { std::cout << \"Qc \"; }\n    virtual ~Q() { std::cout << \"~Q \"; }\n};\nstruct B : Q {\n    B() { std::cout << \"B \"; }\n    B(const B& o) : Q(o) { std::cout << \"Bc \"; }\n    ~B() { std::cout << \"~B \"; }\n};\n\nint main() {\n    B a;\n    B b = a;\n    std::cout << \"| \";\n}",
+   "options": [
+    "Q B Qc Bc | ~B ~Q ~B ~Q",
+    "Q B Bc | ~B ~Q ~B ~Q",
+    "Q B Qc Bc | ~Q ~B ~Q ~B",
+    "Q B Q Bc | ~B ~Q ~B ~Q"
+   ],
+   "answer": 0,
+   "explanation": "The base part is built first and destroyed last. `B`'s copy constructor passes `o` to `Q`'s copy constructor, so the base part is copied too. (C++ Primer, Ex. 15.26.)"
+  },
+  {
+   "id": "c-pr-oop:14",
+   "type": "OUTPUT",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "Now `B`'s copy constructor has no `: Q(o)`. What does it print?",
+   "code": "struct Q {\n    Q() { std::cout << \"Q \"; }\n    Q(const Q&) { std::cout << \"Qc \"; }\n    virtual ~Q() { std::cout << \"~Q \"; }\n};\nstruct B : Q {\n    B() { std::cout << \"B \"; }\n    B(const B& o) { std::cout << \"Bc \"; }\n    ~B() { std::cout << \"~B \"; }\n};\n\nint main() {\n    B a;\n    B b = a;\n    std::cout << \"| \";\n}",
+   "options": [
+    "Q B Q Bc | ~B ~Q ~B ~Q",
+    "Q B Qc Bc | ~B ~Q ~B ~Q",
+    "Q B Bc | ~B ~Q ~B ~Q",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "A user-written copy constructor that does not mention the base default-constructs it: the base part of `b` is not a copy of `a`'s. Always pass the source on. (C++ Primer, Ex. 15.26.)"
+  },
+  {
+   "id": "c-pr-oop:15",
+   "type": "OUTPUT",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "What does this print?",
+   "code": "struct Quote {\n    std::string isbn;\n    double price = 0;\n    Quote(std::string s, double p) : isbn(s), price(p) {}\n};\nstruct Bulk : Quote {\n    using Quote::Quote;\n    int min = 3;\n};\n\nint main() {\n    Bulk b(\"x\", 2.5);\n    std::cout << b.isbn << b.price << b.min;\n}",
+   "options": [
+    "x2.53",
+    "x2.50",
+    "x03",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`using Quote::Quote;` inherits the base constructors: `Bulk` gets one that takes the same parameters, and its own members use their in-class initializers. (C++ Primer, Ex. 15.27.)"
+  },
+  {
+   "id": "c-pr-oop:16",
+   "type": "OUTPUT",
+   "topic": "Practice: inheritance and dynamic binding",
+   "prompt": "What does this print?",
+   "code": "struct Quote {\n    double price;\n    Quote(double p) : price(p) {}\n    virtual double net_price(int n) const { return n * price; }\n    virtual ~Quote() = default;\n};\nstruct Bulk : Quote {\n    int min; double disc;\n    Bulk(double p, int m, double d) : Quote(p), min(m), disc(d) {}\n    double net_price(int n) const override {\n        return n >= min ? n * price * (1 - disc) : n * price;\n    }\n};\n\nint main() {\n    std::vector<Quote> v;\n    v.push_back(Bulk(10, 5, 0.5));\n    std::vector<std::shared_ptr<Quote>> w;\n    w.push_back(std::make_shared<Bulk>(10, 5, 0.5));\n    std::cout << v[0].net_price(10) << ' ' << w[0]->net_price(10);\n}",
+   "options": [
+    "100 50",
+    "50 50",
+    "100 100",
+    "50 100"
+   ],
+   "answer": 0,
+   "explanation": "A `vector<Quote>` stores `Quote` objects: only the base part of the `Bulk` is copied in, and the discount is lost. Storing pointers keeps the real objects. (C++ Primer, Ex. 15.28 and 15.29.)"
   },
   {
    "id": "s-lambda:3",
