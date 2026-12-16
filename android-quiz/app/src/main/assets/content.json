@@ -137,6 +137,197 @@
      ]
     },
     {
+     "id": "f-pr-lit",
+     "title": "Practice: literals, variables and scope",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "f-pr-lit:1",
+      "f-pr-lit:2",
+      "f-pr-lit:3",
+      "f-pr-lit:4",
+      "f-pr-lit:5",
+      "f-pr-lit:6",
+      "f-pr-lit:7",
+      "f-pr-lit:8",
+      "f-pr-lit:9",
+      "f-pr-lit:10",
+      "f-pr-lit:11",
+      "f-pr-lit:12"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 2, sections 2.1 and 2.2: literals, conversions on assignment, definitions and scope. The questions are new, but each one names the exercise it practises, so you can compare with the book."
+      },
+      {
+       "item": "f-pr-lit:1"
+      },
+      {
+       "item": "f-pr-lit:2"
+      },
+      {
+       "item": "f-pr-lit:3"
+      },
+      {
+       "item": "f-pr-lit:4"
+      },
+      {
+       "item": "f-pr-lit:5"
+      },
+      {
+       "item": "f-pr-lit:6"
+      },
+      {
+       "item": "f-pr-lit:7"
+      },
+      {
+       "item": "f-pr-lit:8"
+      },
+      {
+       "item": "f-pr-lit:9"
+      },
+      {
+       "item": "f-pr-lit:10"
+      },
+      {
+       "item": "f-pr-lit:11"
+      },
+      {
+       "item": "f-pr-lit:12"
+      }
+     ]
+    },
+    {
+     "id": "f-pr-ops",
+     "title": "Practice: operators and precedence",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "f-pr-ops:1",
+      "f-pr-ops:2",
+      "f-pr-ops:3",
+      "f-pr-ops:4",
+      "f-pr-ops:5",
+      "f-pr-ops:6",
+      "f-pr-ops:7",
+      "f-pr-ops:8",
+      "f-pr-ops:9",
+      "f-pr-ops:10",
+      "f-pr-ops:11",
+      "f-pr-ops:12",
+      "f-pr-ops:13",
+      "f-pr-ops:14",
+      "f-pr-ops:15",
+      "f-pr-ops:16",
+      "f-pr-ops:17",
+      "f-pr-ops:18",
+      "f-pr-ops:19"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 4, sections 4.1 to 4.10: precedence and grouping, and the arithmetic, logical, assignment, increment, member access, conditional, bitwise, `sizeof` and comma operators."
+      },
+      {
+       "item": "f-pr-ops:1"
+      },
+      {
+       "item": "f-pr-ops:2"
+      },
+      {
+       "item": "f-pr-ops:3"
+      },
+      {
+       "item": "f-pr-ops:4"
+      },
+      {
+       "item": "f-pr-ops:5"
+      },
+      {
+       "item": "f-pr-ops:6"
+      },
+      {
+       "item": "f-pr-ops:7"
+      },
+      {
+       "item": "f-pr-ops:8"
+      },
+      {
+       "item": "f-pr-ops:9"
+      },
+      {
+       "item": "f-pr-ops:10"
+      },
+      {
+       "item": "f-pr-ops:11"
+      },
+      {
+       "item": "f-pr-ops:12"
+      },
+      {
+       "item": "f-pr-ops:13"
+      },
+      {
+       "item": "f-pr-ops:14"
+      },
+      {
+       "item": "f-pr-ops:15"
+      },
+      {
+       "item": "f-pr-ops:16"
+      },
+      {
+       "item": "f-pr-ops:17"
+      },
+      {
+       "item": "f-pr-ops:18"
+      },
+      {
+       "item": "f-pr-ops:19"
+      }
+     ]
+    },
+    {
+     "id": "f-pr-conv",
+     "title": "Practice: conversions and casts",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "f-pr-conv:1",
+      "f-pr-conv:2",
+      "f-pr-conv:3",
+      "f-pr-conv:4",
+      "f-pr-conv:5",
+      "f-pr-conv:6",
+      "f-pr-conv:7"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 4, section 4.11: the arithmetic conversions, and which named cast replaces an old-style cast."
+      },
+      {
+       "item": "f-pr-conv:1"
+      },
+      {
+       "item": "f-pr-conv:2"
+      },
+      {
+       "item": "f-pr-conv:3"
+      },
+      {
+       "item": "f-pr-conv:4"
+      },
+      {
+       "item": "f-pr-conv:5"
+      },
+      {
+       "item": "f-pr-conv:6"
+      },
+      {
+       "item": "f-pr-conv:7"
+      }
+     ]
+    },
+    {
      "id": "f-expr-boss",
      "title": "Challenge: types",
      "intro": [
@@ -695,6 +886,152 @@
       },
       {
        "item": "f-lifetime:9"
+      }
+     ]
+    },
+    {
+     "id": "f-pr-const",
+     "title": "Practice: references, pointers and const",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "f-pr-const:1",
+      "f-pr-const:2",
+      "f-pr-const:3",
+      "f-pr-const:4",
+      "f-pr-const:5",
+      "f-pr-const:6",
+      "f-pr-const:7",
+      "f-pr-const:8",
+      "f-pr-const:9",
+      "f-pr-const:10",
+      "f-pr-const:11",
+      "f-pr-const:12",
+      "f-pr-const:13",
+      "f-pr-const:14",
+      "f-pr-const:15",
+      "f-pr-const:16",
+      "f-pr-const:17"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 2, sections 2.3 to 2.5: references, pointers, `const` at the top and low level, `constexpr`, type aliases, `auto` and `decltype`."
+      },
+      {
+       "item": "f-pr-const:1"
+      },
+      {
+       "item": "f-pr-const:2"
+      },
+      {
+       "item": "f-pr-const:3"
+      },
+      {
+       "item": "f-pr-const:4"
+      },
+      {
+       "item": "f-pr-const:5"
+      },
+      {
+       "item": "f-pr-const:6"
+      },
+      {
+       "item": "f-pr-const:7"
+      },
+      {
+       "item": "f-pr-const:8"
+      },
+      {
+       "item": "f-pr-const:9"
+      },
+      {
+       "item": "f-pr-const:10"
+      },
+      {
+       "item": "f-pr-const:11"
+      },
+      {
+       "item": "f-pr-const:12"
+      },
+      {
+       "item": "f-pr-const:13"
+      },
+      {
+       "item": "f-pr-const:14"
+      },
+      {
+       "item": "f-pr-const:15"
+      },
+      {
+       "item": "f-pr-const:16"
+      },
+      {
+       "item": "f-pr-const:17"
+      }
+     ]
+    },
+    {
+     "id": "f-pr-arr",
+     "title": "Practice: strings, vectors and arrays",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "f-pr-arr:1",
+      "f-pr-arr:2",
+      "f-pr-arr:3",
+      "f-pr-arr:4",
+      "f-pr-arr:5",
+      "f-pr-arr:6",
+      "f-pr-arr:7",
+      "f-pr-arr:8",
+      "f-pr-arr:9",
+      "f-pr-arr:10",
+      "f-pr-arr:11",
+      "f-pr-arr:12",
+      "f-pr-arr:13"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 3: reading strings, range `for`, initializing a `vector`, iterators, built-in arrays and C-style strings."
+      },
+      {
+       "item": "f-pr-arr:1"
+      },
+      {
+       "item": "f-pr-arr:2"
+      },
+      {
+       "item": "f-pr-arr:3"
+      },
+      {
+       "item": "f-pr-arr:4"
+      },
+      {
+       "item": "f-pr-arr:5"
+      },
+      {
+       "item": "f-pr-arr:6"
+      },
+      {
+       "item": "f-pr-arr:7"
+      },
+      {
+       "item": "f-pr-arr:8"
+      },
+      {
+       "item": "f-pr-arr:9"
+      },
+      {
+       "item": "f-pr-arr:10"
+      },
+      {
+       "item": "f-pr-arr:11"
+      },
+      {
+       "item": "f-pr-arr:12"
+      },
+      {
+       "item": "f-pr-arr:13"
       }
      ]
     },
@@ -4122,6 +4459,566 @@
    "explanation": "A local `int` without an initializer holds garbage. Write `int total = 0;`, or use `std::accumulate`."
   },
   {
+   "id": "f-pr-lit:1",
+   "type": "OUTPUT",
+   "topic": "Practice: literals, variables and scope",
+   "prompt": "What does this print?",
+   "code": "unsigned a = 3, b = 5;\nint i = 3, j = 5;\nstd::cout << b - a << ' ' << j - i << ' ' << a - b;",
+   "options": [
+    "2 2 4294967294",
+    "2 2 -2",
+    "2 2 0",
+    "2 2 4294967295"
+   ],
+   "answer": 0,
+   "explanation": "Unsigned arithmetic never goes negative: it wraps modulo 2^32 with a 32-bit `unsigned`, so `3u - 5u` is 2^32 - 2. (C++ Primer, Ex. 2.3.)"
+  },
+  {
+   "id": "f-pr-lit:2",
+   "type": "OUTPUT",
+   "topic": "Practice: literals, variables and scope",
+   "prompt": "What does this print?",
+   "code": "int i = -1;\nunsigned u = 10;\nstd::cout << i + u << ' ' << u - i;",
+   "options": [
+    "9 11",
+    "9 -11",
+    "-11 9",
+    "9 4294967285"
+   ],
+   "answer": 0,
+   "explanation": "With an `int` and an `unsigned`, the `int` is converted to `unsigned`: -1 becomes 4294967295. Adding 10 wraps to 9, and `10 - 4294967295` wraps to 11. (C++ Primer, Ex. 2.3.)"
+  },
+  {
+   "id": "f-pr-lit:3",
+   "type": "OUTPUT",
+   "topic": "Practice: literals, variables and scope",
+   "prompt": "What does this print?",
+   "code": "int a = 010, b = 0x10, c = 10;\nstd::cout << a << ' ' << b << ' ' << c;",
+   "options": [
+    "8 16 10",
+    "10 16 10",
+    "10 10 10",
+    "8 10 10"
+   ],
+   "answer": 0,
+   "explanation": "A leading `0` makes an octal literal (`010` is 8) and `0x` a hexadecimal one (`0x10` is 16). The output is always decimal. (C++ Primer, Ex. 2.5.)"
+  },
+  {
+   "id": "f-pr-lit:4",
+   "type": "COMPILE",
+   "topic": "Practice: literals, variables and scope",
+   "prompt": "What happens?",
+   "code": "int day = 07;\nint month = 09;\nstd::cout << day << month;",
+   "options": [
+    "It does not compile",
+    "It prints 79",
+    "It prints 7 9",
+    "It prints 70"
+   ],
+   "answer": 0,
+   "explanation": "`07` is a valid octal literal, but `09` is not: 9 is not an octal digit, so the compiler rejects it. (C++ Primer, Ex. 2.6.)"
+  },
+  {
+   "id": "f-pr-lit:5",
+   "type": "OUTPUT",
+   "topic": "Practice: literals, variables and scope",
+   "prompt": "What does this print?",
+   "code": "std::cout << \"\\x41\\101\" << 'B';",
+   "options": [
+    "AAB",
+    "x41101B",
+    "A101B",
+    "AB"
+   ],
+   "answer": 0,
+   "explanation": "`\\x41` is a hexadecimal escape and `\\101` an octal one; both are the character code 65, `A`. (C++ Primer, Ex. 2.7.)"
+  },
+  {
+   "id": "f-pr-lit:6",
+   "type": "CONCEPT",
+   "topic": "Practice: literals, variables and scope",
+   "prompt": "Which literal has type `long double`?",
+   "options": [
+    "`3.14L`",
+    "`314L`",
+    "`3.14e1`",
+    "`3.14f`"
+   ],
+   "answer": 0,
+   "explanation": "The `L` suffix on a floating literal means `long double`. On an integer literal (`314L`) it means `long`. `3.14e1` is a `double`, `3.14f` a `float`. (C++ Primer, Ex. 2.5 and 2.7.)"
+  },
+  {
+   "id": "f-pr-lit:7",
+   "type": "OUTPUT",
+   "topic": "Practice: literals, variables and scope",
+   "prompt": "What does this print?",
+   "code": "bool b = 42;\nint i = b;\ni += 2.9;\nstd::cout << b << ' ' << i;",
+   "options": [
+    "1 3",
+    "42 44",
+    "1 3.9",
+    "true 3"
+   ],
+   "answer": 0,
+   "explanation": "Any nonzero value converts to `true`, and `true` converts to 1. `i += 2.9` computes 3.9 as a `double`, then truncates it back to `int`: 3. (C++ Primer, section 2.1.2.)"
+  },
+  {
+   "id": "f-pr-lit:8",
+   "type": "COMPILE",
+   "topic": "Practice: literals, variables and scope",
+   "prompt": "Which line does **not** compile?",
+   "code": "int _ = 1;          // (1)\ndouble Double = 2;  // (2)\nint catch_22 = 3;   // (3)\nint 2_or_3 = 4;     // (4)",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "An identifier cannot start with a digit. `_`, `Double` and `catch_22` are all valid names (only `catch-22`, with a minus, would not be). (C++ Primer, Ex. 2.12.)"
+  },
+  {
+   "id": "f-pr-lit:9",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: literals, variables and scope",
+   "prompt": "A local `int n;` defined inside a function, without an initializer, starts at 0.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "Local variables of built-in type are left uninitialized: reading one before assigning is undefined behavior. Variables outside any function (and `static` ones) are the ones that start at zero. (C++ Primer, Ex. 2.10.)"
+  },
+  {
+   "id": "f-pr-lit:10",
+   "type": "OUTPUT",
+   "topic": "Practice: literals, variables and scope",
+   "prompt": "What does this print?",
+   "code": "int n = 7, total = 0;\nfor (int n = 1; n <= 4; ++n)\n    total += n;\nstd::cout << n << ' ' << total;",
+   "options": [
+    "7 10",
+    "5 10",
+    "4 10",
+    "7 15"
+   ],
+   "answer": 0,
+   "explanation": "The loop defines its own `n`, which hides the outer one only inside the loop. The outer `n` is still 7 afterwards; the loop adds 1 + 2 + 3 + 4. (C++ Primer, Ex. 2.14.)"
+  },
+  {
+   "id": "f-pr-lit:11",
+   "type": "OUTPUT",
+   "topic": "Practice: literals, variables and scope",
+   "prompt": "What does this print?",
+   "code": "int x = 1;\n\nint main() {\n    int x = 2;\n    std::cout << x << ::x;\n}",
+   "options": [
+    "21",
+    "22",
+    "11",
+    "12"
+   ],
+   "answer": 0,
+   "explanation": "The local `x` hides the global one, but `::x` names the global scope explicitly. (C++ Primer, Ex. 2.13.)"
+  },
+  {
+   "id": "f-pr-lit:12",
+   "type": "CONCEPT",
+   "topic": "Practice: literals, variables and scope",
+   "prompt": "Which of these is a declaration that is **not** a definition?",
+   "options": [
+    "`extern int n;`",
+    "`extern int n = 1;`",
+    "`int n;`",
+    "`static int n;`"
+   ],
+   "answer": 0,
+   "explanation": "`extern` without an initializer only declares the name: the variable is defined elsewhere. Giving an initializer makes it a definition, even with `extern`. (C++ Primer, Ex. 2.11.)"
+  },
+  {
+   "id": "f-pr-ops:1",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "std::cout << 6 + 12 * 10 / 4 << ' ' << (6 + 12) * 10 / 4;",
+   "options": [
+    "36 45",
+    "45 45",
+    "36 36",
+    "96 45"
+   ],
+   "answer": 0,
+   "explanation": "`*` and `/` bind tighter than `+` and group left to right: `12 * 10 / 4` is 30, plus 6. The parentheses force the sum first: `18 * 10 / 4` is 45. (C++ Primer, Ex. 4.1.)"
+  },
+  {
+   "id": "f-pr-ops:2",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "std::cout << -20 * 2 + 17 / 5 << ' ' << -20 / 3 * 7 % 4;",
+   "options": [
+    "-37 -2",
+    "-36.6 -2",
+    "-37 2",
+    "-37 0"
+   ],
+   "answer": 0,
+   "explanation": "`17 / 5` is integer division, 3. On the right, left to right: `-20 / 3` is -6 (truncated toward zero), times 7 is -42, and `-42 % 4` keeps the sign of the left operand: -2. (C++ Primer, Ex. 4.5.)"
+  },
+  {
+   "id": "f-pr-ops:3",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "std::cout << (5 > 4 > 3) << (1 < 2 < 3);",
+   "options": [
+    "01",
+    "11",
+    "10",
+    "00"
+   ],
+   "answer": 0,
+   "explanation": "Relational operators group left to right and yield `bool`. `5 > 4` is `true` (1), and `1 > 3` is false. In the second, `1 < 2` is 1, and `1 < 3` is true. (C++ Primer, Ex. 4.11.)"
+  },
+  {
+   "id": "f-pr-ops:4",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "int i = 5, j = 3, k = 4;\nstd::cout << (i != j < k);",
+   "options": [
+    "1",
+    "0",
+    "true",
+    "It prints 5"
+   ],
+   "answer": 0,
+   "explanation": "`<` binds tighter than `!=`, so this is `i != (j < k)`: `j < k` is `true`, which compares as 1, and 5 is not 1. (C++ Primer, Ex. 4.12.)"
+  },
+  {
+   "id": "f-pr-ops:5",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "int calls = 0;\nauto f = [&] { ++calls; return true; };\nbool a = false && f();\nbool b = true || f();\nbool c = true && f();\nstd::cout << calls;",
+   "options": [
+    "1",
+    "3",
+    "0",
+    "2"
+   ],
+   "answer": 0,
+   "explanation": "`&&` and `||` evaluate the right operand only when the left one does not decide the result. Only the last line has to call `f`. (C++ Primer, Ex. 4.8.)"
+  },
+  {
+   "id": "f-pr-ops:6",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "int i;\ndouble d;\nd = i = 3.5;\nstd::cout << d << ' ';\ni = d = 3.5;\nstd::cout << i << ' ' << d;",
+   "options": [
+    "3 3 3.5",
+    "3.5 3 3.5",
+    "3 3.5 3.5",
+    "3.5 3.5 3.5"
+   ],
+   "answer": 0,
+   "explanation": "Assignment groups right to left and yields its left operand. `i = 3.5` stores 3, and `d` gets that 3. The other way, `d` keeps 3.5 and `i` truncates it. (C++ Primer, Ex. 4.13.)"
+  },
+  {
+   "id": "f-pr-ops:7",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "int tries = 3;\nif (tries = 0)\n    std::cout << \"none\";\nelse\n    std::cout << tries;",
+   "options": [
+    "0",
+    "none",
+    "3",
+    "none3"
+   ],
+   "answer": 0,
+   "explanation": "`=` assigns, it does not compare: the condition stores 0 in `tries` and tests that 0, which is false. (C++ Primer, Ex. 4.14.)"
+  },
+  {
+   "id": "f-pr-ops:8",
+   "type": "COMPILE",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What happens?",
+   "code": "double d;\nint i;\nint* p;\nd = i = p = 0;",
+   "options": [
+    "It does not compile",
+    "`d`, `i` and `p` all become 0",
+    "Only `p` becomes null",
+    "It compiles with a warning"
+   ],
+   "answer": 0,
+   "explanation": "Assignment groups right to left. `p = 0` makes `p` null and has type `int*`, and there is no conversion from `int*` to `int` for `i = p`. (C++ Primer, Ex. 4.15.)"
+  },
+  {
+   "id": "f-pr-ops:9",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "int count() { return 5; }\n\nint main() {\n    if (int n = count() > 0)\n        std::cout << n;\n}",
+   "options": [
+    "1",
+    "5",
+    "0",
+    "true"
+   ],
+   "answer": 0,
+   "explanation": "`>` binds tighter than `=`, so `n` is initialized with `count() > 0`, a `bool` that converts to 1. Write `(n = count()) > 0`, or use an `if` with an init statement. (C++ Primer, Ex. 4.16.)"
+  },
+  {
+   "id": "f-pr-ops:10",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "int i = 5;\nint a = i++ + 10;\nint b = ++i + 10;\nstd::cout << a << ' ' << b << ' ' << i;",
+   "options": [
+    "15 17 7",
+    "16 17 7",
+    "15 16 7",
+    "16 18 7"
+   ],
+   "answer": 0,
+   "explanation": "Postfix `i++` yields the old value (5) and then increments; prefix `++i` increments first (6 to 7) and yields the new value. (C++ Primer, Ex. 4.17.)"
+  },
+  {
+   "id": "f-pr-ops:11",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "std::vector<std::string> v{\"abc\", \"de\"};\nauto it = v.begin();\nstd::cout << it++->size();\nstd::cout << it->size();",
+   "options": [
+    "32",
+    "22",
+    "33",
+    "23"
+   ],
+   "answer": 0,
+   "explanation": "`it++->size()` calls `size` on the element `it` pointed to before the increment, \"abc\". Afterwards `it` points at \"de\". (C++ Primer, Ex. 4.20.)"
+  },
+  {
+   "id": "f-pr-ops:12",
+   "type": "COMPILE",
+   "topic": "Practice: operators and precedence",
+   "prompt": "Which line does **not** compile?",
+   "code": "std::vector<std::string> v{\"x\"};\nauto it = v.begin();\nbool a = (*it).empty();  // (1)\nbool b = it->empty();    // (2)\nbool c = *it.empty();    // (3)\nstd::string d = *it++;  // (4)",
+   "options": [
+    "(3)",
+    "(1)",
+    "(2)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "Member access `.` binds tighter than `*`, so (3) means `*(it.empty())`, and an iterator has no `empty` member. (1) and (2) are the two right spellings. (C++ Primer, Ex. 4.20.)"
+  },
+  {
+   "id": "f-pr-ops:13",
+   "type": "COMPILE",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What happens?",
+   "code": "std::string w = \"cat\";\nstd::string p = w + w.back() == 't' ? \"!\" : \"?\";\nstd::cout << p;",
+   "options": [
+    "It does not compile",
+    "It prints !",
+    "It prints ?",
+    "It prints cat!"
+   ],
+   "answer": 0,
+   "explanation": "`+` binds tighter than `==`, which binds tighter than `?:`. So this compares the string `w + 't'` with the `char` `'t'`, and there is no such `==`. Parenthesize the conditional. (C++ Primer, Ex. 4.23.)"
+  },
+  {
+   "id": "f-pr-ops:14",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "int x = 0, y = 0;\nbool some = true;\nsome ? ++x, ++y : --x, --y;\nstd::cout << x << y;",
+   "options": [
+    "10",
+    "11",
+    "1-1",
+    "00"
+   ],
+   "answer": 0,
+   "explanation": "The comma operator has the lowest precedence of all, so this is `(some ? (++x, ++y) : --x), --y`: `x` and `y` go up, then `--y` always runs. (C++ Primer, Ex. 4.33.)"
+  },
+  {
+   "id": "f-pr-ops:15",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "unsigned a = 3, b = 6;\nstd::cout << (a & b) << (a | b) << (a && b) << (a || b);",
+   "options": [
+    "2711",
+    "1811",
+    "2722",
+    "3611"
+   ],
+   "answer": 0,
+   "explanation": "Bitwise: `011 & 110` is `010` (2) and `011 | 110` is `111` (7). Logical: both are nonzero, so `&&` and `||` are both `true`, printed as 1. (C++ Primer, Ex. 4.27.)"
+  },
+  {
+   "id": "f-pr-ops:16",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "What does this print?",
+   "code": "unsigned char c = 0x0F;\nstd::cout << (~c == 0xF0) << ' ' << (~c & 0xFF);",
+   "options": [
+    "0 240",
+    "1 240",
+    "1 15",
+    "0 -16"
+   ],
+   "answer": 0,
+   "explanation": "`c` is promoted to `int` before `~`, so `~c` flips all 32 bits: it is -16, not `0xF0`. Masking with `0xFF` keeps the low byte, 240. (C++ Primer, Ex. 4.25.)"
+  },
+  {
+   "id": "f-pr-ops:17",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "With a 4-byte `int`, what does this print?",
+   "code": "int i = 0;\nauto n = sizeof(i++);\nstd::cout << i << ' ' << n;",
+   "options": [
+    "0 4",
+    "1 4",
+    "0 1",
+    "1 8"
+   ],
+   "answer": 0,
+   "explanation": "`sizeof` does not evaluate its operand: it only needs the type. `i++` never runs. (C++ Primer, section 4.9.)"
+  },
+  {
+   "id": "f-pr-ops:18",
+   "type": "OUTPUT",
+   "topic": "Practice: operators and precedence",
+   "prompt": "On a 64-bit machine with a 4-byte `int`, what does this print?",
+   "code": "int x[10];\nint* p = x;\nstd::cout << sizeof(x) / sizeof(*x) << ' ';\nstd::cout << sizeof(p) / sizeof(*p);",
+   "options": [
+    "10 2",
+    "10 10",
+    "10 1",
+    "40 2"
+   ],
+   "answer": 0,
+   "explanation": "`sizeof(x)` is the whole array, 40 bytes, so the first is the element count. `sizeof(p)` is just the pointer, 8 bytes, divided by 4. (C++ Primer, Ex. 4.29.)"
+  },
+  {
+   "id": "f-pr-ops:19",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: operators and precedence",
+   "prompt": "Since C++17, `std::cout << i << ++i;` prints the old value of `i` first.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explanation": "C++17 sequences the operands of `<<` (and `>>`) left to right, so this is well defined. The book predates C++17 and calls it undefined. Most other operators, like `f() * g()`, still leave the order unspecified. (C++ Primer, section 4.1.3.)"
+  },
+  {
+   "id": "f-pr-conv:1",
+   "type": "OUTPUT",
+   "topic": "Practice: conversions and casts",
+   "prompt": "What does this print?",
+   "code": "unsigned ui = 2;\nint iv = 3;\nstd::cout << ui - iv << ' ' << ui - iv * 1.0;",
+   "options": [
+    "4294967295 -1",
+    "-1 -1",
+    "4294967295 4294967295",
+    "-1 4294967295"
+   ],
+   "answer": 0,
+   "explanation": "`ui - iv` is computed in `unsigned`, so -1 wraps around. In the second, `iv * 1.0` is a `double`, so `ui` converts to `double` too and the result is an honest -1. (C++ Primer, Ex. 4.35.)"
+  },
+  {
+   "id": "f-pr-conv:2",
+   "type": "OUTPUT",
+   "topic": "Practice: conversions and casts",
+   "prompt": "What does this print?",
+   "code": "int a = 7, b = 7;\ndouble d = 2.9;\na *= d;\nb *= static_cast<int>(d);\nstd::cout << a << ' ' << b;",
+   "options": [
+    "20 14",
+    "20 20",
+    "14 14",
+    "21 14"
+   ],
+   "answer": 0,
+   "explanation": "`a *= d` multiplies as `double` (20.3) and truncates the result. Casting `d` first makes it an integer multiplication by 2. (C++ Primer, Ex. 4.36.)"
+  },
+  {
+   "id": "f-pr-conv:3",
+   "type": "OUTPUT",
+   "topic": "Practice: conversions and casts",
+   "prompt": "With a 4-byte `int`, what does this print?",
+   "code": "char c = 'A';\nshort s = 2;\nauto r = c + s;\nstd::cout << sizeof(r) << ' ' << r;",
+   "options": [
+    "4 67",
+    "1 C",
+    "2 67",
+    "1 67"
+   ],
+   "answer": 0,
+   "explanation": "`char` and `short` are promoted to `int` before arithmetic, so `r` is an `int` holding 65 + 2, and it prints as a number. (C++ Primer, Ex. 4.34.)"
+  },
+  {
+   "id": "f-pr-conv:4",
+   "type": "OUTPUT",
+   "topic": "Practice: conversions and casts",
+   "prompt": "What does this print?",
+   "code": "float f = 0.1f;\ndouble d = 0.1;\nstd::cout << (f == d) << (f == 0.1f);",
+   "options": [
+    "01",
+    "11",
+    "00",
+    "10"
+   ],
+   "answer": 0,
+   "explanation": "In `f == d` the `float` converts to `double`, but 0.1 rounded to `float` is not the same value as 0.1 rounded to `double`. (C++ Primer, Ex. 4.34.)"
+  },
+  {
+   "id": "f-pr-conv:5",
+   "type": "OUTPUT",
+   "topic": "Practice: conversions and casts",
+   "prompt": "What does this print?",
+   "code": "int j = 7, i = 2;\ndouble s = static_cast<double>(j / i);\ndouble t = static_cast<double>(j) / i;\nstd::cout << s << ' ' << t;",
+   "options": [
+    "3 3.5",
+    "3.5 3.5",
+    "3 3",
+    "3.5 3"
+   ],
+   "answer": 0,
+   "explanation": "In `s` the integer division happens first and the cast only converts its result, 3. Cast an operand, as in `t`, to divide as `double`. (C++ Primer, Ex. 4.38.)"
+  },
+  {
+   "id": "f-pr-conv:6",
+   "type": "CONCEPT",
+   "topic": "Practice: conversions and casts",
+   "prompt": "`void* pv` holds the address of a `char`. Which named cast is the usual replacement for `char* pc = (char*) pv;`?",
+   "options": [
+    "`static_cast<char*>(pv)`",
+    "`const_cast<char*>(pv)`",
+    "`dynamic_cast<char*>(pv)`",
+    "No named cast can do this"
+   ],
+   "answer": 0,
+   "explanation": "`static_cast` converts a `void*` back to the pointer type it came from. `const_cast` only changes constness, and `dynamic_cast` needs class types. (C++ Primer, Ex. 4.37.)"
+  },
+  {
+   "id": "f-pr-conv:7",
+   "type": "CONCEPT",
+   "topic": "Practice: conversions and casts",
+   "prompt": "`const std::string* ps;` Which named casts replace `void* pv = (void*) ps;`?",
+   "options": [
+    "`const_cast`, then `static_cast`",
+    "`static_cast` alone",
+    "`reinterpret_cast` alone",
+    "`const_cast` alone"
+   ],
+   "answer": 0,
+   "explanation": "The old cast does two things: it drops the `const` (only `const_cast` may) and changes the type (`static_cast`): `static_cast<void*>(const_cast<std::string*>(ps))`. (C++ Primer, Ex. 4.37.)"
+  },
+  {
    "id": "f-alias:3",
    "type": "OUTPUT",
    "topic": "References and pointers",
@@ -4413,6 +5310,443 @@
    ],
    "answer": 0,
    "explanation": "Re-pointing `p` loses the only address of the first allocation, so it can never be freed."
+  },
+  {
+   "id": "f-pr-const:1",
+   "type": "COMPILE",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "Which line does **not** compile?",
+   "code": "int ival = 1.01;      // (1)\nint& r1 = ival;       // (2)\nconst int& r2 = 3.5;  // (3)\nint& r3 = 3.5;        // (4)",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "A plain reference must bind to an object of its own type. A reference to `const` may bind to a literal or another type: it binds to a temporary. (1) only truncates. (C++ Primer, Ex. 2.15.)"
+  },
+  {
+   "id": "f-pr-const:2",
+   "type": "OUTPUT",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "What does this print?",
+   "code": "double d = 3.7;\nconst int& r = d;\nd = 9.1;\nstd::cout << r;",
+   "options": [
+    "3",
+    "9",
+    "3.7",
+    "9.1"
+   ],
+   "answer": 0,
+   "explanation": "`r` cannot refer to a `double`, so it binds to a temporary `int` made from `d` (3). Changing `d` later does not touch that temporary. (C++ Primer, section 2.4.1.)"
+  },
+  {
+   "id": "f-pr-const:3",
+   "type": "OUTPUT",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "What does this print?",
+   "code": "int i = 0, &r1 = i;\ndouble d = 0, &r2 = d;\nr2 = 3.5;\nr1 = d;\ni = r2 * 2;\nstd::cout << i << ' ' << d;",
+   "options": [
+    "7 3.5",
+    "7 7",
+    "6 3.5",
+    "3 3.5"
+   ],
+   "answer": 0,
+   "explanation": "Assigning through a reference assigns to the object it refers to. `d` becomes 3.5, `i` gets 3 (truncated), then `i` gets `3.5 * 2`. (C++ Primer, Ex. 2.16.)"
+  },
+  {
+   "id": "f-pr-const:4",
+   "type": "OUTPUT",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "What does this print?",
+   "code": "int n = 7;\nint* p = &n;\n*p = *p * *p;\nstd::cout << n;",
+   "options": [
+    "49",
+    "7",
+    "14",
+    "an address"
+   ],
+   "answer": 0,
+   "explanation": "Every `*p` here dereferences `p`, so this is `n = n * n`. (C++ Primer, Ex. 2.20.)"
+  },
+  {
+   "id": "f-pr-const:5",
+   "type": "COMPILE",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "Which line does **not** compile?",
+   "code": "int i = 0;\nint* p = &i;        // (1)\ndouble* dp = &i;    // (2)\nvoid* vp = &i;      // (3)\nint* q = nullptr;   // (4)",
+   "options": [
+    "(2)",
+    "(1)",
+    "(3)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "A pointer must point to its own type: `&i` is an `int*`. A `void*` can hold any object's address. (C++ Primer, Ex. 2.21 and 2.24.)"
+  },
+  {
+   "id": "f-pr-const:6",
+   "type": "OUTPUT",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "What does this print?",
+   "code": "int z = 0;\nint* p = &z;\nstd::cout << (p ? 1 : 0) << (*p ? 1 : 0);",
+   "options": [
+    "10",
+    "00",
+    "11",
+    "01"
+   ],
+   "answer": 0,
+   "explanation": "`p` as a condition tests the pointer: it is not null. `*p` tests the value it points to, which is 0. (C++ Primer, Ex. 2.22.)"
+  },
+  {
+   "id": "f-pr-const:7",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "Given only a pointer, there is a portable way to test whether it points to a live object.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "A pointer does not record whether its object still exists. You can only test for null; a dangling pointer looks just like a valid one. (C++ Primer, Ex. 2.23.)"
+  },
+  {
+   "id": "f-pr-const:8",
+   "type": "CONCEPT",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "In `int* p1, p2;` what is the type of `p2`?",
+   "options": [
+    "`int`",
+    "`int*`",
+    "`int&`",
+    "`const int*`"
+   ],
+   "answer": 0,
+   "explanation": "The `*` belongs to the declarator `p1`, not to the base type `int`. Write one declaration per line, or `int *p1, *p2;`. (C++ Primer, Ex. 2.25.)"
+  },
+  {
+   "id": "f-pr-const:9",
+   "type": "COMPILE",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "Which line does **not** compile?",
+   "code": "int cnt = 0;          // (1)\nconst int sz = cnt;    // (2)\n++cnt;                // (3)\n++sz;                 // (4)",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "A `const` object can be initialized from a non-`const` one, but cannot be changed afterwards. (C++ Primer, Ex. 2.26.)"
+  },
+  {
+   "id": "f-pr-const:10",
+   "type": "COMPILE",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "Which line does **not** compile?",
+   "code": "int i2 = 0;\nconst int i = -1, &r = 0;   // (1)\nint* const p2 = &i2;        // (2)\nconst int* const p3 = &i2;  // (3)\nint& r4 = 0;                // (4)",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "Only a reference to `const` can bind to a literal. A `const` pointer must be initialized, and (2) and (3) are. (C++ Primer, Ex. 2.27.)"
+  },
+  {
+   "id": "f-pr-const:11",
+   "type": "COMPILE",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "Which line does **not** compile?",
+   "code": "int v1 = 1;\nconst int v2 = 2;\nint* p1 = &v1;\nconst int* p2 = &v2;\nconst int* const p3 = &v1;\np2 = p1;      // (1)\np2 = p3;      // (2)\np1 = p2;      // (3)\nint x = *p3;  // (4)",
+   "options": [
+    "(3)",
+    "(1)",
+    "(2)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "Copying ignores top-level `const` (the `const` of `p3` itself), but low-level `const` must be kept: `p1 = p2` would let you change `v2` through `p1`. (C++ Primer, Ex. 2.31.)"
+  },
+  {
+   "id": "f-pr-const:12",
+   "type": "COMPILE",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "What happens?",
+   "code": "int null = 0, *p = null;",
+   "options": [
+    "It does not compile",
+    "`p` is a null pointer",
+    "`p` points to `null`",
+    "It is undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "An `int` variable is not a null pointer constant, even if it holds 0. Use `nullptr`. (C++ Primer, Ex. 2.32.)"
+  },
+  {
+   "id": "f-pr-const:13",
+   "type": "CONCEPT",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "`using pstr = char*;` What is `cs` in `const pstr cs = nullptr;`?",
+   "options": [
+    "A constant pointer to `char`",
+    "A pointer to constant `char`",
+    "A constant pointer to constant `char`",
+    "A `const char*` alias"
+   ],
+   "answer": 0,
+   "explanation": "The alias names the whole type `char*`, and `const` applies to it: the pointer is constant. Rewriting it as `const char* cs` changes the meaning. (C++ Primer, section 2.5.1.)"
+  },
+  {
+   "id": "f-pr-const:14",
+   "type": "OUTPUT",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "What does this print?",
+   "code": "const int ci = 42;\nauto a = ci;\nauto& b = ci;\nstd::cout << std::is_const_v<decltype(a)>\n          << std::is_const_v<std::remove_reference_t<decltype(b)>>;",
+   "options": [
+    "01",
+    "11",
+    "00",
+    "10"
+   ],
+   "answer": 0,
+   "explanation": "`auto` drops top-level `const`, so `a` is a plain `int`. A reference keeps the constness of what it binds to: `b` is a `const int&`. (C++ Primer, Ex. 2.35.)"
+  },
+  {
+   "id": "f-pr-const:15",
+   "type": "OUTPUT",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "What does this print?",
+   "code": "int a = 3, b = 7;\ndecltype(a) c = a;\ndecltype((b)) d = a;\n++c;\n++d;\nstd::cout << a << b << c << d;",
+   "options": [
+    "4744",
+    "3744",
+    "4847",
+    "3747"
+   ],
+   "answer": 0,
+   "explanation": "`decltype(a)` is `int`, so `c` is a copy. `decltype((b))`, with double parentheses, is `int&`, so `d` refers to `a`, and `++d` changes `a`. (C++ Primer, Ex. 2.36.)"
+  },
+  {
+   "id": "f-pr-const:16",
+   "type": "OUTPUT",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "What does this print?",
+   "code": "int a = 3, b = 4;\ndecltype(a = b) d = a;\nstd::cout << a << ' ';\nd = 9;\nstd::cout << a;",
+   "options": [
+    "3 9",
+    "4 9",
+    "4 4",
+    "3 3"
+   ],
+   "answer": 0,
+   "explanation": "`decltype` does not evaluate its operand, so `a = b` never runs. It only gives its type: an assignment yields `int&`, so `d` refers to `a`. (C++ Primer, Ex. 2.37.)"
+  },
+  {
+   "id": "f-pr-const:17",
+   "type": "CONCEPT",
+   "topic": "Practice: references, pointers and const",
+   "prompt": "`constexpr int* q = nullptr;` What is `q`?",
+   "options": [
+    "A constant pointer to `int`",
+    "A pointer to constant `int`",
+    "A constant pointer to constant `int`",
+    "An `int` with the value 0"
+   ],
+   "answer": 0,
+   "explanation": "`constexpr` makes the object itself `const`, here the pointer: a top-level `const`. It says nothing about the `int` it points to. (C++ Primer, section 2.4.4.)"
+  },
+  {
+   "id": "f-pr-arr:1",
+   "type": "OUTPUT",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "What does this print?",
+   "code": "std::istringstream in(\"  hello world\\n\");\nstd::string a, b;\nin >> a;\nstd::getline(in, b);\nstd::cout << '[' << a << \"][\" << b << ']';",
+   "options": [
+    "[hello][ world]",
+    "[hello][world]",
+    "[  hello][ world]",
+    "[hello world][]"
+   ],
+   "answer": 0,
+   "explanation": "`>>` skips leading whitespace and stops at the next one. `getline` takes everything up to the newline, including the space `>>` left behind, and drops the newline. (C++ Primer, Ex. 3.3.)"
+  },
+  {
+   "id": "f-pr-arr:2",
+   "type": "COMPILE",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "What happens?",
+   "code": "const std::string s = \"Keep out!\";\nfor (auto& c : s)\n    c = 'X';\nstd::cout << s;",
+   "options": [
+    "It does not compile",
+    "It prints XXXXXXXXX",
+    "It prints Keep out!",
+    "It is undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "`auto&` deduces `const char&` from a `const` string, so the assignment is rejected. The loop is legal only if it does not write. (C++ Primer, Ex. 3.11.)"
+  },
+  {
+   "id": "f-pr-arr:3",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "For an empty `std::string s`, reading `s[0]` is undefined behavior.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "Since C++11, `s[s.size()]` is allowed and yields the null character, so `s[0]` of an empty string reads `'\\0'`. Writing anything but `'\\0'` there is undefined. (C++ Primer, Ex. 3.9.)"
+  },
+  {
+   "id": "f-pr-arr:4",
+   "type": "OUTPUT",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "What does this print?",
+   "code": "std::vector<int> v4{10};\nstd::vector<std::string> v6{10};\nstd::vector<std::string> v7{10, \"hi\"};\nstd::cout << v4.size() << ' ' << v6.size() << ' ' << v7.size();",
+   "options": [
+    "1 10 10",
+    "10 10 10",
+    "1 1 2",
+    "1 10 2"
+   ],
+   "answer": 0,
+   "explanation": "Braces try the list of elements first: `v4` holds one `int`, 10. A string cannot be made from 10, so for `v6` and `v7` the braces fall back to (count, value): ten strings. (C++ Primer, Ex. 3.13.)"
+  },
+  {
+   "id": "f-pr-arr:5",
+   "type": "BUG",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "What is wrong here?",
+   "code": "std::vector<int> ivec;\nivec[0] = 42;",
+   "options": [
+    "`ivec` is empty, so `ivec[0]` is out of range",
+    "Nothing: subscripting adds the element",
+    "`ivec[0]` throws `std::out_of_range`",
+    "`vector` has no `operator[]` for writing"
+   ],
+   "answer": 0,
+   "explanation": "Subscripting never adds elements and does not check the index: this writes past the end, undefined behavior. Use `push_back(42)`. Only `at()` throws. (C++ Primer, Ex. 3.18.)"
+  },
+  {
+   "id": "f-pr-arr:6",
+   "type": "CONCEPT",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "In a binary search with iterators, why write `mid = beg + (end - beg) / 2` rather than `(beg + end) / 2`?",
+   "options": [
+    "Two iterators cannot be added",
+    "It is faster: one division fewer",
+    "`(beg + end) / 2` rounds down",
+    "It keeps `mid` from equaling `end`"
+   ],
+   "answer": 0,
+   "explanation": "Iterators (and pointers) support subtraction, which gives a distance, and adding a distance. Adding two iterators is not defined at all. (C++ Primer, Ex. 3.26.)"
+  },
+  {
+   "id": "f-pr-arr:7",
+   "type": "COMPILE",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "Which line does **not** compile?",
+   "code": "constexpr int n = 4;\nint a[n];                     // (1)\nint b[4 * 7 - 14];            // (2)\nchar st[11] = \"fundamental\";  // (3)\nchar ok[12] = \"fundamental\";  // (4)",
+   "options": [
+    "(3)",
+    "(1)",
+    "(2)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "A string literal has a hidden null character at the end: \"fundamental\" needs 12 chars. The dimensions in (1) and (2) are constant expressions. (C++ Primer, Ex. 3.27.)"
+  },
+  {
+   "id": "f-pr-arr:8",
+   "type": "OUTPUT",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "What does this print?",
+   "code": "int ga[3];\nstd::string sa[2];\n\nint main() {\n    std::cout << ga[2] << sa[1].size();\n}",
+   "options": [
+    "00",
+    "0 then garbage",
+    "Undefined behavior",
+    "2 2"
+   ],
+   "answer": 0,
+   "explanation": "Arrays defined outside any function are zero-initialized, and `string` elements are always default-constructed (empty). Inside a function, `ga` would hold garbage. (C++ Primer, Ex. 3.28.)"
+  },
+  {
+   "id": "f-pr-arr:9",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "If `p1` and `p2` point into the same array, `p1 += p2 - p1;` leaves `p1` equal to `p2`.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explanation": "`p2 - p1` is the distance between them, and adding it to `p1` moves it exactly onto `p2`, for any two positions in the same array. (C++ Primer, Ex. 3.34.)"
+  },
+  {
+   "id": "f-pr-arr:10",
+   "type": "BUG",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "What is wrong here?",
+   "code": "const char ca[] = {'h', 'i'};\nconst char* cp = ca;\nwhile (*cp)\n    std::cout << *cp++;",
+   "options": [
+    "`ca` has no null terminator",
+    "It prints only `h`",
+    "It skips the first character",
+    "`*cp++` increments the characters"
+   ],
+   "answer": 0,
+   "explanation": "An array initialized from a list of characters gets no `'\\0'`, so the loop keeps reading past the end of `ca`: undefined behavior. (C++ Primer, Ex. 3.37.)"
+  },
+  {
+   "id": "f-pr-arr:11",
+   "type": "COMPILE",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "What happens?",
+   "code": "int a[4] = {1, 2, 3, 4};\nint* p = a;\nint* q = a + 2;\nint* mid = (p + q) / 2;",
+   "options": [
+    "It does not compile",
+    "`mid` points to `a[1]`",
+    "It is undefined behavior",
+    "`mid` points to `a[2]`"
+   ],
+   "answer": 0,
+   "explanation": "Adding two pointers is not defined: the sum of two addresses means nothing. Compute `p + (q - p) / 2` instead. (C++ Primer, Ex. 3.38.)"
+  },
+  {
+   "id": "f-pr-arr:12",
+   "type": "OUTPUT",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "What does this print?",
+   "code": "int ia[3][4] = {};\nstd::cout << sizeof(ia) / sizeof(ia[0]) << ' ' << sizeof(ia[0]) / sizeof(int);",
+   "options": [
+    "3 4",
+    "4 3",
+    "12 4",
+    "3 12"
+   ],
+   "answer": 0,
+   "explanation": "`ia` is an array of 3 elements, each an array of 4 `int`. `ia[0]` is one row. (C++ Primer, section 3.6.)"
+  },
+  {
+   "id": "f-pr-arr:13",
+   "type": "COMPILE",
+   "topic": "Practice: strings, vectors and arrays",
+   "prompt": "What happens?",
+   "code": "int ia[2][3] = {{1, 2, 3}, {4, 5, 6}};\nfor (auto row : ia)\n    for (int x : row)\n        std::cout << x;",
+   "options": [
+    "It does not compile",
+    "It prints 123456",
+    "It prints 14",
+    "It prints 123"
+   ],
+   "answer": 0,
+   "explanation": "Without `&`, `row` is a copy, and an array copy decays to a pointer: `row` is an `int*`, which a range `for` cannot loop over. Write `auto& row`. (C++ Primer, Ex. 3.43 to 3.45.)"
   },
   {
    "id": "f-overload:3",
