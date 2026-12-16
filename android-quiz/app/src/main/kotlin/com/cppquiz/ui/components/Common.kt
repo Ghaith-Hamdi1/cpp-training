@@ -87,11 +87,10 @@ fun OptionCard(
         border = BorderStroke(if (state == OptionState.IDLE || state == OptionState.DIMMED) 1.dp else 2.dp, border),
     ) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            val shown = if (mono) text else text
             if (mono) {
-                Text(shown, style = CodeStyle, modifier = Modifier.weight(1f))
+                Text(text, style = CodeStyle, modifier = Modifier.weight(1f))
             } else {
-                RichText(shown, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = content)
+                RichText(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = content)
             }
             when (state) {
                 OptionState.CORRECT -> Icon(Icons.Rounded.CheckCircle, null, tint = ex.success, modifier = Modifier.padding(start = 8.dp))
@@ -150,7 +149,7 @@ fun MasteryBar(m: Mastery, modifier: Modifier = Modifier) {
 
 /** A ring for a fraction done, with an optional label inside. */
 @Composable
-fun ProgressRing(fraction: Float, modifier: Modifier = Modifier, size: Dp = 44.dp, stroke: Dp = 5.dp, color: Color = MaterialTheme.colorScheme.primary, label: String? = null) {
+fun ProgressRing(fraction: Float, modifier: Modifier = Modifier, size: Dp = 44.dp, stroke: Dp = 5.dp, color: Color = MaterialTheme.colorScheme.primary, label: String? = null, labelStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.labelSmall) {
     val f by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(600), label = "ring")
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
@@ -162,7 +161,7 @@ fun ProgressRing(fraction: Float, modifier: Modifier = Modifier, size: Dp = 44.d
             drawArc(track, 0f, 360f, false, tl, arc, style = s)
             if (f > 0f) drawArc(color, -90f, 360f * f, false, tl, arc, style = s)
         }
-        if (label != null) Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
+        if (label != null) Text(label, style = labelStyle, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

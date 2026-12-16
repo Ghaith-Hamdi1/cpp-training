@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- the window behind Compose, light or dark (values-night), so there is no flash on start -->
     <style name="Theme.CppQuiz" parent="android:Theme.Material.Light.NoActionBar">
-        <!-- the app's background from the first frame, so there is no white flash on start -->
-        <item name="android:windowBackground">@color/icon_bg</item>
+        <item name="android:windowBackground">@color/window_bg</item>
+    </style>
+    <style name="Theme.CppQuiz.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/icon_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.CppQuiz</item>
     </style>
 </resources>

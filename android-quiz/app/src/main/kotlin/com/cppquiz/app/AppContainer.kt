@@ -47,8 +47,10 @@ class AppContainer(context: Context) {
             val l = async { log.load() }
             val e = async { endless.load() }
             val s = async { settings.current() }
-            c.await(); l.await(); e.await(); s.await()
+            c.await(); l.await(); e.await()
             ready.complete(Unit)
+            // the old app used alarms, which are gone: (re)schedule the reminder from the settings at each start
+            reminders.schedule(s.await())
         }
         // keep sound and haptics in step with the settings
         scope.launch { settings.settings.collect { sounds.enabled(it.sound, it.haptics) } }

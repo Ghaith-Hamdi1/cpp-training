@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "CppQuiz"
 include(":app")
+include(":baselineprofile")

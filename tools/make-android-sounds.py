@@ -55,5 +55,4 @@ save('sfx_tap', tone(1046.5, 0.035, 0.35, attack=0.001, decay=0.02))
 # complete: arpeggio C E G C
 save('sfx_complete', mix(*[(at(0.11 * k), tone(f, 0.45 - 0.05 * k, 0.4)) for k, f in enumerate([1046.5, 1318.5, 1568.0, 2093.0])]))
 # streak: bright sparkle
-save('sfx_streak', mix(*[(at(0.06 * k), tone(f, 0.3, 0.3)) for k, f in enumerate([1568.0, 1975.5, 2349.3, 2637.0, 3136.0])]))
 print('ok')
