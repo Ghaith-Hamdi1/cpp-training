@@ -1462,6 +1462,132 @@
      ]
     },
     {
+     "id": "c-pr-members",
+     "title": "Practice: members, access and scope",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "c-pr-members:1",
+      "c-pr-members:2",
+      "c-pr-members:3",
+      "c-pr-members:4",
+      "c-pr-members:5",
+      "c-pr-members:6",
+      "c-pr-members:7",
+      "c-pr-members:8",
+      "c-pr-members:9",
+      "c-pr-members:10",
+      "c-pr-members:11",
+      "c-pr-members:12",
+      "c-pr-members:13"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 7, sections 7.1 to 7.4 and 7.6: member functions, `const` members, returning `*this`, access control and friends, class scope, and `static` members. The questions are new; each one names the exercise it practises."
+      },
+      {
+       "item": "c-pr-members:1"
+      },
+      {
+       "item": "c-pr-members:2"
+      },
+      {
+       "item": "c-pr-members:3"
+      },
+      {
+       "item": "c-pr-members:4"
+      },
+      {
+       "item": "c-pr-members:5"
+      },
+      {
+       "item": "c-pr-members:6"
+      },
+      {
+       "item": "c-pr-members:7"
+      },
+      {
+       "item": "c-pr-members:8"
+      },
+      {
+       "item": "c-pr-members:9"
+      },
+      {
+       "item": "c-pr-members:10"
+      },
+      {
+       "item": "c-pr-members:11"
+      },
+      {
+       "item": "c-pr-members:12"
+      },
+      {
+       "item": "c-pr-members:13"
+      }
+     ]
+    },
+    {
+     "id": "c-pr-ctors",
+     "title": "Practice: constructors",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "c-pr-ctors:1",
+      "c-pr-ctors:2",
+      "c-pr-ctors:3",
+      "c-pr-ctors:4",
+      "c-pr-ctors:5",
+      "c-pr-ctors:6",
+      "c-pr-ctors:7",
+      "c-pr-ctors:8",
+      "c-pr-ctors:9",
+      "c-pr-ctors:10",
+      "c-pr-ctors:11",
+      "c-pr-ctors:12"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 7, section 7.5: constructor initializers, delegating constructors, default constructors, implicit conversions through constructors, and aggregates."
+      },
+      {
+       "item": "c-pr-ctors:1"
+      },
+      {
+       "item": "c-pr-ctors:2"
+      },
+      {
+       "item": "c-pr-ctors:3"
+      },
+      {
+       "item": "c-pr-ctors:4"
+      },
+      {
+       "item": "c-pr-ctors:5"
+      },
+      {
+       "item": "c-pr-ctors:6"
+      },
+      {
+       "item": "c-pr-ctors:7"
+      },
+      {
+       "item": "c-pr-ctors:8"
+      },
+      {
+       "item": "c-pr-ctors:9"
+      },
+      {
+       "item": "c-pr-ctors:10"
+      },
+      {
+       "item": "c-pr-ctors:11"
+      },
+      {
+       "item": "c-pr-ctors:12"
+      }
+     ]
+    },
+    {
      "id": "c-build-boss",
      "title": "Challenge: construction",
      "intro": [
@@ -1559,6 +1685,63 @@
       },
       {
        "item": "c-elide:4"
+      }
+     ]
+    },
+    {
+     "id": "c-pr-copy",
+     "title": "Practice: copy, assign, destroy",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "c-pr-copy:1",
+      "c-pr-copy:2",
+      "c-pr-copy:3",
+      "c-pr-copy:4",
+      "c-pr-copy:5",
+      "c-pr-copy:6",
+      "c-pr-copy:7",
+      "c-pr-copy:8",
+      "c-pr-copy:9",
+      "c-pr-copy:10",
+      "c-pr-copy:11"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 13, sections 13.1 to 13.3: when the copy constructor, copy assignment and the destructor run, deleted members, classes that act like values or like pointers, and `swap`."
+      },
+      {
+       "item": "c-pr-copy:1"
+      },
+      {
+       "item": "c-pr-copy:2"
+      },
+      {
+       "item": "c-pr-copy:3"
+      },
+      {
+       "item": "c-pr-copy:4"
+      },
+      {
+       "item": "c-pr-copy:5"
+      },
+      {
+       "item": "c-pr-copy:6"
+      },
+      {
+       "item": "c-pr-copy:7"
+      },
+      {
+       "item": "c-pr-copy:8"
+      },
+      {
+       "item": "c-pr-copy:9"
+      },
+      {
+       "item": "c-pr-copy:10"
+      },
+      {
+       "item": "c-pr-copy:11"
       }
      ]
     },
@@ -3111,6 +3294,55 @@
       },
       {
        "item": "m-sinks:7"
+      }
+     ]
+    },
+    {
+     "id": "m-pr-rref",
+     "title": "Practice: rvalue references and moves",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "m-pr-rref:1",
+      "m-pr-rref:2",
+      "m-pr-rref:3",
+      "m-pr-rref:4",
+      "m-pr-rref:5",
+      "m-pr-rref:6",
+      "m-pr-rref:7",
+      "m-pr-rref:8",
+      "m-pr-rref:9"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 13, section 13.6: what rvalue references bind to, when moves replace copies, when the compiler writes move operations, and reference qualifiers on member functions."
+      },
+      {
+       "item": "m-pr-rref:1"
+      },
+      {
+       "item": "m-pr-rref:2"
+      },
+      {
+       "item": "m-pr-rref:3"
+      },
+      {
+       "item": "m-pr-rref:4"
+      },
+      {
+       "item": "m-pr-rref:5"
+      },
+      {
+       "item": "m-pr-rref:6"
+      },
+      {
+       "item": "m-pr-rref:7"
+      },
+      {
+       "item": "m-pr-rref:8"
+      },
+      {
+       "item": "m-pr-rref:9"
       }
      ]
     },
@@ -6111,6 +6343,369 @@
    "explanation": "Contextual conversions (`if`, `while`, `!`, `&&`) may use an explicit `operator bool`; arithmetic and assignments may not."
   },
   {
+   "id": "c-pr-members:1",
+   "type": "OUTPUT",
+   "topic": "Practice: members, access and scope",
+   "prompt": "What does this print?",
+   "code": "struct Screen {\n    std::string c = \"....\";\n    int cur = 0;\n    Screen& move(int i) { cur = i; return *this; }\n    Screen& set(char ch) { c[cur] = ch; return *this; }\n};\n\nint main() {\n    Screen s;\n    s.move(2).set('#');\n    std::cout << s.c;\n}",
+   "options": [
+    "..#.",
+    "....",
+    "#...",
+    "..#"
+   ],
+   "answer": 0,
+   "explanation": "Both members return `*this` by reference, so `set` runs on `s` itself, at the position `move` chose. (C++ Primer, Ex. 7.27.)"
+  },
+  {
+   "id": "c-pr-members:2",
+   "type": "OUTPUT",
+   "topic": "Practice: members, access and scope",
+   "prompt": "Now `move` and `set` return `Screen` by value. What does this print?",
+   "code": "struct Screen {\n    std::string c = \"....\";\n    int cur = 0;\n    Screen move(int i) { cur = i; return *this; }\n    Screen set(char ch) { c[cur] = ch; return *this; }\n};\n\nint main() {\n    Screen s;\n    s.move(2).set('#');\n    std::cout << s.c;\n}",
+   "options": [
+    "....",
+    "..#.",
+    "#...",
+    "..#"
+   ],
+   "answer": 0,
+   "explanation": "`move` changes `s.cur`, then returns a copy, and `set` writes into that temporary copy. `s.c` is never touched. (C++ Primer, Ex. 7.28.)"
+  },
+  {
+   "id": "c-pr-members:3",
+   "type": "COMPILE",
+   "topic": "Practice: members, access and scope",
+   "prompt": "Which line does **not** compile?",
+   "code": "struct Counter {\n    int n = 0;\n    int get() const { return n; }\n    void bump() { ++n; }\n};\n\nint main() {\n    const Counter c;\n    Counter d;\n    int a = c.get();   // (1)\n    d.bump();          // (2)\n    int b = d.get();   // (3)\n    c.bump();          // (4)\n}",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "A `const` object can only call `const` member functions. A non-`const` object can call both. (C++ Primer, Ex. 7.5.)"
+  },
+  {
+   "id": "c-pr-members:4",
+   "type": "CONCEPT",
+   "topic": "Practice: members, access and scope",
+   "prompt": "What is the only difference between defining a class with `class` and with `struct`?",
+   "options": [
+    "The default access level",
+    "Only `class` may have member functions",
+    "Only `struct` may have constructors",
+    "Only `class` may have private members"
+   ],
+   "answer": 0,
+   "explanation": "Members (and bases) are `public` by default with `struct` and `private` with `class`. Everything else is the same. (C++ Primer, Ex. 7.17.)"
+  },
+  {
+   "id": "c-pr-members:5",
+   "type": "COMPILE",
+   "topic": "Practice: members, access and scope",
+   "prompt": "Which line does **not** compile?",
+   "code": "class Acct {\n    double bal = 5;\n    friend double peek(const Acct&);\npublic:\n    double get() const { return bal; }\n};\n\ndouble peek(const Acct& a) { return a.bal; }   // (1)\ndouble spy(const Acct& a) { return a.bal; }    // (2)\n\nint main() {\n    Acct a;\n    double x = a.get();   // (3)\n    double y = peek(a);   // (4)\n}",
+   "options": [
+    "(2)",
+    "(1)",
+    "(3)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "`bal` is private. Only members and declared friends may use it: `peek` is a friend, `spy` is not. (C++ Primer, Ex. 7.20.)"
+  },
+  {
+   "id": "c-pr-members:6",
+   "type": "COMPILE",
+   "topic": "Practice: members, access and scope",
+   "prompt": "What happens?",
+   "code": "using Type = std::string;\n\nstruct Ex {\n    using Type = double;\n    Type twice(Type v);\n};\n\nType Ex::twice(Type v) { return v * 2; }\n\nint main() { std::cout << Ex{}.twice(1.5); }",
+   "options": [
+    "It does not compile",
+    "It prints 3",
+    "It prints 3.0",
+    "It prints 1.5"
+   ],
+   "answer": 0,
+   "explanation": "The return type comes before `Ex::`, so it is looked up outside the class: it is the global `Type`, `std::string`, which does not match the declaration. Write `Ex::Type Ex::twice(Type v)`. (C++ Primer, Ex. 7.35.)"
+  },
+  {
+   "id": "c-pr-members:7",
+   "type": "COMPILE",
+   "topic": "Practice: members, access and scope",
+   "prompt": "What happens?",
+   "code": "struct Grid {\n    pos size() const { return 6; }\n    using pos = int;\n};\n\nint main() { std::cout << Grid{}.size(); }",
+   "options": [
+    "It does not compile",
+    "It prints 6",
+    "It prints 0",
+    "It is undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "Names used in member *declarations* must be declared before that point; only member function *bodies* see the whole class. Put the alias first. (C++ Primer, Ex. 7.34.)"
+  },
+  {
+   "id": "c-pr-members:8",
+   "type": "OUTPUT",
+   "topic": "Practice: members, access and scope",
+   "prompt": "What does this print?",
+   "code": "struct S {\n    int get() const { return later; }\n    int later = 7;\n};\n\nint main() { std::cout << S{}.get(); }",
+   "options": [
+    "7",
+    "0",
+    "It does not compile",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "Member function bodies are compiled after the whole class has been seen, so they may use members declared later. (C++ Primer, section 7.4.1.)"
+  },
+  {
+   "id": "c-pr-members:9",
+   "type": "OUTPUT",
+   "topic": "Practice: members, access and scope",
+   "prompt": "What does this print?",
+   "code": "struct Account {\n    static double rate;\n    double owner_rate() const { return rate; }\n};\ndouble Account::rate = 1.5;\n\nint main() {\n    Account a, b;\n    a.rate = 2.5;\n    std::cout << b.owner_rate() << ' ' << Account::rate;\n}",
+   "options": [
+    "2.5 2.5",
+    "1.5 2.5",
+    "1.5 1.5",
+    "2.5 1.5"
+   ],
+   "answer": 0,
+   "explanation": "There is one `rate` for the whole class, shared by all objects. `a.rate` is just another way to name it. (C++ Primer, Ex. 7.56.)"
+  },
+  {
+   "id": "c-pr-members:10",
+   "type": "COMPILE",
+   "topic": "Practice: members, access and scope",
+   "prompt": "Which line does **not** compile?",
+   "code": "struct Example {\n    static const int size = 20;           // (1)\n    static constexpr double ratio = 0.5;  // (2)\n    static inline double rate = 6.5;      // (3)\n    static double cost = 6.5;             // (4)\n};\n\nint main() {}",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "A plain `static` data member is only declared in the class and cannot have an initializer there. `const` integral, `constexpr` and `inline` static members can. (C++ Primer, Ex. 7.58.)"
+  },
+  {
+   "id": "c-pr-members:11",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: members, access and scope",
+   "prompt": "A `static` member function can use `this`.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "A `static` member function is not called on an object, so there is no `this`. It can only use other members through an object you give it. (C++ Primer, Ex. 7.56.)"
+  },
+  {
+   "id": "c-pr-members:12",
+   "type": "OUTPUT",
+   "topic": "Practice: members, access and scope",
+   "prompt": "What does this print?",
+   "code": "struct Cache {\n    mutable int hits = 0;\n    int get() const { ++hits; return 42; }\n};\n\nint main() {\n    const Cache c;\n    c.get();\n    c.get();\n    std::cout << c.hits;\n}",
+   "options": [
+    "2",
+    "0",
+    "1",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "A `mutable` member may change even in a `const` object and inside `const` member functions. (C++ Primer, section 7.3.1.)"
+  },
+  {
+   "id": "c-pr-members:13",
+   "type": "CONCEPT",
+   "topic": "Practice: members, access and scope",
+   "prompt": "`read` returns the `std::istream&` it was given. What does `if (read(read(std::cin, a), b))` test?",
+   "options": [
+    "Whether both reads succeeded",
+    "Whether only the second read succeeded",
+    "Whether `a` and `b` are equal",
+    "Whether the first read succeeded"
+   ],
+   "answer": 0,
+   "explanation": "The inner call reads `a` and returns `std::cin`, which the outer call uses to read `b`. The stream is tested last; once a read fails, the stream stays failed. (C++ Primer, Ex. 7.10.)"
+  },
+  {
+   "id": "c-pr-ctors:1",
+   "type": "BUG",
+   "topic": "Practice: constructors",
+   "prompt": "What is wrong here?",
+   "code": "struct X {\n    X(int i, int j) : base(i), rem(base % j) {}\n    int rem, base;\n};",
+   "options": [
+    "`rem` is initialized first, from an uninitialized `base`",
+    "`%` cannot be used in an initializer",
+    "`base` is initialized twice",
+    "Members cannot be initialized from other members"
+   ],
+   "answer": 0,
+   "explanation": "Members are initialized in the order they are declared, not the order of the initializer list: `rem` comes first and reads `base` before it has a value. Declare `base` first, or use `i % j`. (C++ Primer, Ex. 7.36.)"
+  },
+  {
+   "id": "c-pr-ctors:2",
+   "type": "OUTPUT",
+   "topic": "Practice: constructors",
+   "prompt": "What does this print?",
+   "code": "struct D {\n    D(int, int) { std::cout << '2'; }\n    D(int a) : D(a, 0) { std::cout << '1'; }\n    D() : D(7) { std::cout << '0'; }\n};\n\nint main() { D d; }",
+   "options": [
+    "210",
+    "012",
+    "0",
+    "20"
+   ],
+   "answer": 0,
+   "explanation": "A delegating constructor runs the target constructor completely, body included, before its own body. (C++ Primer, Ex. 7.41.)"
+  },
+  {
+   "id": "c-pr-ctors:3",
+   "type": "COMPILE",
+   "topic": "Practice: constructors",
+   "prompt": "What happens?",
+   "code": "struct NoDefault {\n    NoDefault(int) {}\n};\n\nint main() {\n    std::vector<NoDefault> v(10);\n}",
+   "options": [
+    "It does not compile",
+    "It makes 10 elements, each from 0",
+    "It makes an empty vector",
+    "It is undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "`vector(10)` value-initializes ten elements, which needs a default constructor. `NoDefault` has none; give a value: `v(10, NoDefault(0))`. (C++ Primer, Ex. 7.44.)"
+  },
+  {
+   "id": "c-pr-ctors:4",
+   "type": "OUTPUT",
+   "topic": "Practice: constructors",
+   "prompt": "What does this print?",
+   "code": "struct NoDefault {\n    int v;\n    NoDefault(int x) : v(x) {}\n};\nstruct C {\n    NoDefault m;\n    C() : m(3) {}\n};\n\nint main() {\n    std::vector<C> v(2);\n    std::cout << v.size() << v[1].m.v;\n}",
+   "options": [
+    "23",
+    "20",
+    "2",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`C` has a default constructor, which builds its member with 3, so a `vector<C>` can make default elements. (C++ Primer, Ex. 7.43 and 7.45.)"
+  },
+  {
+   "id": "c-pr-ctors:5",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: constructors",
+   "prompt": "A default constructor is a constructor with an empty parameter list.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "A default constructor is one that can be called with no arguments, so `S(int n = 0)` is one too. (C++ Primer, Ex. 7.46.)"
+  },
+  {
+   "id": "c-pr-ctors:6",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: constructors",
+   "prompt": "If a class declares no constructor, the one the compiler generates sets each `int` member to 0.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "The synthesized default constructor uses in-class initializers where there are any and otherwise default-initializes: a built-in member of a local object is left uninitialized. (C++ Primer, Ex. 7.46.)"
+  },
+  {
+   "id": "c-pr-ctors:7",
+   "type": "OUTPUT",
+   "topic": "Practice: constructors",
+   "prompt": "What does this print?",
+   "code": "struct Item {\n    std::string isbn;\n    int n = 1;\n    Item(std::string s) : isbn(s) {}\n    Item& combine(const Item& o) { n += o.n; return *this; }\n};\n\nint main() {\n    Item i(\"x\");\n    std::string s = \"y\";\n    i.combine(s);\n    std::cout << i.n;\n}",
+   "options": [
+    "2",
+    "1",
+    "It does not compile",
+    "3"
+   ],
+   "answer": 0,
+   "explanation": "The constructor taking a `string` is not `explicit`, so `s` is converted to a temporary `Item` (with `n` 1), and a `const Item&` can bind to that temporary. (C++ Primer, Ex. 7.49.)"
+  },
+  {
+   "id": "c-pr-ctors:8",
+   "type": "OUTPUT",
+   "topic": "Practice: constructors",
+   "prompt": "Now `combine` takes `Item&` instead of `const Item&`. What happens?",
+   "code": "struct Item {\n    std::string isbn;\n    int n = 1;\n    Item(std::string s) : isbn(s) {}\n    Item& combine(Item& o) { n += o.n; return *this; }\n};\n\nint main() {\n    Item i(\"x\");\n    std::string s = \"y\";\n    i.combine(s);\n    std::cout << i.n;\n}",
+   "options": [
+    "It does not compile",
+    "It prints 2",
+    "It prints 1",
+    "It prints 3"
+   ],
+   "answer": 0,
+   "explanation": "The conversion still makes a temporary `Item`, but a plain (non-`const`) reference cannot bind to a temporary. (C++ Primer, Ex. 7.49.)"
+  },
+  {
+   "id": "c-pr-ctors:9",
+   "type": "OUTPUT",
+   "topic": "Practice: constructors",
+   "prompt": "What does this print?",
+   "code": "struct Sales {\n    std::string isbn;\n    unsigned sold;\n    double revenue;\n};\n\nint main() {\n    Sales item = {\"978-0\", 25};\n    std::cout << item.sold << ' ' << item.revenue;\n}",
+   "options": [
+    "25 0",
+    "0 25",
+    "25 garbage",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "An aggregate is initialized member by member, in declaration order. Members with no initializer in the list are value-initialized: `revenue` is 0. (C++ Primer, Ex. 7.52.)"
+  },
+  {
+   "id": "c-pr-ctors:10",
+   "type": "OUTPUT",
+   "topic": "Practice: constructors",
+   "prompt": "What does this print?",
+   "code": "struct D { D() { std::cout << 'D'; } };\n\nint main() {\n    D a;\n    D b();\n    D c{};\n    std::cout << '.';\n}",
+   "options": [
+    "DD.",
+    "DDD.",
+    "D.",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`D b();` does not define an object: it declares a function `b` returning `D`. Use `D b;` or `D b{};`. (C++ Primer, section 7.5.3.)"
+  },
+  {
+   "id": "c-pr-ctors:11",
+   "type": "COMPILE",
+   "topic": "Practice: constructors",
+   "prompt": "What happens?",
+   "code": "struct S {\n    S(std::string s = \"\") {}\n    S(std::istream& is = std::cin) {}\n};\n\nint main() { S s; }",
+   "options": [
+    "It does not compile",
+    "It uses the `string` constructor",
+    "It uses the `istream` constructor",
+    "It compiles, then reads from `cin`"
+   ],
+   "answer": 0,
+   "explanation": "Declaring both is legal, but both can be called with no arguments, so `S s;` is ambiguous: at most one constructor may work as the default constructor. (C++ Primer, Ex. 7.39.)"
+  },
+  {
+   "id": "c-pr-ctors:12",
+   "type": "CONCEPT",
+   "topic": "Practice: constructors",
+   "prompt": "Why is the `vector` constructor that takes a size `explicit`, but the `string` constructor that takes a `const char*` is not?",
+   "options": [
+    "Turning a number into a vector would surprise",
+    "`vector` cannot have implicit constructors",
+    "`string` constructors must all be implicit",
+    "Explicit constructors are faster to call"
+   ],
+   "answer": 0,
+   "explanation": "`std::vector<int> v = 10;` or passing `10` where a vector is expected would silently make ten zeros. Making a `string` from a literal is what everyone expects. (C++ Primer, Ex. 7.51.)"
+  },
+  {
    "id": "c-copyctor:2",
    "type": "OUTPUT",
    "topic": "Copy or assignment?",
@@ -6267,6 +6862,167 @@
    ],
    "answer": 0,
    "explanation": "Named return value optimization may remove the move entirely; if not, the returned local is treated as an rvalue first, so the move constructor is chosen."
+  },
+  {
+   "id": "c-pr-copy:1",
+   "type": "OUTPUT",
+   "topic": "Practice: copy, assign, destroy",
+   "prompt": "What does this print?",
+   "code": "struct Numbered {\n    static inline int next = 0;\n    int sn;\n    Numbered() : sn(++next) {}\n};\n\nvoid f(Numbered s) { std::cout << s.sn; }\n\nint main() {\n    Numbered a, b = a, c = b;\n    f(a); f(b); f(c);\n}",
+   "options": [
+    "111",
+    "123",
+    "234",
+    "456"
+   ],
+   "answer": 0,
+   "explanation": "Only `a` is default-constructed. The synthesized copy constructor copies `sn`, so `b`, `c` and every parameter carry the number 1. (C++ Primer, Ex. 13.14.)"
+  },
+  {
+   "id": "c-pr-copy:2",
+   "type": "OUTPUT",
+   "topic": "Practice: copy, assign, destroy",
+   "prompt": "Now `Numbered` has a copy constructor that takes a new number. What does this print?",
+   "code": "struct Numbered {\n    static inline int next = 0;\n    int sn;\n    Numbered() : sn(++next) {}\n    Numbered(const Numbered&) : sn(++next) {}\n};\n\nvoid f(Numbered s) { std::cout << s.sn; }\n\nint main() {\n    Numbered a, b = a, c = b;\n    f(a); f(b); f(c);\n}",
+   "options": [
+    "456",
+    "123",
+    "111",
+    "234"
+   ],
+   "answer": 0,
+   "explanation": "`a`, `b` and `c` get 1, 2 and 3. But `f` takes its parameter by value, so each call copies again and prints a fresh number. (C++ Primer, Ex. 13.15.)"
+  },
+  {
+   "id": "c-pr-copy:3",
+   "type": "OUTPUT",
+   "topic": "Practice: copy, assign, destroy",
+   "prompt": "Same copy constructor, but `f` takes `const Numbered&`. What does this print?",
+   "code": "struct Numbered {\n    static inline int next = 0;\n    int sn;\n    Numbered() : sn(++next) {}\n    Numbered(const Numbered&) : sn(++next) {}\n};\n\nvoid f(const Numbered& s) { std::cout << s.sn; }\n\nint main() {\n    Numbered a, b = a, c = b;\n    f(a); f(b); f(c);\n}",
+   "options": [
+    "123",
+    "456",
+    "111",
+    "234"
+   ],
+   "answer": 0,
+   "explanation": "A reference parameter does not copy, so `f` prints the objects' own numbers. (C++ Primer, Ex. 13.16.)"
+  },
+  {
+   "id": "c-pr-copy:4",
+   "type": "OUTPUT",
+   "topic": "Practice: copy, assign, destroy",
+   "prompt": "What does this print?",
+   "code": "struct P {\n    static inline int copies = 0;\n    P() {}\n    P(const P&) { ++copies; }\n};\nP global;\n\nvoid foo(P arg) {\n    P local = arg, *heap = new P(global);\n    *heap = local;\n    P pa[2] = {local, *heap};\n    delete heap;\n}\n\nint main() {\n    foo(global);\n    std::cout << P::copies;\n}",
+   "options": [
+    "5",
+    "4",
+    "6",
+    "3"
+   ],
+   "answer": 0,
+   "explanation": "Copies: the parameter, `local`, `new P(global)`, and the two array elements. `*heap = local` is an assignment, not a copy construction. (C++ Primer, Ex. 13.4.)"
+  },
+  {
+   "id": "c-pr-copy:5",
+   "type": "OUTPUT",
+   "topic": "Practice: copy, assign, destroy",
+   "prompt": "What does this print?",
+   "code": "struct S {\n    ~S() { std::cout << 'd'; }\n};\n\nbool fcn(const S* trans, S accum) {\n    S item1(*trans), item2(accum);\n    return true;\n}\n\nint main() {\n    S a, b;\n    fcn(&a, b);\n    std::cout << '|';\n}",
+   "options": [
+    "ddd|dd",
+    "dd|dd",
+    "ddd|",
+    "dddd|dd"
+   ],
+   "answer": 0,
+   "explanation": "In `fcn`, `item2`, `item1` and the by-value parameter `accum` are destroyed. The pointer parameter destroys nothing. `a` and `b` go at the end of `main`. (C++ Primer, Ex. 13.12.)"
+  },
+  {
+   "id": "c-pr-copy:6",
+   "type": "OUTPUT",
+   "topic": "Practice: copy, assign, destroy",
+   "prompt": "What does this print?",
+   "code": "struct H {\n    std::string* ps;\n    H(const char* s) : ps(new std::string(s)) {}\n    H(const H& o) : ps(new std::string(*o.ps)) {}\n    H& operator=(H rhs) { std::swap(ps, rhs.ps); return *this; }\n    ~H() { delete ps; }\n};\n\nint main() {\n    H a(\"one\"), b(\"two\");\n    a = b;\n    *b.ps = \"three\";\n    a = a;\n    std::cout << *a.ps << ' ' << *b.ps;\n}",
+   "options": [
+    "two three",
+    "three three",
+    "one three",
+    "two two"
+   ],
+   "answer": 0,
+   "explanation": "`H` acts like a value: assignment copies the string, so changing `b` later does not affect `a`. Copy and swap also makes `a = a` safe: it swaps with a copy. (C++ Primer, Ex. 13.22 and 13.30.)"
+  },
+  {
+   "id": "c-pr-copy:7",
+   "type": "OUTPUT",
+   "topic": "Practice: copy, assign, destroy",
+   "prompt": "What does this print?",
+   "code": "struct Ptrlike {\n    std::shared_ptr<std::string> ps;\n    Ptrlike(const char* s) : ps(std::make_shared<std::string>(s)) {}\n};\n\nint main() {\n    Ptrlike a(\"hi\");\n    Ptrlike b = a;\n    *b.ps += \"!\";\n    std::cout << *a.ps << ' ' << a.ps.use_count();\n}",
+   "options": [
+    "hi! 2",
+    "hi 1",
+    "hi 2",
+    "hi! 1"
+   ],
+   "answer": 0,
+   "explanation": "Copying the `shared_ptr` member makes both objects share one string, like pointers do, and counts the owners. (C++ Primer, Ex. 13.27.)"
+  },
+  {
+   "id": "c-pr-copy:8",
+   "type": "COMPILE",
+   "topic": "Practice: copy, assign, destroy",
+   "prompt": "Which line does **not** compile?",
+   "code": "struct NoCopy {\n    NoCopy() = default;\n    NoCopy(const NoCopy&) = delete;\n};\n\nint main() {\n    NoCopy a;\n    NoCopy b;          // (1)\n    NoCopy* p = &a;    // (2)\n    NoCopy& r = a;     // (3)\n    NoCopy c = a;      // (4)\n}",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "A deleted copy constructor forbids copies only. Creating objects and taking pointers or references to them is fine. (C++ Primer, section 13.1.6.)"
+  },
+  {
+   "id": "c-pr-copy:9",
+   "type": "COMPILE",
+   "topic": "Practice: copy, assign, destroy",
+   "prompt": "Which line does **not** compile?",
+   "code": "struct Ref {\n    int& r;\n};\n\nint main() {\n    int x = 1, y = 2;\n    Ref a{x};      // (1)\n    Ref b{y};      // (2)\n    Ref c = a;     // (3)\n    a = b;         // (4)\n}",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "Copying a reference member just binds the new reference to the same object, so copy construction works. But a reference cannot be re-seated, so the copy assignment is deleted. (C++ Primer, section 13.1.6.)"
+  },
+  {
+   "id": "c-pr-copy:10",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: copy, assign, destroy",
+   "prompt": "A class that needs its own destructor almost always needs its own copy constructor and copy-assignment operator too.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explanation": "A destructor usually means the class owns something, like memory. The synthesized copies would then share it and free it twice: the rule of three. (C++ Primer, section 13.1.4.)"
+  },
+  {
+   "id": "c-pr-copy:11",
+   "type": "CONCEPT",
+   "topic": "Practice: copy, assign, destroy",
+   "prompt": "In `void swap(HasPtr& a, HasPtr& b)`, which does `using std::swap; swap(a.ps, b.ps);`, why is there no endless recursion?",
+   "options": [
+    "`a.ps` is a `std::string*`, not a `HasPtr`",
+    "`using std::swap` hides every other `swap`",
+    "A function cannot call itself by name",
+    "The compiler stops after one level"
+   ],
+   "answer": 0,
+   "explanation": "The arguments are pointers, so the `HasPtr` overload cannot even take them: the call picks `std::swap` for `std::string*`. (C++ Primer, Ex. 13.29.)"
   },
   {
    "id": "virtual:0:3",
@@ -7987,6 +8743,137 @@
    ],
    "answer": 0,
    "explanation": "It blocks named return value optimization, so the best case becomes a move instead of no operation at all. Compilers warn with -Wpessimizing-move."
+  },
+  {
+   "id": "m-pr-rref:1",
+   "type": "COMPILE",
+   "topic": "Practice: rvalue references and moves",
+   "prompt": "Which line does **not** compile?",
+   "code": "int f() { return 1; }\n\nint main() {\n    std::vector<int> vi(100);\n    int&& r1 = f();          // (1)\n    int& r2 = vi[0];         // (2)\n    int& r3 = r1;            // (3)\n    int& r4 = vi[0] * f();   // (4)\n}",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "`f()` and `vi[0] * f()` are rvalues, so they need an rvalue reference (or a reference to `const`). `vi[0]` is an lvalue, and so is `r1`: a named variable is an lvalue whatever its type. (C++ Primer, Ex. 13.46.)"
+  },
+  {
+   "id": "m-pr-rref:2",
+   "type": "OUTPUT",
+   "topic": "Practice: rvalue references and moves",
+   "prompt": "What does this print?",
+   "code": "struct S {\n    S() {}\n    S(const S&) { std::cout << 'C'; }\n    S(S&&) noexcept { std::cout << 'M'; }\n};\n\nint main() {\n    std::vector<S> v;\n    v.reserve(4);\n    S s;\n    v.push_back(s);\n    v.push_back(S());\n    v.push_back(std::move(s));\n}",
+   "options": [
+    "CMM",
+    "CCC",
+    "CMC",
+    "MMM"
+   ],
+   "answer": 0,
+   "explanation": "`push_back` copies from an lvalue and moves from an rvalue: a temporary, or `s` cast with `std::move`. `reserve` keeps the vector from moving elements as it grows. (C++ Primer, Ex. 13.48 and 13.50.)"
+  },
+  {
+   "id": "m-pr-rref:3",
+   "type": "COMPILE",
+   "topic": "Practice: rvalue references and moves",
+   "prompt": "What happens?",
+   "code": "struct H {\n    H() {}\n    H(const H&) {}\n    H(H&&) noexcept {}\n    H& operator=(H rhs) { return *this; }\n    H& operator=(H&& rhs) noexcept { return *this; }\n};\n\nint main() {\n    H a, b;\n    a = std::move(b);\n}",
+   "options": [
+    "It does not compile",
+    "It calls the move-assignment operator",
+    "It calls the copy-and-swap operator",
+    "It moves `b` twice"
+   ],
+   "answer": 0,
+   "explanation": "Copy and swap takes its parameter by value, which already works as a move assignment for rvalues. Adding `operator=(H&&)` makes `a = std::move(b)` ambiguous between the two. (C++ Primer, Ex. 13.54.)"
+  },
+  {
+   "id": "m-pr-rref:4",
+   "type": "OUTPUT",
+   "topic": "Practice: rvalue references and moves",
+   "prompt": "What does this print?",
+   "code": "struct Foo {\n    Foo sorted() && { std::cout << \"R\"; return *this; }\n    Foo sorted() const & { std::cout << \"L\"; return Foo(*this).sorted(); }\n};\n\nint main() {\n    Foo f;\n    f.sorted();\n    Foo().sorted();\n}",
+   "options": [
+    "LRR",
+    "LR",
+    "LLR",
+    "RRR"
+   ],
+   "answer": 0,
+   "explanation": "Reference qualifiers pick the member by the object's value category. `f` is an lvalue: the `&` version, which calls `sorted` on a temporary, an rvalue: the `&&` version. (C++ Primer, Ex. 13.57.)"
+  },
+  {
+   "id": "m-pr-rref:5",
+   "type": "BUG",
+   "topic": "Practice: rvalue references and moves",
+   "prompt": "What is wrong here?",
+   "code": "struct Foo {\n    Foo sorted() &&;\n    Foo sorted() const & {\n        Foo ret(*this);\n        return ret.sorted();\n    }\n};",
+   "options": [
+    "`ret` is an lvalue, so it calls the `&` version again, forever",
+    "`ret` is copied twice",
+    "It does not sort the copy, only the original",
+    "`*this` cannot be copied in a `const` member"
+   ],
+   "answer": 0,
+   "explanation": "A named local is an lvalue, so `ret.sorted()` picks the `const &` overload: the function calls itself until the stack overflows. `Foo(*this).sorted()` or `std::move(ret).sorted()` calls the `&&` version. (C++ Primer, Ex. 13.56.)"
+  },
+  {
+   "id": "m-pr-rref:6",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: rvalue references and moves",
+   "prompt": "After `std::string b = std::move(a);`, the string `a` is guaranteed to be empty.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "A moved-from library object is valid but in an unspecified state. You may assign to it or destroy it, but should not rely on its value. (C++ Primer, section 13.6.1.)"
+  },
+  {
+   "id": "m-pr-rref:7",
+   "type": "OUTPUT",
+   "topic": "Practice: rvalue references and moves",
+   "prompt": "What does this print?",
+   "code": "std::unique_ptr<int> clone(int v) {\n    std::unique_ptr<int> p(new int(v));\n    return p;\n}\n\nint main() {\n    auto q = clone(4);\n    std::cout << *q;\n}",
+   "options": [
+    "4",
+    "It does not compile",
+    "0",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "A `unique_ptr` cannot be copied, but a local returned by name is treated as an rvalue, so it is moved out (or the move is elided). (C++ Primer, Ex. 13.51.)"
+  },
+  {
+   "id": "m-pr-rref:8",
+   "type": "OUTPUT",
+   "topic": "Practice: rvalue references and moves",
+   "prompt": "What does this print?",
+   "code": "struct T {\n    std::string s = \"data\";\n    T() = default;\n    T(const T& o) : s(o.s) { std::cout << \"copy \"; }\n};\n\nint main() {\n    T a;\n    T b = std::move(a);\n    std::cout << a.s;\n}",
+   "options": [
+    "copy data",
+    "data",
+    "copy",
+    "move data"
+   ],
+   "answer": 0,
+   "explanation": "Declaring a copy constructor stops the compiler from writing a move constructor. An rvalue then binds to `const T&`, so it copies, and `a` keeps its string. (C++ Primer, section 13.6.2.)"
+  },
+  {
+   "id": "m-pr-rref:9",
+   "type": "CONCEPT",
+   "topic": "Practice: rvalue references and moves",
+   "prompt": "When does the compiler write a move constructor for a class?",
+   "options": [
+    "When it declares no copy operations or destructor",
+    "Whenever it has a copy constructor",
+    "Only when it has a pointer member",
+    "Only for classes marked `final`"
+   ],
+   "answer": 0,
+   "explanation": "It is synthesized only if the class declares no copy constructor, copy assignment or destructor, and every member can be moved. Otherwise moves fall back to copies. (C++ Primer, section 13.6.2.)"
   },
   {
    "id": "m-forward:2",

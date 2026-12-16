@@ -89,6 +89,31 @@
               "why": "It blocks named return value optimization, so the best case becomes a move instead of no operation at all. Compilers warn with -Wpessimizing-move." }
           ]
         },
+        {
+          "id": "m-pr-rref",
+          "title": "Practice: rvalue references and moves",
+          "steps": [
+            { "t": "explain", "text": "Practice for **C++ Primer**, chapter 13, section 13.6: what rvalue references bind to, when moves replace copies, when the compiler writes move operations, and reference qualifiers on member functions." },
+            { "t": "mcq", "kind": "compile", "q": "Which line does **not** compile?", "code": ["int f() { return 1; }", "", "int main() {", "    std::vector<int> vi(100);", "    int&& r1 = f();          // (1)", "    int& r2 = vi[0];         // (2)", "    int& r3 = r1;            // (3)", "    int& r4 = vi[0] * f();   // (4)", "}"], "options": ["(4)", "(1)", "(2)", "(3)"], "answer": 0, "check": true,
+              "why": "`f()` and `vi[0] * f()` are rvalues, so they need an rvalue reference (or a reference to `const`). `vi[0]` is an lvalue, and so is `r1`: a named variable is an lvalue whatever its type. (C++ Primer, Ex. 13.46.)" },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct S {", "    S() {}", "    S(const S&) { std::cout << 'C'; }", "    S(S&&) noexcept { std::cout << 'M'; }", "};", "", "int main() {", "    std::vector<S> v;", "    v.reserve(4);", "    S s;", "    v.push_back(s);", "    v.push_back(S());", "    v.push_back(std::move(s));", "}"], "options": ["CMM", "CCC", "CMC", "MMM"], "answer": 0, "check": true,
+              "why": "`push_back` copies from an lvalue and moves from an rvalue: a temporary, or `s` cast with `std::move`. `reserve` keeps the vector from moving elements as it grows. (C++ Primer, Ex. 13.48 and 13.50.)" },
+            { "t": "mcq", "kind": "compile", "q": "What happens?", "code": ["struct H {", "    H() {}", "    H(const H&) {}", "    H(H&&) noexcept {}", "    H& operator=(H rhs) { return *this; }", "    H& operator=(H&& rhs) noexcept { return *this; }", "};", "", "int main() {", "    H a, b;", "    a = std::move(b);", "}"], "options": ["It does not compile", "It calls the move-assignment operator", "It calls the copy-and-swap operator", "It moves `b` twice"], "answer": 0, "check": true,
+              "why": "Copy and swap takes its parameter by value, which already works as a move assignment for rvalues. Adding `operator=(H&&)` makes `a = std::move(b)` ambiguous between the two. (C++ Primer, Ex. 13.54.)" },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct Foo {", "    Foo sorted() && { std::cout << \"R\"; return *this; }", "    Foo sorted() const & { std::cout << \"L\"; return Foo(*this).sorted(); }", "};", "", "int main() {", "    Foo f;", "    f.sorted();", "    Foo().sorted();", "}"], "options": ["LRR", "LR", "LLR", "RRR"], "answer": 0, "check": true,
+              "why": "Reference qualifiers pick the member by the object's value category. `f` is an lvalue: the `&` version, which calls `sorted` on a temporary, an rvalue: the `&&` version. (C++ Primer, Ex. 13.57.)" },
+            { "t": "mcq", "kind": "bug", "q": "What is wrong here?", "code": ["struct Foo {", "    Foo sorted() &&;", "    Foo sorted() const & {", "        Foo ret(*this);", "        return ret.sorted();", "    }", "};"], "options": ["`ret` is an lvalue, so it calls the `&` version again, forever", "`ret` is copied twice", "It does not sort the copy, only the original", "`*this` cannot be copied in a `const` member"], "answer": 0,
+              "why": "A named local is an lvalue, so `ret.sorted()` picks the `const &` overload: the function calls itself until the stack overflows. `Foo(*this).sorted()` or `std::move(ret).sorted()` calls the `&&` version. (C++ Primer, Ex. 13.56.)" },
+            { "t": "tf", "q": "After `std::string b = std::move(a);`, the string `a` is guaranteed to be empty.", "answer": false,
+              "why": "A moved-from library object is valid but in an unspecified state. You may assign to it or destroy it, but should not rely on its value. (C++ Primer, section 13.6.1.)" },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["std::unique_ptr<int> clone(int v) {", "    std::unique_ptr<int> p(new int(v));", "    return p;", "}", "", "int main() {", "    auto q = clone(4);", "    std::cout << *q;", "}"], "options": ["4", "It does not compile", "0", "Undefined behavior"], "answer": 0, "check": true,
+              "why": "A `unique_ptr` cannot be copied, but a local returned by name is treated as an rvalue, so it is moved out (or the move is elided). (C++ Primer, Ex. 13.51.)" },
+            { "t": "mcq", "kind": "output", "q": "What does this print?", "code": ["struct T {", "    std::string s = \"data\";", "    T() = default;", "    T(const T& o) : s(o.s) { std::cout << \"copy \"; }", "};", "", "int main() {", "    T a;", "    T b = std::move(a);", "    std::cout << a.s;", "}"], "options": ["copy data", "data", "copy", "move data"], "answer": 0, "check": true,
+              "why": "Declaring a copy constructor stops the compiler from writing a move constructor. An rvalue then binds to `const T&`, so it copies, and `a` keeps its string. (C++ Primer, section 13.6.2.)" },
+            { "t": "mcq", "kind": "concept", "q": "When does the compiler write a move constructor for a class?", "options": ["When it declares no copy operations or destructor", "Whenever it has a copy constructor", "Only when it has a pointer member", "Only for classes marked `final`"], "answer": 0,
+              "why": "It is synthesized only if the class declares no copy constructor, copy assignment or destructor, and every member can be moved. Otherwise moves fall back to copies. (C++ Primer, section 13.6.2.)" }
+          ]
+        },
         { "id": "m-move-boss", "title": "Challenge: moves", "boss": [265, 281, 226] }
       ]
     },
