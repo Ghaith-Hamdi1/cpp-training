@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">C++ Quiz</string>
+    <string name="reminder_channel">Daily reminder</string>
+    <string name="reminder_title">Time for some C++</string>
+    <plurals name="reminder_text">
+        <item quantity="one">%d question left to reach today\'s goal.</item>
+        <item quantity="other">%d questions left to reach today\'s goal.</item>
+    </plurals>
+</resources>
