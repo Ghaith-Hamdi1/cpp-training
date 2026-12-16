@@ -17,7 +17,8 @@ mkdirSync(work, { recursive: true });
 
 const HEADERS = ['iostream', 'string', 'vector', 'memory', 'utility', 'algorithm', 'numeric', 'map', 'set', 'unordered_map',
   'optional', 'variant', 'functional', 'string_view', 'array', 'type_traits', 'cstring', 'climits', 'cstdint', 'stdexcept',
-  'list', 'deque', 'span', 'tuple', 'sstream', 'iterator', 'thread', 'mutex', 'atomic', 'future', 'concepts']
+  'list', 'deque', 'span', 'tuple', 'sstream', 'iterator', 'thread', 'mutex', 'atomic', 'future', 'concepts',
+  'forward_list', 'stack', 'queue', 'unordered_set']
   .map((h) => `#include <${h}>`).join('\n');
 
 function program(lines) {

@@ -2709,6 +2709,241 @@
      ]
     },
     {
+     "id": "s-pr-seq",
+     "title": "Practice: sequential containers",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "s-pr-seq:1",
+      "s-pr-seq:2",
+      "s-pr-seq:3",
+      "s-pr-seq:4",
+      "s-pr-seq:5",
+      "s-pr-seq:6",
+      "s-pr-seq:7",
+      "s-pr-seq:8",
+      "s-pr-seq:9",
+      "s-pr-seq:10",
+      "s-pr-seq:11",
+      "s-pr-seq:12",
+      "s-pr-seq:13",
+      "s-pr-seq:14",
+      "s-pr-seq:15",
+      "s-pr-seq:16",
+      "s-pr-seq:17"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 9: building and comparing containers, adding and erasing elements, `forward_list`, size and capacity, `string` searches and conversions, and container adaptors. The questions are new; each one names the exercise it practises."
+      },
+      {
+       "item": "s-pr-seq:1"
+      },
+      {
+       "item": "s-pr-seq:2"
+      },
+      {
+       "item": "s-pr-seq:3"
+      },
+      {
+       "item": "s-pr-seq:4"
+      },
+      {
+       "item": "s-pr-seq:5"
+      },
+      {
+       "item": "s-pr-seq:6"
+      },
+      {
+       "item": "s-pr-seq:7"
+      },
+      {
+       "item": "s-pr-seq:8"
+      },
+      {
+       "item": "s-pr-seq:9"
+      },
+      {
+       "item": "s-pr-seq:10"
+      },
+      {
+       "item": "s-pr-seq:11"
+      },
+      {
+       "item": "s-pr-seq:12"
+      },
+      {
+       "item": "s-pr-seq:13"
+      },
+      {
+       "item": "s-pr-seq:14"
+      },
+      {
+       "item": "s-pr-seq:15"
+      },
+      {
+       "item": "s-pr-seq:16"
+      },
+      {
+       "item": "s-pr-seq:17"
+      }
+     ]
+    },
+    {
+     "id": "s-pr-algo",
+     "title": "Practice: generic algorithms and lambdas",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "s-pr-algo:1",
+      "s-pr-algo:2",
+      "s-pr-algo:3",
+      "s-pr-algo:4",
+      "s-pr-algo:5",
+      "s-pr-algo:6",
+      "s-pr-algo:7",
+      "s-pr-algo:8",
+      "s-pr-algo:9",
+      "s-pr-algo:10",
+      "s-pr-algo:11",
+      "s-pr-algo:12",
+      "s-pr-algo:13",
+      "s-pr-algo:14",
+      "s-pr-algo:15",
+      "s-pr-algo:16",
+      "s-pr-algo:17"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 10: algorithms that read and write ranges, removing duplicates, predicates and lambdas, `bind`, insert and stream iterators, reverse iterators, and the members `list` has in place of some algorithms."
+      },
+      {
+       "item": "s-pr-algo:1"
+      },
+      {
+       "item": "s-pr-algo:2"
+      },
+      {
+       "item": "s-pr-algo:3"
+      },
+      {
+       "item": "s-pr-algo:4"
+      },
+      {
+       "item": "s-pr-algo:5"
+      },
+      {
+       "item": "s-pr-algo:6"
+      },
+      {
+       "item": "s-pr-algo:7"
+      },
+      {
+       "item": "s-pr-algo:8"
+      },
+      {
+       "item": "s-pr-algo:9"
+      },
+      {
+       "item": "s-pr-algo:10"
+      },
+      {
+       "item": "s-pr-algo:11"
+      },
+      {
+       "item": "s-pr-algo:12"
+      },
+      {
+       "item": "s-pr-algo:13"
+      },
+      {
+       "item": "s-pr-algo:14"
+      },
+      {
+       "item": "s-pr-algo:15"
+      },
+      {
+       "item": "s-pr-algo:16"
+      },
+      {
+       "item": "s-pr-algo:17"
+      }
+     ]
+    },
+    {
+     "id": "s-pr-assoc",
+     "title": "Practice: associative containers",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "s-pr-assoc:1",
+      "s-pr-assoc:2",
+      "s-pr-assoc:3",
+      "s-pr-assoc:4",
+      "s-pr-assoc:5",
+      "s-pr-assoc:6",
+      "s-pr-assoc:7",
+      "s-pr-assoc:8",
+      "s-pr-assoc:9",
+      "s-pr-assoc:10",
+      "s-pr-assoc:11",
+      "s-pr-assoc:12",
+      "s-pr-assoc:13",
+      "s-pr-assoc:14",
+      "s-pr-assoc:15"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 11: `map`, `set` and their `multi` and `unordered` versions, key requirements, inserting with `insert` and with `[]`, and finding keys."
+      },
+      {
+       "item": "s-pr-assoc:1"
+      },
+      {
+       "item": "s-pr-assoc:2"
+      },
+      {
+       "item": "s-pr-assoc:3"
+      },
+      {
+       "item": "s-pr-assoc:4"
+      },
+      {
+       "item": "s-pr-assoc:5"
+      },
+      {
+       "item": "s-pr-assoc:6"
+      },
+      {
+       "item": "s-pr-assoc:7"
+      },
+      {
+       "item": "s-pr-assoc:8"
+      },
+      {
+       "item": "s-pr-assoc:9"
+      },
+      {
+       "item": "s-pr-assoc:10"
+      },
+      {
+       "item": "s-pr-assoc:11"
+      },
+      {
+       "item": "s-pr-assoc:12"
+      },
+      {
+       "item": "s-pr-assoc:13"
+      },
+      {
+       "item": "s-pr-assoc:14"
+      },
+      {
+       "item": "s-pr-assoc:15"
+      }
+     ]
+    },
+    {
      "id": "s-cont-boss",
      "title": "Challenge: containers",
      "intro": [
@@ -7837,6 +8072,732 @@
    "explanation": "`std::sort` needs random-access iterators, which `std::list` does not have. Use the member function `list::sort()`."
   },
   {
+   "id": "s-pr-seq:1",
+   "type": "COMPILE",
+   "topic": "Practice: sequential containers",
+   "prompt": "Which line does **not** compile?",
+   "code": "std::list<int> l{1, 2};\nauto a = l.begin(), b = l.end();\nbool x = a != b;   // (1)\n++a;               // (2)\nint y = *a;        // (3)\nbool z = a < b;    // (4)",
+   "options": [
+    "(4)",
+    "(1)",
+    "(2)",
+    "(3)"
+   ],
+   "answer": 0,
+   "explanation": "A `list` iterator is bidirectional: it supports `==`, `!=`, `++` and `--`, but not `<`. Only random-access iterators (`vector`, `deque`, `array`) can be ordered. (C++ Primer, Ex. 9.6.)"
+  },
+  {
+   "id": "s-pr-seq:2",
+   "type": "OUTPUT",
+   "topic": "Practice: sequential containers",
+   "prompt": "What does this print?",
+   "code": "std::vector<int> v1(10), v2{10}, v3(10, 1), v4{10, 1};\nstd::cout << v1.size() << ' ' << v2.size() << ' '\n          << v3.size() << ' ' << v4.size();",
+   "options": [
+    "10 1 10 2",
+    "10 10 10 10",
+    "10 1 10 10",
+    "1 1 2 2"
+   ],
+   "answer": 0,
+   "explanation": "Parentheses pick a constructor: a count, or a count and a value. Braces make a list of the elements themselves when they can. (C++ Primer, Ex. 9.11.)"
+  },
+  {
+   "id": "s-pr-seq:3",
+   "type": "COMPILE",
+   "topic": "Practice: sequential containers",
+   "prompt": "What happens?",
+   "code": "std::list<int> li{1, 2};\nstd::vector<double> vd(li);",
+   "options": [
+    "It does not compile",
+    "It makes the vector {1.0, 2.0}",
+    "It makes an empty vector",
+    "It makes a vector of one element"
+   ],
+   "answer": 0,
+   "explanation": "Copying a whole container needs the same container and element type. To convert, pass an iterator range: `std::vector<double> vd(li.begin(), li.end());`. (C++ Primer, Ex. 9.13.)"
+  },
+  {
+   "id": "s-pr-seq:4",
+   "type": "OUTPUT",
+   "topic": "Practice: sequential containers",
+   "prompt": "What does this print?",
+   "code": "std::vector<int> a{1, 2, 3}, b{1, 5}, c{1, 2};\nstd::cout << (a < b) << (c < a) << (a == c);",
+   "options": [
+    "110",
+    "010",
+    "100",
+    "011"
+   ],
+   "answer": 0,
+   "explanation": "Containers compare element by element, like words in a dictionary: at the first difference the smaller element wins, and a prefix is less than the longer container. (C++ Primer, Ex. 9.15 and 9.17.)"
+  },
+  {
+   "id": "s-pr-seq:5",
+   "type": "OUTPUT",
+   "topic": "Practice: sequential containers",
+   "prompt": "What does this print?",
+   "code": "std::vector<int> v(25, 7);\nv.resize(100);\nstd::cout << v.size() << ' ' << v[99];\nv.resize(10);\nstd::cout << ' ' << v.size() << ' ' << v[9];",
+   "options": [
+    "100 0 10 7",
+    "100 7 10 7",
+    "100 0 25 7",
+    "25 0 10 7"
+   ],
+   "answer": 0,
+   "explanation": "Growing adds value-initialized elements (0 for `int`) at the back. Shrinking removes elements from the back, so the first ten 7s stay. (C++ Primer, Ex. 9.29.)"
+  },
+  {
+   "id": "s-pr-seq:6",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: sequential containers",
+   "prompt": "`v.resize(n)` with one argument works for any element type.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "The new elements are value-initialized, so the element type needs a default constructor. Otherwise use `resize(n, value)`. (C++ Primer, Ex. 9.30.)"
+  },
+  {
+   "id": "s-pr-seq:7",
+   "type": "OUTPUT",
+   "topic": "Practice: sequential containers",
+   "prompt": "What does this print?",
+   "code": "std::vector<int> v;\ntry {\n    v.at(0);\n} catch (const std::out_of_range&) {\n    std::cout << \"out_of_range\";\n}",
+   "options": [
+    "out_of_range",
+    "0",
+    "It prints nothing",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "`at` checks the index and throws `std::out_of_range`. `v[0]`, `v.front()` and `*v.begin()` on an empty vector would be undefined behavior. (C++ Primer, Ex. 9.24.)"
+  },
+  {
+   "id": "s-pr-seq:8",
+   "type": "OUTPUT",
+   "topic": "Practice: sequential containers",
+   "prompt": "What does this print?",
+   "code": "std::vector<int> v{1, 2, 3};\nv.erase(v.begin() + 1, v.begin() + 1);\nstd::cout << v.size();\nv.erase(v.end(), v.end());\nstd::cout << v.size();",
+   "options": [
+    "33",
+    "22",
+    "21",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "`erase(b, e)` removes `[b, e)`. When both iterators are equal the range is empty and nothing happens, even when both are `end()`. (C++ Primer, Ex. 9.25.)"
+  },
+  {
+   "id": "s-pr-seq:9",
+   "type": "OUTPUT",
+   "topic": "Practice: sequential containers",
+   "prompt": "What does this print?",
+   "code": "std::list<int> l{0, 1, 1, 2, 3, 5, 8};\nfor (auto it = l.begin(); it != l.end(); )\n    if (*it % 2) it = l.erase(it);\n    else ++it;\nfor (int x : l) std::cout << x;",
+   "options": [
+    "028",
+    "0128",
+    "1135",
+    "It crashes"
+   ],
+   "answer": 0,
+   "explanation": "`erase` returns the iterator after the removed element, so the loop only advances `it` itself when nothing was erased. (C++ Primer, Ex. 9.26.)"
+  },
+  {
+   "id": "s-pr-seq:10",
+   "type": "OUTPUT",
+   "topic": "Practice: sequential containers",
+   "prompt": "What does this print?",
+   "code": "std::forward_list<int> fl{1, 2, 3, 4, 5};\nauto prev = fl.before_begin(), cur = fl.begin();\nwhile (cur != fl.end())\n    if (*cur % 2) cur = fl.erase_after(prev);\n    else { prev = cur; ++cur; }\nfor (int x : fl) std::cout << x;",
+   "options": [
+    "24",
+    "135",
+    "2345",
+    "245"
+   ],
+   "answer": 0,
+   "explanation": "A singly linked list can only remove the element *after* a given one, so you keep the previous position. `before_begin()` lets you remove the first element too. (C++ Primer, Ex. 9.27.)"
+  },
+  {
+   "id": "s-pr-seq:11",
+   "type": "BUG",
+   "topic": "Practice: sequential containers",
+   "prompt": "What is wrong here?",
+   "code": "auto iter = vi.begin();\nwhile (iter != vi.end())\n    if (*iter % 2)\n        iter = vi.insert(iter, *iter);\n    ++iter;",
+   "options": [
+    "The loop never ends at the first odd value",
+    "`insert` returns the end iterator",
+    "Odd values are inserted after the original",
+    "Nothing; it duplicates every odd value"
+   ],
+   "answer": 0,
+   "explanation": "Only the `if` is in the loop body: `++iter` is outside it. At an odd value, `insert` returns the new copy, and the next turn finds the same odd value again, forever. (C++ Primer, Ex. 9.34.)"
+  },
+  {
+   "id": "s-pr-seq:12",
+   "type": "OUTPUT",
+   "topic": "Practice: sequential containers",
+   "prompt": "What does this print?",
+   "code": "std::vector<std::string> s;\ns.reserve(1024);\nfor (int i = 0; i < 256; ++i) s.push_back(\"w\");\ns.resize(s.size() + s.size() / 2);\nstd::cout << s.size() << ' ' << s.capacity();",
+   "options": [
+    "384 1024",
+    "384 384",
+    "256 1024",
+    "384 1536"
+   ],
+   "answer": 0,
+   "explanation": "`reserve` sets the capacity once; the vector reallocates only when its size goes past it. Here the size stays below 1024. (C++ Primer, Ex. 9.39 and 9.40.)"
+  },
+  {
+   "id": "s-pr-seq:13",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: sequential containers",
+   "prompt": "A vector's capacity can be smaller than its size.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "The capacity is how many elements fit before the vector must reallocate, so it is always at least the size. (C++ Primer, Ex. 9.36.)"
+  },
+  {
+   "id": "s-pr-seq:14",
+   "type": "OUTPUT",
+   "topic": "Practice: sequential containers",
+   "prompt": "What does this print?",
+   "code": "std::string s = \"ab2c3d7\";\nstd::string digits = \"0123456789\";\nstd::string::size_type pos = 0;\nwhile ((pos = s.find_first_of(digits, pos)) != std::string::npos) {\n    std::cout << pos;\n    ++pos;\n}",
+   "options": [
+    "246",
+    "237",
+    "135",
+    "2"
+   ],
+   "answer": 0,
+   "explanation": "`find_first_of` returns the index of the first character that is any of `digits`, starting at `pos`. Moving `pos` past each match finds them all. (C++ Primer, Ex. 9.47.)"
+  },
+  {
+   "id": "s-pr-seq:15",
+   "type": "OUTPUT",
+   "topic": "Practice: sequential containers",
+   "prompt": "What does this print?",
+   "code": "std::string numbers = \"0123456789\", name = \"r2d2\";\nstd::cout << (numbers.find(name) == std::string::npos);",
+   "options": [
+    "1",
+    "0",
+    "2",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`find` looks for the whole string `\"r2d2\"`, not for any of its characters; it is not in `numbers`. `find_first_of` would find the `2`. (C++ Primer, Ex. 9.48.)"
+  },
+  {
+   "id": "s-pr-seq:16",
+   "type": "OUTPUT",
+   "topic": "Practice: sequential containers",
+   "prompt": "What does this print?",
+   "code": "std::vector<std::string> v{\"1\", \"20\", \"300\"};\nint sum = 0;\nfor (const auto& s : v) sum += std::stoi(s);\nstd::cout << sum << ' ' << std::stod(\"2.5\") + 0.25;",
+   "options": [
+    "321 2.75",
+    "120300 2.75",
+    "321 2",
+    "6 2.75"
+   ],
+   "answer": 0,
+   "explanation": "`stoi` and `stod` read a number at the start of a string. (C++ Primer, Ex. 9.50.)"
+  },
+  {
+   "id": "s-pr-seq:17",
+   "type": "OUTPUT",
+   "topic": "Practice: sequential containers",
+   "prompt": "What does this print?",
+   "code": "std::stack<int> st;\nst.push(1);\nst.push(2);\nst.push(3);\nst.pop();\nstd::cout << st.top() << st.size();",
+   "options": [
+    "22",
+    "32",
+    "12",
+    "23"
+   ],
+   "answer": 0,
+   "explanation": "A `stack` is an adaptor over a `deque`: `push`, `pop` and `top` all work at the same end. `pop` removes the 3 and returns nothing. (C++ Primer, Ex. 9.52.)"
+  },
+  {
+   "id": "s-pr-algo:1",
+   "type": "BUG",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What is wrong here?",
+   "code": "std::vector<int> vec;\nvec.reserve(10);\nstd::fill_n(vec.begin(), 10, 0);",
+   "options": [
+    "`fill_n` writes past the end: the vector is empty",
+    "`fill_n` only works on a `std::list`",
+    "`reserve` has already set the ten elements to 0",
+    "`fill_n` takes the value before the count"
+   ],
+   "answer": 0,
+   "explanation": "Algorithms never change a container's size. After `reserve` the vector is still empty. Use `vec.resize(10)` or `std::fill_n(std::back_inserter(vec), 10, 0)`. (C++ Primer, Ex. 10.7.)"
+  },
+  {
+   "id": "s-pr-algo:2",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "std::vector<std::string> w{\"the\", \"red\", \"fox\", \"the\", \"red\"};\nstd::sort(w.begin(), w.end());\nauto e = std::unique(w.begin(), w.end());\nstd::cout << w.size() << ' ' << (e - w.begin());\nw.erase(e, w.end());\nfor (const auto& s : w) std::cout << ' ' << s;",
+   "options": [
+    "5 3 fox red the",
+    "3 3 fox red the",
+    "5 5 fox red the",
+    "5 3 the red fox"
+   ],
+   "answer": 0,
+   "explanation": "`unique` only moves the unique elements to the front and returns where they end; the size stays 5. `erase` is what shrinks the vector. (C++ Primer, Ex. 10.9.)"
+  },
+  {
+   "id": "s-pr-algo:3",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "std::vector<std::string> w{\"apple\", \"fig\", \"banana\", \"kiwi\", \"cherry\"};\nauto mid = std::stable_partition(w.begin(), w.end(),\n    [](const std::string& s) { return s.size() >= 5; });\nfor (auto it = w.begin(); it != mid; ++it) std::cout << *it << ' ';",
+   "options": [
+    "apple banana cherry",
+    "fig kiwi",
+    "apple fig banana",
+    "banana cherry apple"
+   ],
+   "answer": 0,
+   "explanation": "`stable_partition` moves the elements that satisfy the predicate to the front, keeps their order, and returns the end of that group. (C++ Primer, Ex. 10.13 and 10.19.)"
+  },
+  {
+   "id": "s-pr-algo:4",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "int n = 2;\nauto dec = [n]() mutable {\n    if (n) --n;\n    return n == 0;\n};\nstd::cout << dec() << dec() << dec() << n;",
+   "options": [
+    "0112",
+    "0110",
+    "0111",
+    "0102"
+   ],
+   "answer": 0,
+   "explanation": "`mutable` lets the lambda change its own copy of `n`, which persists between calls. The outer `n` is never touched. (C++ Primer, Ex. 10.21.)"
+  },
+  {
+   "id": "s-pr-algo:5",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "int x = 1;\nauto byValue = [x] { return x; };\nauto byRef = [&x] { return x; };\nx = 5;\nstd::cout << byValue() << byRef();",
+   "options": [
+    "15",
+    "55",
+    "11",
+    "51"
+   ],
+   "answer": 0,
+   "explanation": "A value capture copies `x` when the lambda is created. A reference capture reads `x` when the lambda is called. (C++ Primer, section 10.3.3.)"
+  },
+  {
+   "id": "s-pr-algo:6",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "std::vector<std::string> w{\"a\", \"abcdefg\", \"abcdef\", \"abcdefgh\"};\nstd::cout << std::count_if(w.begin(), w.end(),\n    [](const std::string& s) { return s.size() > 6; });",
+   "options": [
+    "2",
+    "3",
+    "1",
+    "4"
+   ],
+   "answer": 0,
+   "explanation": "`count_if` counts the elements for which the predicate is true: the words of 7 and 8 letters. (C++ Primer, Ex. 10.20.)"
+  },
+  {
+   "id": "s-pr-algo:7",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "bool check_size(const std::string& s, std::size_t sz) { return s.size() >= sz; }\n\nint main() {\n    auto atLeast3 = std::bind(check_size, std::placeholders::_1, 3);\n    std::cout << atLeast3(\"hi\") << atLeast3(\"hello\");\n}",
+   "options": [
+    "01",
+    "10",
+    "11",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`bind` fixes the second argument at 3; the placeholder `_1` passes the call's first argument through as `s`. (C++ Primer, Ex. 10.24.)"
+  },
+  {
+   "id": "s-pr-algo:8",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "int sub(int a, int b) { return a - b; }\n\nint main() {\n    using namespace std::placeholders;\n    auto g = std::bind(sub, _2, _1);\n    std::cout << g(10, 3);\n}",
+   "options": [
+    "-7",
+    "7",
+    "13",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "The placeholders say where each call argument goes: `g(10, 3)` calls `sub(3, 10)`. (C++ Primer, section 10.3.4.)"
+  },
+  {
+   "id": "s-pr-algo:9",
+   "type": "CONCEPT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "How many arguments does `std::bind` take?",
+   "options": [
+    "The callable, then one for each of its parameters",
+    "Always exactly two",
+    "Only the arguments to fix",
+    "One placeholder per parameter, nothing else"
+   ],
+   "answer": 0,
+   "explanation": "The first argument is the callable. After it comes one argument per parameter of the callable: a value to fix, or a placeholder. (C++ Primer, Ex. 10.23.)"
+  },
+  {
+   "id": "s-pr-algo:10",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "std::vector<int> v{1, 2, 3};\nstd::list<int> a, b, c;\nstd::copy(v.begin(), v.end(), std::inserter(a, a.begin()));\nstd::copy(v.begin(), v.end(), std::back_inserter(b));\nstd::copy(v.begin(), v.end(), std::front_inserter(c));\nfor (int x : a) std::cout << x;\nstd::cout << ' ';\nfor (int x : b) std::cout << x;\nstd::cout << ' ';\nfor (int x : c) std::cout << x;",
+   "options": [
+    "123 123 321",
+    "321 123 321",
+    "123 123 123",
+    "321 123 123"
+   ],
+   "answer": 0,
+   "explanation": "`front_inserter` puts each element in front of the previous one, which reverses them. `inserter` inserts before a fixed position that moves along, so order is kept. (C++ Primer, Ex. 10.28.)"
+  },
+  {
+   "id": "s-pr-algo:11",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "std::vector<int> v{1, 1, 2, 2, 2, 3, 1};\nstd::list<int> l;\nstd::unique_copy(v.begin(), v.end(), std::back_inserter(l));\nfor (int x : l) std::cout << x;",
+   "options": [
+    "1231",
+    "123",
+    "1123",
+    "11222 31"
+   ],
+   "answer": 0,
+   "explanation": "`unique_copy` drops only *adjacent* duplicates, so the last 1 stays. Sort first to remove every duplicate. (C++ Primer, Ex. 10.27.)"
+  },
+  {
+   "id": "s-pr-algo:12",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "std::istringstream in(\"3 1 2 1\");\nstd::istream_iterator<int> first(in), last;\nstd::vector<int> v(first, last);\nstd::sort(v.begin(), v.end());\nstd::unique_copy(v.begin(), v.end(), std::ostream_iterator<int>(std::cout, \" \"));",
+   "options": [
+    "1 2 3",
+    "1 1 2 3",
+    "3 1 2 1",
+    "3 2 1"
+   ],
+   "answer": 0,
+   "explanation": "A default-constructed `istream_iterator` is the end of the stream. An `ostream_iterator` writes each value it is given, followed by its separator. (C++ Primer, Ex. 10.30 and 10.31.)"
+  },
+  {
+   "id": "s-pr-algo:13",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "std::string line = \"first,middle,last\";\nauto rc = std::find(line.crbegin(), line.crend(), ',');\nstd::cout << std::string(line.crbegin(), rc) << ' '\n          << std::string(rc.base(), line.cend());",
+   "options": [
+    "tsal last",
+    "last last",
+    "tsal tsal",
+    "last tsal"
+   ],
+   "answer": 0,
+   "explanation": "A reverse range reads the characters backward. `base()` turns a reverse iterator into the ordinary iterator just after the same element. (C++ Primer, Ex. 10.34 to 10.36.)"
+  },
+  {
+   "id": "s-pr-algo:14",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "std::vector<int> v{0, 1, 2, 3, 4, 5, 6, 7, 8, 9};\nstd::list<int> l(v.rbegin() + 2, v.rbegin() + 7);\nfor (int x : l) std::cout << x;",
+   "options": [
+    "76543",
+    "34567",
+    "65432",
+    "765432"
+   ],
+   "answer": 0,
+   "explanation": "`v.rbegin()` refers to 9, so `rbegin() + 2` refers to 7. The range stops before `rbegin() + 7`, which refers to 2. (C++ Primer, Ex. 10.37.)"
+  },
+  {
+   "id": "s-pr-algo:15",
+   "type": "CONCEPT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "`std::sort` does not compile on a `std::list`. Why?",
+   "options": [
+    "`sort` needs random access; `list` is bidirectional",
+    "`list` elements have no `<` operator to compare with",
+    "`sort` only accepts built-in arrays, not containers",
+    "`list` iterators are only input iterators"
+   ],
+   "answer": 0,
+   "explanation": "`sort` jumps around the range, which needs random-access iterators. `list` provides its own `sort` member instead. (C++ Primer, Ex. 10.39 and 10.40.)"
+  },
+  {
+   "id": "s-pr-algo:16",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "std::list<int> l{3, 1, 2, 1};\nl.sort();\nl.unique();\nl.remove(2);\nfor (int x : l) std::cout << x;\nstd::cout << ' ' << l.size();",
+   "options": [
+    "13 2",
+    "13 4",
+    "1123 4",
+    "13 3"
+   ],
+   "answer": 0,
+   "explanation": "Unlike the generic algorithms, the `list` members `unique` and `remove` really erase elements, so the size changes. (C++ Primer, Ex. 10.42.)"
+  },
+  {
+   "id": "s-pr-algo:17",
+   "type": "OUTPUT",
+   "topic": "Practice: generic algorithms and lambdas",
+   "prompt": "What does this print?",
+   "code": "std::vector<int> v{1, 2, 1, 3}, out;\nstd::replace_copy(v.begin(), v.end(), std::back_inserter(out), 1, 9);\nfor (int x : v) std::cout << x;\nstd::cout << ' ';\nfor (int x : out) std::cout << x;",
+   "options": [
+    "1213 9293",
+    "9293 9293",
+    "1213 1213",
+    "9293 1213"
+   ],
+   "answer": 0,
+   "explanation": "The `_copy` versions write their result to a destination and leave the input as it was. (C++ Primer, Ex. 10.41.)"
+  },
+  {
+   "id": "s-pr-assoc:1",
+   "type": "OUTPUT",
+   "topic": "Practice: associative containers",
+   "prompt": "What does this print?",
+   "code": "std::map<std::string, std::size_t> wc;\nfor (std::string w : {\"b\", \"a\", \"b\"}) ++wc[w];\nfor (const auto& [k, v] : wc) std::cout << k << v;",
+   "options": [
+    "a1b2",
+    "b2a1",
+    "b1a1b2",
+    "a1b1"
+   ],
+   "answer": 0,
+   "explanation": "`wc[w]` adds the key with the count 0 the first time, then `++` counts it. A `map` keeps its keys sorted. (C++ Primer, Ex. 11.3.)"
+  },
+  {
+   "id": "s-pr-assoc:2",
+   "type": "COMPILE",
+   "topic": "Practice: associative containers",
+   "prompt": "Which line does **not** compile?",
+   "code": "std::vector<int> v{1};\nstd::list<int> l{1};\nstd::map<std::vector<int>::iterator, int> m1;\nstd::map<std::list<int>::iterator, int> m2;\nm1[v.begin()] = 1;             // (1)\nstd::cout << m1.size();        // (2)\nm2[l.begin()] = 1;             // (3)\nstd::cout << m2.size();        // (4)",
+   "options": [
+    "(3)",
+    "(1)",
+    "(2)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "A `map` key needs `<`. `vector` iterators have it; `list` iterators do not, so the first use that compares keys fails. (C++ Primer, Ex. 11.10.)"
+  },
+  {
+   "id": "s-pr-assoc:3",
+   "type": "OUTPUT",
+   "topic": "Practice: associative containers",
+   "prompt": "What does this print?",
+   "code": "using M = std::map<int, std::vector<int>>;\nstd::cout << std::is_same_v<M::key_type, int>\n          << std::is_same_v<M::mapped_type, std::vector<int>>\n          << std::is_same_v<M::value_type, std::pair<int, std::vector<int>>>;",
+   "options": [
+    "110",
+    "111",
+    "100",
+    "010"
+   ],
+   "answer": 0,
+   "explanation": "A map element is a `pair<const int, std::vector<int>>`: the key is `const` so it cannot be changed in place. (C++ Primer, Ex. 11.15.)"
+  },
+  {
+   "id": "s-pr-assoc:4",
+   "type": "COMPILE",
+   "topic": "Practice: associative containers",
+   "prompt": "Which line does **not** compile?",
+   "code": "std::map<int, int> m{{1, 2}};\nauto it = m.begin();\nit->second = 5;        // (1)\nint k = it->first;     // (2)\nit->first = 3;         // (3)\nstd::cout << k;        // (4)",
+   "options": [
+    "(3)",
+    "(1)",
+    "(2)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "Through a map iterator you may change the value, never the key: that would break the order. Erase and insert again instead. (C++ Primer, Ex. 11.16.)"
+  },
+  {
+   "id": "s-pr-assoc:5",
+   "type": "COMPILE",
+   "topic": "Practice: associative containers",
+   "prompt": "Which line does **not** compile?",
+   "code": "std::multiset<std::string> c;\nstd::vector<std::string> v{\"a\"};\nstd::copy(v.begin(), v.end(), std::inserter(c, c.end()));     // (1)\nstd::copy(v.begin(), v.end(), std::back_inserter(c));         // (2)\nstd::copy(c.begin(), c.end(), std::inserter(v, v.end()));     // (3)\nstd::copy(c.begin(), c.end(), std::back_inserter(v));         // (4)",
+   "options": [
+    "(2)",
+    "(1)",
+    "(3)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "`back_inserter` calls `push_back`, which a `multiset` does not have: it decides where elements go. `inserter` works, since it calls `insert`. (C++ Primer, Ex. 11.17.)"
+  },
+  {
+   "id": "s-pr-assoc:6",
+   "type": "OUTPUT",
+   "topic": "Practice: associative containers",
+   "prompt": "What does this print?",
+   "code": "std::map<std::string, std::size_t> wc;\nfor (std::string w : {\"x\", \"y\", \"x\"})\n    ++wc.insert({w, 0}).first->second;\nstd::cout << wc[\"x\"] << wc[\"y\"];",
+   "options": [
+    "21",
+    "11",
+    "10",
+    "20"
+   ],
+   "answer": 0,
+   "explanation": "`insert` returns a pair: an iterator to the element with that key (new or already there) and a `bool`. The loop increments that element's count either way. (C++ Primer, Ex. 11.21.)"
+  },
+  {
+   "id": "s-pr-assoc:7",
+   "type": "OUTPUT",
+   "topic": "Practice: associative containers",
+   "prompt": "What does this print?",
+   "code": "std::map<int, int> m;\nm[0] = 1;\nstd::cout << m.size() << m[0];",
+   "options": [
+    "11",
+    "01",
+    "10",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "Subscripting a `map` with a missing key adds that key. For an empty `vector`, `v[0] = 1` would be undefined behavior: it does not add anything. (C++ Primer, Ex. 11.24 and 11.25.)"
+  },
+  {
+   "id": "s-pr-assoc:8",
+   "type": "OUTPUT",
+   "topic": "Practice: associative containers",
+   "prompt": "What does this print?",
+   "code": "std::multimap<std::string, int> m{{\"a\", 1}, {\"c\", 2}, {\"c\", 3}};\nauto lo = m.lower_bound(\"b\"), hi = m.upper_bound(\"b\");\nstd::cout << (lo == hi) << lo->first;",
+   "options": [
+    "1c",
+    "0c",
+    "1a",
+    "Undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "For a missing key, both return the place where it would go: the first element with a greater key. They are equal, which means an empty range. (C++ Primer, Ex. 11.29.)"
+  },
+  {
+   "id": "s-pr-assoc:9",
+   "type": "OUTPUT",
+   "topic": "Practice: associative containers",
+   "prompt": "What does this print?",
+   "code": "std::multimap<std::string, std::string> books{{\"Ann\", \"X\"}, {\"Bob\", \"Y\"}, {\"Ann\", \"Z\"}};\nauto [b, e] = books.equal_range(\"Ann\");\nfor (; b != e; ++b) std::cout << b->second;\nstd::cout << ' ' << books.erase(\"Ann\") << books.size();",
+   "options": [
+    "XZ 21",
+    "X 12",
+    "XZ 12",
+    "ZX 21"
+   ],
+   "answer": 0,
+   "explanation": "Elements with the same key sit next to each other, in insertion order. `erase(key)` removes them all and returns how many. (C++ Primer, Ex. 11.31.)"
+  },
+  {
+   "id": "s-pr-assoc:10",
+   "type": "OUTPUT",
+   "topic": "Practice: associative containers",
+   "prompt": "What does this print?",
+   "code": "std::map<std::string, std::string> rules{{\"u\", \"you\"}};\nstd::cout << rules[\"k\"].size() << rules.size();",
+   "options": [
+    "02",
+    "01",
+    "11",
+    "It throws"
+   ],
+   "answer": 0,
+   "explanation": "Looking a word up with `[]` adds it with an empty value when it is missing. To only look, use `find`, `count` or `contains`. (C++ Primer, Ex. 11.34.)"
+  },
+  {
+   "id": "s-pr-assoc:11",
+   "type": "OUTPUT",
+   "topic": "Practice: associative containers",
+   "prompt": "What does this print?",
+   "code": "std::map<std::string, std::string> m;\nm[\"k\"] = \"a\";\nm[\"k\"] = \"b\";\nm.insert({\"k\", \"c\"});\nstd::cout << m[\"k\"];",
+   "options": [
+    "b",
+    "c",
+    "a",
+    "abc"
+   ],
+   "answer": 0,
+   "explanation": "Assigning through `[]` replaces the value, so the last assignment wins. `insert` does nothing when the key is already there. (C++ Primer, Ex. 11.35.)"
+  },
+  {
+   "id": "s-pr-assoc:12",
+   "type": "OUTPUT",
+   "topic": "Practice: associative containers",
+   "prompt": "What does this print?",
+   "code": "auto shorter = [](const std::string& a, const std::string& b) { return a.size() < b.size(); };\nstd::set<std::string, decltype(shorter)> s(shorter);\ns.insert(\"bb\");\ns.insert(\"a\");\ns.insert(\"cc\");\nfor (const auto& x : s) std::cout << x << ' ';",
+   "options": [
+    "a bb",
+    "a bb cc",
+    "bb a cc",
+    "a cc"
+   ],
+   "answer": 0,
+   "explanation": "The set uses the comparison to decide equality too: two keys are equivalent when neither is less than the other. `\"cc\"` has the same length as `\"bb\"`, so it is not inserted. (C++ Primer, section 11.2.2.)"
+  },
+  {
+   "id": "s-pr-assoc:13",
+   "type": "OUTPUT",
+   "topic": "Practice: associative containers",
+   "prompt": "What does this print?",
+   "code": "std::vector<std::pair<std::string, int>> v;\nv.push_back({\"a\", 1});\nv.push_back(std::make_pair(\"b\", 2));\nv.emplace_back(\"c\", 3);\nstd::cout << v.size() << v[2].first;",
+   "options": [
+    "3c",
+    "2c",
+    "3a",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "A pair can be built with braces, with `make_pair`, or in place with `emplace_back`, which passes its arguments to the pair's constructor. (C++ Primer, Ex. 11.12 and 11.13.)"
+  },
+  {
+   "id": "s-pr-assoc:14",
+   "type": "COMPILE",
+   "topic": "Practice: associative containers",
+   "prompt": "What happens?",
+   "code": "struct Pt {\n    int x, y;\n    bool operator==(const Pt&) const = default;\n};\n\nint main() {\n    std::unordered_set<Pt> s;\n    s.insert({1, 2});\n}",
+   "options": [
+    "It does not compile",
+    "It inserts one element",
+    "It compiles and hashes with `==`",
+    "It is undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "An unordered container needs a hash for its key as well as `==`. There is no `std::hash<Pt>`: write one and pass it as the second template argument. (C++ Primer, section 11.4.)"
+  },
+  {
+   "id": "s-pr-assoc:15",
+   "type": "CONCEPT",
+   "topic": "Practice: associative containers",
+   "prompt": "What do you gain with an `unordered_map` instead of a `map`?",
+   "options": [
+    "Lookups in constant time on average",
+    "Keys kept in sorted order",
+    "Keys that need no `==`",
+    "Iterators that never get invalidated"
+   ],
+   "answer": 0,
+   "explanation": "Hashing makes finding a key average constant time. A `map` keeps keys sorted and needs only `<`, with logarithmic lookups. (C++ Primer, Ex. 11.37.)"
+  },
+  {
    "id": "s-tmpl:2",
    "type": "OUTPUT",
    "topic": "Function and class templates",
@@ -8811,10 +9772,10 @@
    "prompt": "What is wrong here?",
    "code": "struct Foo {\n    Foo sorted() &&;\n    Foo sorted() const & {\n        Foo ret(*this);\n        return ret.sorted();\n    }\n};",
    "options": [
-    "`ret` is an lvalue, so it calls the `&` version again, forever",
-    "`ret` is copied twice",
-    "It does not sort the copy, only the original",
-    "`*this` cannot be copied in a `const` member"
+    "It calls itself forever: `ret` is an lvalue",
+    "`ret` is copied twice before it is returned",
+    "It sorts the original object, not the copy",
+    "`*this` cannot be copied inside a `const` member"
    ],
    "answer": 0,
    "explanation": "A named local is an lvalue, so `ret.sorted()` picks the `const &` overload: the function calls itself until the stack overflows. `Foo(*this).sorted()` or `std::move(ret).sorted()` calls the `&&` version. (C++ Primer, Ex. 13.56.)"
@@ -8867,10 +9828,10 @@
    "topic": "Practice: rvalue references and moves",
    "prompt": "When does the compiler write a move constructor for a class?",
    "options": [
-    "When it declares no copy operations or destructor",
-    "Whenever it has a copy constructor",
-    "Only when it has a pointer member",
-    "Only for classes marked `final`"
+    "When it declares no copy members or destructor",
+    "Whenever the class has a user-written copy constructor",
+    "Only when the class has a pointer data member",
+    "Only for classes that are marked `final`"
    ],
    "answer": 0,
    "explanation": "It is synthesized only if the class declares no copy constructor, copy assignment or destructor, and every member can be moved. Otherwise moves fall back to copies. (C++ Primer, section 13.6.2.)"
