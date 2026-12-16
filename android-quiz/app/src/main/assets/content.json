@@ -4141,6 +4141,128 @@
        "item": "m-shared:9"
       }
      ]
+    },
+    {
+     "id": "m-pr-shared",
+     "title": "Practice: shared_ptr and new",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "m-pr-shared:1",
+      "m-pr-shared:2",
+      "m-pr-shared:3",
+      "m-pr-shared:4",
+      "m-pr-shared:5",
+      "m-pr-shared:6",
+      "m-pr-shared:7",
+      "m-pr-shared:8",
+      "m-pr-shared:9",
+      "m-pr-shared:10",
+      "m-pr-shared:11"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 12, sections 12.1.1 to 12.1.4: sharing data through `shared_ptr`, managing memory with `new` and `delete`, mixing the two, custom deleters, and what happens when an exception is thrown. The questions are new; each one names the exercise it practises."
+      },
+      {
+       "item": "m-pr-shared:1"
+      },
+      {
+       "item": "m-pr-shared:2"
+      },
+      {
+       "item": "m-pr-shared:3"
+      },
+      {
+       "item": "m-pr-shared:4"
+      },
+      {
+       "item": "m-pr-shared:5"
+      },
+      {
+       "item": "m-pr-shared:6"
+      },
+      {
+       "item": "m-pr-shared:7"
+      },
+      {
+       "item": "m-pr-shared:8"
+      },
+      {
+       "item": "m-pr-shared:9"
+      },
+      {
+       "item": "m-pr-shared:10"
+      },
+      {
+       "item": "m-pr-shared:11"
+      }
+     ]
+    },
+    {
+     "id": "m-pr-unique",
+     "title": "Practice: unique_ptr, weak_ptr and arrays",
+     "intro": [],
+     "cards": [],
+     "items": [
+      "m-pr-unique:1",
+      "m-pr-unique:2",
+      "m-pr-unique:3",
+      "m-pr-unique:4",
+      "m-pr-unique:5",
+      "m-pr-unique:6",
+      "m-pr-unique:7",
+      "m-pr-unique:8",
+      "m-pr-unique:9",
+      "m-pr-unique:10",
+      "m-pr-unique:11",
+      "m-pr-unique:12",
+      "m-pr-unique:13"
+     ],
+     "steps": [
+      {
+       "info": "Practice for **C++ Primer**, chapter 12, sections 12.1.5 to 12.2: `unique_ptr` and its `release` and `reset`, `weak_ptr`, dynamic arrays, and `allocator`, which separates getting memory from building objects in it."
+      },
+      {
+       "item": "m-pr-unique:1"
+      },
+      {
+       "item": "m-pr-unique:2"
+      },
+      {
+       "item": "m-pr-unique:3"
+      },
+      {
+       "item": "m-pr-unique:4"
+      },
+      {
+       "item": "m-pr-unique:5"
+      },
+      {
+       "item": "m-pr-unique:6"
+      },
+      {
+       "item": "m-pr-unique:7"
+      },
+      {
+       "item": "m-pr-unique:8"
+      },
+      {
+       "item": "m-pr-unique:9"
+      },
+      {
+       "item": "m-pr-unique:10"
+      },
+      {
+       "item": "m-pr-unique:11"
+      },
+      {
+       "item": "m-pr-unique:12"
+      },
+      {
+       "item": "m-pr-unique:13"
+      }
+     ]
     }
    ]
   },
@@ -10096,6 +10218,360 @@
    ],
    "answer": 0,
    "explanation": "The reference count is atomic. Reads and writes of the pointed-to object still need their own synchronization."
+  },
+  {
+   "id": "m-pr-shared:1",
+   "type": "OUTPUT",
+   "topic": "Practice: shared_ptr and new",
+   "prompt": "What does this print?",
+   "code": "struct Blob {\n    std::shared_ptr<std::vector<std::string>> data =\n        std::make_shared<std::vector<std::string>>();\n};\n\nint main() {\n    Blob b1;\n    {\n        Blob b2;\n        b2.data->push_back(\"a\");\n        b1 = b2;\n        b2.data->push_back(\"b\");\n    }\n    std::cout << b1.data->size() << b1.data.use_count();\n}",
+   "options": [
+    "21",
+    "11",
+    "22",
+    "01"
+   ],
+   "answer": 0,
+   "explanation": "Copying a `Blob` copies the `shared_ptr`, so `b1` and `b2` share one vector and both pushes land in it. When `b2` goes away, `b1` is its only owner. (C++ Primer, Ex. 12.1.)"
+  },
+  {
+   "id": "m-pr-shared:2",
+   "type": "BUG",
+   "topic": "Practice: shared_ptr and new",
+   "prompt": "What is wrong here?",
+   "code": "bool b() {\n    int* p = new int;\n    // ...\n    return p;\n}",
+   "options": [
+    "It leaks: nothing ever deletes the int",
+    "A pointer cannot be converted to `bool`",
+    "It returns `false` when `new` succeeds",
+    "The new int is deleted twice"
+   ],
+   "answer": 0,
+   "explanation": "The pointer converts to `true`, and once `b` returns nobody holds the address any more, so the int can never be freed. (C++ Primer, Ex. 12.8.)"
+  },
+  {
+   "id": "m-pr-shared:3",
+   "type": "OUTPUT",
+   "topic": "Practice: shared_ptr and new",
+   "prompt": "What does this print?",
+   "code": "struct T { int n; T(int x) : n(x) {} ~T() { std::cout << '~' << n << ' '; } };\n\nint main() {\n    auto q = std::make_shared<T>(1), r = std::make_shared<T>(2);\n    r = q;\n    std::cout << q.use_count() << ' ';\n}",
+   "options": [
+    "~2 2 ~1",
+    "2 ~1 ~2",
+    "~2 2 ~1 ~1",
+    "1 ~1 ~2"
+   ],
+   "answer": 0,
+   "explanation": "Assigning to `r` drops its old object, whose count reaches 0, so `T(2)` is freed at once. With plain pointers, `r = q` would leak it. (C++ Primer, Ex. 12.9.)"
+  },
+  {
+   "id": "m-pr-shared:4",
+   "type": "OUTPUT",
+   "topic": "Practice: shared_ptr and new",
+   "prompt": "What does this print?",
+   "code": "void process(std::shared_ptr<int> ptr) { std::cout << ptr.use_count(); }\n\nint main() {\n    std::shared_ptr<int> p(new int(42));\n    process(std::shared_ptr<int>(p));\n    std::cout << p.use_count() << *p;\n}",
+   "options": [
+    "2142",
+    "1142",
+    "2242",
+    "21 then undefined behavior"
+   ],
+   "answer": 0,
+   "explanation": "`std::shared_ptr<int>(p)` copies `p`, so the parameter shares ownership: the count is 2 inside `process` and back to 1 after it. (C++ Primer, Ex. 12.10.)"
+  },
+  {
+   "id": "m-pr-shared:5",
+   "type": "BUG",
+   "topic": "Practice: shared_ptr and new",
+   "prompt": "What is wrong here?",
+   "code": "void process(std::shared_ptr<int> ptr) {}\n\nint main() {\n    std::shared_ptr<int> p(new int(42));\n    process(std::shared_ptr<int>(p.get()));\n    std::cout << *p;\n}",
+   "options": [
+    "The int is freed twice, and `p` dangles",
+    "`get` cannot be called on a `shared_ptr`",
+    "It leaks the int when `process` returns",
+    "Nothing: `get` copies the `shared_ptr`"
+   ],
+   "answer": 0,
+   "explanation": "A `shared_ptr` made from `p.get()` starts a second, independent count of 1. It deletes the int when `process` returns, so `p` dangles. (C++ Primer, Ex. 12.11.)"
+  },
+  {
+   "id": "m-pr-shared:6",
+   "type": "COMPILE",
+   "topic": "Practice: shared_ptr and new",
+   "prompt": "Which line does **not** compile?",
+   "code": "void process(std::shared_ptr<int> ptr) {}\n\nint main() {\n    auto sp = std::make_shared<int>();\n    process(sp);                              // (1)\n    process(new int());                       // (2)\n    process(std::shared_ptr<int>(new int())); // (3)\n    process(std::make_shared<int>(3));        // (4)\n}",
+   "options": [
+    "(2)",
+    "(1)",
+    "(3)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "The `shared_ptr` constructor taking a plain pointer is `explicit`, so a pointer never turns into a `shared_ptr` by itself. (C++ Primer, Ex. 12.12.)"
+  },
+  {
+   "id": "m-pr-shared:7",
+   "type": "BUG",
+   "topic": "Practice: shared_ptr and new",
+   "prompt": "What is wrong here?",
+   "code": "auto sp = std::make_shared<int>();\nauto p = sp.get();\ndelete p;",
+   "options": [
+    "`sp` deletes the int a second time",
+    "`get` returns a copy of the int, not its address",
+    "`delete` cannot be used on an `int*`",
+    "It leaks the int that `sp` owns"
+   ],
+   "answer": 0,
+   "explanation": "`sp` still owns the int and will delete it when it goes away, so it is deleted twice: undefined behavior. Never `delete` what `get` returns. (C++ Primer, Ex. 12.13.)"
+  },
+  {
+   "id": "m-pr-shared:8",
+   "type": "OUTPUT",
+   "topic": "Practice: shared_ptr and new",
+   "prompt": "What does this print?",
+   "code": "struct Conn { int id; };\n\nint main() {\n    Conn c{7};\n    {\n        std::shared_ptr<Conn> p(&c, [](Conn* x) {\n            std::cout << \"close\" << x->id << ' ';\n        });\n        std::cout << \"use \";\n    }\n    std::cout << \"done\";\n}",
+   "options": [
+    "use close7 done",
+    "use done close7",
+    "use done",
+    "close7 use done"
+   ],
+   "answer": 0,
+   "explanation": "A deleter replaces `delete`: when the last owner goes away, the `shared_ptr` calls it instead. That makes it work for things that were not made with `new`, like a connection. (C++ Primer, Ex. 12.14 and 12.15.)"
+  },
+  {
+   "id": "m-pr-shared:9",
+   "type": "OUTPUT",
+   "topic": "Practice: shared_ptr and new",
+   "prompt": "What does this print?",
+   "code": "struct T { ~T() { std::cout << \"freed \"; } };\n\nvoid f() {\n    auto p = std::make_unique<T>();\n    throw 1;\n}\n\nint main() {\n    try { f(); }\n    catch (int) { std::cout << \"caught\"; }\n}",
+   "options": [
+    "freed caught",
+    "caught freed",
+    "caught",
+    "freed"
+   ],
+   "answer": 0,
+   "explanation": "While the exception leaves `f`, local objects are destroyed, so the smart pointer frees the `T` before the handler runs. (C++ Primer, section 12.1.4.)"
+  },
+  {
+   "id": "m-pr-shared:10",
+   "type": "OUTPUT",
+   "topic": "Practice: shared_ptr and new",
+   "prompt": "And with a plain pointer?",
+   "code": "struct T { ~T() { std::cout << \"freed \"; } };\n\nvoid f() {\n    T* p = new T;\n    throw 1;\n    delete p;\n}\n\nint main() {\n    try { f(); }\n    catch (int) { std::cout << \"caught\"; }\n}",
+   "options": [
+    "caught",
+    "freed caught",
+    "caught freed",
+    "freed"
+   ],
+   "answer": 0,
+   "explanation": "The `delete` is never reached, and destroying a plain pointer does nothing to what it points to: the `T` leaks. (C++ Primer, section 12.1.4.)"
+  },
+  {
+   "id": "m-pr-shared:11",
+   "type": "OUTPUT",
+   "topic": "Practice: shared_ptr and new",
+   "prompt": "What does this print?",
+   "code": "std::shared_ptr<int> s = std::make_unique<int>(2);\nstd::cout << *s << s.use_count();",
+   "options": [
+    "21",
+    "20",
+    "22",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "A `unique_ptr` rvalue can be moved into a `shared_ptr`, which takes over the ownership. The other way is not possible. (C++ Primer, section 12.1.5.)"
+  },
+  {
+   "id": "m-pr-unique:1",
+   "type": "COMPILE",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "Which line does **not** compile?",
+   "code": "int ix = 1024;\nusing IntP = std::unique_ptr<int>;\nIntP p0(ix);                        // (1)\nIntP p1(new int(2048));             // (2)\nIntP p2 = std::make_unique<int>(1); // (3)\nIntP p3(p2.release());              // (4)",
+   "options": [
+    "(1)",
+    "(2)",
+    "(3)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "A `unique_ptr` is built from a pointer, never from a value. Line (4) is fine: `release` gives up `p2`'s ownership, and `p3` takes it. (C++ Primer, Ex. 12.17.)"
+  },
+  {
+   "id": "m-pr-unique:2",
+   "type": "CONCEPT",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "Which of these compiles but goes wrong at run time?",
+   "options": [
+    "`std::unique_ptr<int> p(&ix);` (`ix` is a local)",
+    "`std::unique_ptr<int> p(new int(1));`",
+    "`auto p = std::make_unique<int>(1);`",
+    "`std::unique_ptr<int> p(nullptr);`"
+   ],
+   "answer": 0,
+   "explanation": "`p` will `delete` the address of a local variable, which was never allocated with `new`: undefined behavior. (C++ Primer, Ex. 12.17.)"
+  },
+  {
+   "id": "m-pr-unique:3",
+   "type": "CONCEPT",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "Why does `shared_ptr` have no `release` member?",
+   "options": [
+    "Other `shared_ptr`s may still own the object",
+    "A `shared_ptr` cannot give up ownership in any way",
+    "`reset` would then have nothing to do",
+    "It does, under the name `get`"
+   ],
+   "answer": 0,
+   "explanation": "`unique_ptr::release` works because one owner gives up the object. With shared ownership, one owner cannot hand the object out while the others still count on it. (C++ Primer, Ex. 12.18.)"
+  },
+  {
+   "id": "m-pr-unique:4",
+   "type": "OUTPUT",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "What does this print?",
+   "code": "auto p = std::make_unique<int>(5);\nint* raw = p.release();\nstd::cout << (p == nullptr) << *raw;\ndelete raw;",
+   "options": [
+    "15",
+    "05",
+    "1 then undefined behavior",
+    "It does not compile"
+   ],
+   "answer": 0,
+   "explanation": "`release` makes `p` null and returns the pointer without freeing it: now the caller must `delete` it. (C++ Primer, section 12.1.5.)"
+  },
+  {
+   "id": "m-pr-unique:5",
+   "type": "OUTPUT",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "What does this print?",
+   "code": "struct T { int n; T(int x) : n(x) {} ~T() { std::cout << '~' << n << ' '; } };\n\nint main() {\n    std::unique_ptr<T> p(new T(1));\n    p.reset(new T(2));\n    std::cout << \"| \";\n}",
+   "options": [
+    "~1 | ~2",
+    "| ~1 ~2",
+    "~1 ~2 |",
+    "| ~2 ~1"
+   ],
+   "answer": 0,
+   "explanation": "`reset` frees the object `p` owned and takes the new one. The second `T` is freed when `p` is destroyed at the end of `main`. (C++ Primer, section 12.1.5.)"
+  },
+  {
+   "id": "m-pr-unique:6",
+   "type": "OUTPUT",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "What does this print?",
+   "code": "std::weak_ptr<int> w;\n{\n    auto sp = std::make_shared<int>(3);\n    w = sp;\n    if (auto p = w.lock()) std::cout << *p << sp.use_count();\n}\nstd::cout << w.expired() << (w.lock() == nullptr);",
+   "options": [
+    "3211",
+    "3111",
+    "3200",
+    "3210"
+   ],
+   "answer": 0,
+   "explanation": "A `weak_ptr` does not count as an owner, but `lock` gives you a `shared_ptr` that does, for as long as you hold it. Once the last owner is gone, `lock` returns null. (C++ Primer, Ex. 12.19 and 12.20.)"
+  },
+  {
+   "id": "m-pr-unique:7",
+   "type": "TRUE_FALSE",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "`int* pa = new int[10];` is freed with `delete pa;`.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explanation": "An array made with `new[]` must be freed with `delete[] pa;`. Plain `delete` on it is undefined behavior. (C++ Primer, Ex. 12.25.)"
+  },
+  {
+   "id": "m-pr-unique:8",
+   "type": "OUTPUT",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "What does this print?",
+   "code": "int* a = new int[3]{1, 2};\nint* b = new int[3]();\nstd::cout << a[0] << a[1] << a[2] << ' ' << b[0] + b[1] + b[2];\ndelete[] a;\ndelete[] b;",
+   "options": [
+    "120 0",
+    "12 then garbage 0",
+    "122 0",
+    "120 3"
+   ],
+   "answer": 0,
+   "explanation": "Elements with no initializer in the braces are value-initialized, and so are all of them with `()`: 0 for `int`. (C++ Primer, section 12.2.1.)"
+  },
+  {
+   "id": "m-pr-unique:9",
+   "type": "COMPILE",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "Which line does **not** compile?",
+   "code": "std::unique_ptr<int[]> up(new int[3]);\nup[0] = 1;          // (1)\nint a = up[0];      // (2)\nint b = *up;        // (3)\nup.reset();         // (4)",
+   "options": [
+    "(3)",
+    "(1)",
+    "(2)",
+    "(4)"
+   ],
+   "answer": 0,
+   "explanation": "`unique_ptr<int[]>` points to an array: it gives you `[]` and uses `delete[]`, but has no `*` or `->`. (C++ Primer, section 12.2.1.)"
+  },
+  {
+   "id": "m-pr-unique:10",
+   "type": "OUTPUT",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "What does this print?",
+   "code": "const char *a = \"hello \", *b = \"world\";\nchar* r = new char[std::strlen(a) + std::strlen(b) + 1];\nstd::strcpy(r, a);\nstd::strcat(r, b);\nstd::cout << r << ' ' << std::strlen(r);\ndelete[] r;",
+   "options": [
+    "hello world 11",
+    "hello world 12",
+    "hello 6",
+    "hello world 10"
+   ],
+   "answer": 0,
+   "explanation": "The array needs one more `char` than the letters, for the terminating `'\\0'`, which `strlen` does not count. (C++ Primer, Ex. 12.23.)"
+  },
+  {
+   "id": "m-pr-unique:11",
+   "type": "OUTPUT",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "What does this print?",
+   "code": "std::allocator<std::string> alloc;\nstd::string* p = alloc.allocate(3);\nstd::construct_at(p, \"a\");\nstd::construct_at(p + 1, 3, 'b');\nstd::cout << p[0] << p[1];\nstd::destroy_at(p + 1);\nstd::destroy_at(p);\nalloc.deallocate(p, 3);",
+   "options": [
+    "abbb",
+    "a3b",
+    "ab",
+    "abbbb"
+   ],
+   "answer": 0,
+   "explanation": "`allocate` only gets raw memory for three strings; `construct_at` builds each one there with constructor arguments, and `destroy_at` must run before `deallocate`. Primer uses `alloc.construct`, which C++20 removed. (C++ Primer, Ex. 12.26.)"
+  },
+  {
+   "id": "m-pr-unique:12",
+   "type": "OUTPUT",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "What does this print?",
+   "code": "std::vector<int> v{1, 2};\nstd::allocator<int> a;\nint* p = a.allocate(4);\nint* q = std::uninitialized_copy(v.begin(), v.end(), p);\nstd::uninitialized_fill_n(q, 2, 9);\nfor (int i = 0; i < 4; ++i) std::cout << p[i];\na.deallocate(p, 4);",
+   "options": [
+    "1299",
+    "12",
+    "9912",
+    "1200"
+   ],
+   "answer": 0,
+   "explanation": "The `uninitialized_` algorithms build elements in raw memory and return the position after the last one they built. (C++ Primer, section 12.2.2.)"
+  },
+  {
+   "id": "m-pr-unique:13",
+   "type": "CONCEPT",
+   "topic": "Practice: unique_ptr, weak_ptr and arrays",
+   "prompt": "In a text-query program, why keep a word's line numbers in a `set` rather than a `vector`?",
+   "options": [
+    "Each line is kept once, in increasing order",
+    "A `set` takes less memory than a `vector`",
+    "A `vector` cannot hold line numbers",
+    "Lookup in a `set` needs no comparisons"
+   ],
+   "answer": 0,
+   "explanation": "When a word appears twice on one line, the `set` keeps that line once, and its numbers stay sorted for printing. A `vector` would need sorting and removing duplicates. (C++ Primer, Ex. 12.31.)"
   },
   {
    "id": "m-optvar:1",
