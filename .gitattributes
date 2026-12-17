@@ -5,3 +5,7 @@ tools/** text eol=lf
 .github/** text eol=lf
 examples/lessons/** text eol=lf
 examples/practice/** text eol=lf
+# Binary files inside those folders (later lines win): never touch their bytes.
+*.woff2 binary
+*.png binary
+*.ico binary

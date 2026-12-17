@@ -63,7 +63,7 @@ The search index, mock-questions bank, offline cache, home page, menus, pager an
 
 ## 4. Visuals
 
-- **Diagram:** an inline `<figure class="fig"><svg viewBox="...">` using the classes in `style.css` (`.box`, `.acc`, `.gd`, `.bd`, `.wn`, `.ln`, `.ar`, `.t`, `.m`). Keep text inside the viewBox and clear of boxes.
+- **Diagram:** an inline `<figure class="fig"><svg viewBox="...">` using the classes in `site.css` (`.box`, `.acc`, `.gd`, `.bd`, `.wn`, `.ln`, `.ar`, `.t`, `.m`). Keep text inside the viewBox and clear of boxes.
 - **Step-through:** `<div id="st-name"></div>` plus a `data-widget="stepper"` block with `{ "title", "code", "steps" }`. Each step is `{ line, mem: [...], out, note }`. A memory entry is `{ n, t, v, p, k, dead, to, fam }`: `n` name (put `@0x...` in a heap name and the address in the pointer's `v`, and an arrow is drawn), `t` type, `v` value, `p` caption, `k` region (`stack`, `heap`, `static`, `call`, `inst`, `queue`, `threads`), `dead` freed, `to` explicit arrow target, `fam` colour family (cells with the same family share a colour).
 - **Simulator:** a `data-widget="threadsim"` block for interleavings, `data-widget="memsim"` for store buffers and memory orders.
 

@@ -72,13 +72,18 @@ async function boot() {
 /* What the one-off widget scripts in some lessons (<script type="module"> blocks) use. Kept small on purpose. */
 Object.assign(window.CT, { TOPICS, highlight, fmt, esc, mdLite });
 
-/* offline support: manifest + service worker (only on http/https) */
+/* offline support: manifest + service worker (only on http/https). The worker serves from its cache first, which would
+   hide every edit while developing, so on localhost it is off unless localStorage has cpptrain:dev-sw (to test offline). */
 if (/^https?:$/.test(location.protocol)) {
   const link = document.createElement('link');
   link.rel = 'manifest';
   link.href = 'manifest.webmanifest';
   document.head.appendChild(link);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* optional */ });
+  const dev = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !localStorage.getItem('cpptrain:dev-sw');
+  if ('serviceWorker' in navigator) {
+    if (!dev) navigator.serviceWorker.register('sw.js').catch(() => { /* optional */ });
+    else navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => { /* optional */ });
+  }
 }
 
 boot().catch((e) => console.error(e));

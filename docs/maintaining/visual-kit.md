@@ -1,6 +1,6 @@
 # Visual kit: figures for lessons
 
-Every lesson explains an idea in three steps: **plain words, then a picture, then about ten lines of code.** This page has copy-paste pictures for the shapes that come up again and again. They are inline SVG inside `<figure class="fig">`, styled by `interactive/assets/style.css`, and they follow the light/dark theme and print in the light palette.
+Every lesson explains an idea in three steps: **plain words, then a picture, then about ten lines of code.** This page has copy-paste pictures for the shapes that come up again and again. They are inline SVG inside `<figure class="fig">`, styled by `interactive/assets/site.css`, and they follow the light/dark theme and print in the light palette.
 
 ## Rules
 

@@ -1,26 +1,49 @@
-import { $, $$ } from '../core/dom.js';
-import { esc, fmt, clean, dedent, mdLite } from '../core/format.js';
-import { highlight, godboltUrl } from '../core/highlight.js';
-import { shuffle } from '../core/random.js';
-import { store, unoff } from '../core/store.js';
-import { TOPICS, topicOf, loadScript } from '../core/registry.js';
+import { $ } from '../core/dom.js';
+import { esc } from '../core/format.js';
+import { store } from '../core/store.js';
+import { TOPICS } from '../core/registry.js';
 import { openSearch } from './search.js';
+import { icon } from './icons.js';
 
+/* The theme: 'system' (no stored value: follow the operating system), 'light' or 'dark' (stored in cpptrain:theme and
+   applied before the page paints by the snippet in each page's <head>). */
+const THEMES = ['system', 'light', 'dark'];
+const THEME_LABEL = { system: 'Theme: system', light: 'Theme: light', dark: 'Theme: dark' };
+const THEME_ICON = { system: 'themeAuto', light: 'sun', dark: 'moon' };
+
+function currentTheme() {
+  const t = store.get('theme', null);
+  return t === 'light' || t === 'dark' ? t : 'system';
+}
+
+function applyTheme(btn, t) {
+  const root = document.documentElement;
+  if (t === 'system') { delete root.dataset.theme; store.remove('theme'); }
+  else { root.dataset.theme = t; store.set('theme', t); }
+  const next = THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
+  btn.innerHTML = icon(THEME_ICON[t]);
+  btn.setAttribute('aria-label', THEME_LABEL[t] + '. Switch to ' + next + '.');
+  btn.title = THEME_LABEL[t];
+}
+
+/** The top app bar: brand, search, the Lessons menu and the theme switch, plus the skip link. */
 export function buildHeader(kind) {
   const cur = document.body.dataset.topic;
-  const links = '<a href="today.html"' + (kind === 'today' ? ' class="cur"' : '') + '>Today\'s plan</a>' + '<a href="study-checklist.html"' + (kind === 'checklist' ? ' class="cur"' : '') + '>Study checklist</a>' + '<a href="courses.html"' + (kind === 'courses' ? ' class="cur"' : '') + '>App courses</a>' +
-    '<a href="review.html"' + (kind === 'review' ? ' class="cur"' : '') + '>Review my mistakes</a>' +
-    '<a href="assess.html"' + (kind === 'assess' ? ' class="cur"' : '') + '>Level check</a>' +
-    '<a href="mock-interview.html"' + (kind === 'mock' ? ' class="cur"' : '') + '>Mock questions</a>' +
-    '<a href="puzzles.html"' + (kind === 'puzzles' ? ' class="cur"' : '') + '>C++ Puzzles</a>' + TOPICS.map((t) =>
-    '<a href="' + t.file + '"' + (t.id === cur && kind === 'lesson' ? ' class="cur"' : '') + '>' + t.n + '. ' + esc(t.title) + '</a>' +
-    '<a href="' + t.quiz + '"' + (t.id === cur && kind === 'quiz' ? ' class="cur"' : '') + '>&nbsp;&nbsp;&nbsp;&nbsp;&#8627; Quiz</a>').join('');
+  const link = (href, text, on, cls) => '<a href="' + href + '"' + (on || cls ? ' class="' + [on ? 'cur' : '', cls || ''].join(' ').trim() + '"' : '') + (on ? ' aria-current="page"' : '') + '>' + text + '</a>';
+  const tools = [
+    ['today.html', "Today's plan", 'today'], ['study-checklist.html', 'Study checklist', 'checklist'], ['courses.html', 'App courses', 'courses'],
+    ['review.html', 'Review my mistakes', 'review'], ['assess.html', 'Level check', 'assess'], ['mock-interview.html', 'Mock questions', 'mock'],
+    ['puzzles.html', 'C++ Puzzles', 'puzzles'],
+  ];
+  const links = '<p class="group">Practice</p>' + tools.map(([h, t, k]) => link(h, t, kind === k)).join('') +
+    '<hr><p class="group">Lessons</p>' + TOPICS.map((t) => link(t.file, t.n + '. ' + esc(t.title), t.id === cur && kind === 'lesson') +
+      link(t.quiz, 'Quiz', t.id === cur && kind === 'quiz', 'sub')).join('');
   const h = document.createElement('header');
   h.className = 'top';
-  h.innerHTML = '<a class="brand" href="index.html"><span class="logo">C++</span><span>Study Guide</span></a><span class="spacer"></span>' +
-    '<button class="icon-btn" id="search-btn" type="button" aria-label="Search the lessons (press /)">&#128269;</button>' +
-    '<details class="menu"><summary>Topics &#9662;</summary><div class="panel">' + links + '</div></details>' +
-    '<button class="icon-btn" id="theme" type="button" aria-label="Toggle light or dark theme">&#9680;</button><div class="progress"></div>';
+  h.innerHTML = '<a class="brand" href="index.html" aria-label="C++ Study Guide, home"><span class="logo" aria-hidden="true">C++</span><span>Study Guide</span></a><span class="spacer"></span>' +
+    '<button class="icon-btn" id="search-btn" type="button" aria-label="Search the lessons (press /)" title="Search (/)">' + icon('search') + '</button>' +
+    '<details class="menu"><summary>Lessons ' + icon('expand') + '</summary><nav class="panel" aria-label="Lessons and practice">' + links + '</nav></details>' +
+    '<button class="icon-btn" id="theme" type="button"></button><div class="progress"></div>';
   document.body.prepend(h);
   const mainEl = $('main');
   if (mainEl) {
@@ -35,15 +58,14 @@ export function buildHeader(kind) {
   h.setAttribute('role', 'banner');
   $('#search-btn').addEventListener('click', openSearch);
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || '')) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openSearch(); }
+    const t = /** @type {HTMLElement} */ (e.target);
+    if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openSearch(); }
   });
-  $('#theme').addEventListener('click', () => {
-    const root = document.documentElement;
-    const dark = root.dataset.theme !== 'light';
-    root.dataset.theme = dark ? 'light' : 'dark';
-    store.set('theme', root.dataset.theme);
-    $('#theme').setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
-  });
-  $('#theme').setAttribute('aria-pressed', String(document.documentElement.dataset.theme !== 'light'));
-  document.addEventListener('click', (e) => { const m = $('.menu', h); if (m && !m.contains(e.target)) m.open = false; });
+  const themeBtn = $('#theme');
+  applyTheme(themeBtn, currentTheme());
+  themeBtn.addEventListener('click', () => applyTheme(themeBtn, THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length]));
+  const menu = /** @type {HTMLDetailsElement} */ ($('.menu', h));
+  document.addEventListener('click', (e) => { if (!menu.contains(/** @type {Node} */ (e.target))) menu.open = false; });
+  menu.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; $('summary', menu).focus(); } });
+  menu.addEventListener('toggle', () => { if (menu.open) { const c = $('.panel a.cur', menu); if (c) c.scrollIntoView({ block: 'center' }); } });
 }
