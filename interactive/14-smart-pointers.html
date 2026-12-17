@@ -6,6 +6,7 @@
 <title>shared_ptr: Shared Ownership</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="smartptr" data-kind="lesson">
 <main>
@@ -148,27 +149,101 @@ Session raw; raw.self();               // throws std::bad_weak_ptr: no shared_pt
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
-CT.stepper('#st-shared', {
-  title: 'shared_ptr reference counting',
-  code: String.raw`
-auto a = std::make_shared<Foo>();
-auto b = a;
-b.reset();
-a.reset();
-`,
-  steps: [
-    { line: 1, mem: [{ n: 'a', t: 'shared_ptr', v: '0x5000', p: 'Foo' }, { n: 'Foo @0x5000', t: 'use_count', v: '1', k: 'heap' }],
-      note: '<b>make_shared</b> creates the Foo and its control block in one allocation. <code>a.use_count()</code> is 1.' },
-    { line: 2, mem: [{ n: 'a', t: 'shared_ptr', v: '0x5000', p: 'Foo' }, { n: 'b', t: 'shared_ptr', v: '0x5000', p: 'Foo' }, { n: 'Foo @0x5000', t: 'use_count', v: '2', k: 'heap' }],
-      note: 'Copying a shared_ptr does <b>not</b> copy the Foo. It points to the same object and bumps the count to 2.' },
-    { line: 3, mem: [{ n: 'a', t: 'shared_ptr', v: '0x5000', p: 'Foo' }, { n: 'b', t: 'shared_ptr', v: 'nullptr' }, { n: 'Foo @0x5000', t: 'use_count', v: '1', k: 'heap' }],
-      note: '<b>b.reset()</b> drops one owner. The count falls to 1 and Foo is still alive because <b>a</b> owns it.' },
-    { line: 4, mem: [{ n: 'a', t: 'shared_ptr', v: 'nullptr' }, { n: 'b', t: 'shared_ptr', v: 'nullptr' }, { n: 'Foo @0x5000', t: 'use_count', v: '0 (destroyed)', k: 'heap', dead: true }],
-      note: 'The last owner is gone: the count hits 0 and <b>Foo is destroyed and its memory freed automatically</b>. If a and b had pointed at each other\'s owners (a cycle), this would never happen: use <code>weak_ptr</code>.' }
-  ]
-});
+<script type="application/json" data-widget="stepper" data-target="#st-shared">
+{
+ "title": "shared_ptr reference counting",
+ "code": "\nauto a = std::make_shared<Foo>();\nauto b = a;\nb.reset();\na.reset();\n",
+ "steps": [
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "a",
+     "t": "shared_ptr",
+     "v": "0x5000",
+     "p": "Foo"
+    },
+    {
+     "n": "Foo @0x5000",
+     "t": "use_count",
+     "v": "1",
+     "k": "heap"
+    }
+   ],
+   "note": "<b>make_shared<\/b> creates the Foo and its control block in one allocation. <code>a.use_count()<\/code> is 1."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "a",
+     "t": "shared_ptr",
+     "v": "0x5000",
+     "p": "Foo"
+    },
+    {
+     "n": "b",
+     "t": "shared_ptr",
+     "v": "0x5000",
+     "p": "Foo"
+    },
+    {
+     "n": "Foo @0x5000",
+     "t": "use_count",
+     "v": "2",
+     "k": "heap"
+    }
+   ],
+   "note": "Copying a shared_ptr does <b>not<\/b> copy the Foo. It points to the same object and bumps the count to 2."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "a",
+     "t": "shared_ptr",
+     "v": "0x5000",
+     "p": "Foo"
+    },
+    {
+     "n": "b",
+     "t": "shared_ptr",
+     "v": "nullptr"
+    },
+    {
+     "n": "Foo @0x5000",
+     "t": "use_count",
+     "v": "1",
+     "k": "heap"
+    }
+   ],
+   "note": "<b>b.reset()<\/b> drops one owner. The count falls to 1 and Foo is still alive because <b>a<\/b> owns it."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "a",
+     "t": "shared_ptr",
+     "v": "nullptr"
+    },
+    {
+     "n": "b",
+     "t": "shared_ptr",
+     "v": "nullptr"
+    },
+    {
+     "n": "Foo @0x5000",
+     "t": "use_count",
+     "v": "0 (destroyed)",
+     "k": "heap",
+     "dead": true
+    }
+   ],
+   "note": "The last owner is gone: the count hits 0 and <b>Foo is destroyed and its memory freed automatically<\/b>. If a and b had pointed at each other's owners (a cycle), this would never happen: use <code>weak_ptr<\/code>."
+  }
+ ]
+}
 </script>
 </body>
 </html>

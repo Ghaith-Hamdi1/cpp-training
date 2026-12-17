@@ -6,6 +6,7 @@
 <title>STL Containers</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="stl" data-kind="lesson">
 <main>
@@ -181,35 +182,8 @@ std::priority_queue<int, std::vector<int>, std::greater<int>> minHeap;   // smal
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
-CT.stepper('#st-vec', {
-  title: 'vector growth and a dangling pointer',
-  code: String.raw`
-std::vector<int> v;
-v.reserve(2);
-v.push_back(10);
-v.push_back(20);
-int* p = &v[0];
-v.push_back(30);
-// p now?
-`,
-  steps: [
-    { line: 1, mem: [{ n: 'v', t: 'vector', v: 'size 0, cap 0' }], note: 'An empty vector owns no heap memory yet.' },
-    { line: 2, mem: [{ n: 'v', t: 'vector', v: 'size 0, cap 2' }, { n: 'buffer @0x5000', t: 'int[2]', v: '_ , _', k: 'heap' }],
-      note: '<b>reserve(2)</b> allocates room for 2 ints but creates no elements: capacity 2, size 0.' },
-    { line: 3, mem: [{ n: 'v', t: 'vector', v: 'size 1, cap 2' }, { n: 'buffer @0x5000', t: 'int[2]', v: '10 , _', k: 'heap' }], note: 'Fits in the spare capacity: no reallocation.' },
-    { line: 4, mem: [{ n: 'v', t: 'vector', v: 'size 2, cap 2' }, { n: 'buffer @0x5000', t: 'int[2]', v: '10 , 20', k: 'heap' }], note: 'The buffer is now full (size == capacity).' },
-    { line: 5, mem: [{ n: 'v', t: 'vector', v: 'size 2, cap 2' }, { n: 'p', t: 'int*', v: '0x5000', p: 'v[0]' }, { n: 'buffer @0x5000', t: 'int[2]', v: '10 , 20', k: 'heap' }],
-      note: 'We take the address of the first element. This pointer is only valid while the buffer stays where it is.' },
-    { line: 6, mem: [{ n: 'v', t: 'vector', v: 'size 3, cap 4' }, { n: 'p', t: 'int*', v: '0x5000', p: 'FREED buffer!' },
-                    { n: 'old buffer @0x5000', t: 'int[2]', v: '10 , 20', k: 'heap', dead: true }, { n: 'new buffer @0x6000', t: 'int[4]', v: '10 , 20 , 30 , _', k: 'heap' }],
-      note: 'No room: the vector allocates a <b>bigger buffer at a new address</b>, moves the elements over and frees the old one. (The growth factor is implementation-defined; 2x is common.)' },
-    { line: 7, mem: [{ n: 'v', t: 'vector', v: 'size 3, cap 4' }, { n: 'p', t: 'int*', v: '0x5000', p: 'FREED buffer!' },
-                    { n: 'old buffer @0x5000', t: 'int[2]', v: '10 , 20', k: 'heap', dead: true }, { n: 'new buffer @0x6000', t: 'int[4]', v: '10 , 20 , 30 , _', k: 'heap' }],
-      note: '<b>p dangles.</b> The same applies to every iterator and reference into the vector. Fix: <code>reserve</code> enough up front, or do not keep pointers across a growing operation.' }
-  ]
-});
+<script type="module">
+
 
 (function () {
   const root = document.getElementById('w-choose');
@@ -237,6 +211,159 @@ v.push_back(30);
   document.getElementById('cs').addEventListener('change', show);
   show();
 })();
+</script>
+<script type="application/json" data-widget="stepper" data-target="#st-vec">
+{
+ "title": "vector growth and a dangling pointer",
+ "code": "\nstd::vector<int> v;\nv.reserve(2);\nv.push_back(10);\nv.push_back(20);\nint* p = &v[0];\nv.push_back(30);\n// p now?\n",
+ "steps": [
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "v",
+     "t": "vector",
+     "v": "size 0, cap 0"
+    }
+   ],
+   "note": "An empty vector owns no heap memory yet."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "v",
+     "t": "vector",
+     "v": "size 0, cap 2"
+    },
+    {
+     "n": "buffer @0x5000",
+     "t": "int[2]",
+     "v": "_ , _",
+     "k": "heap"
+    }
+   ],
+   "note": "<b>reserve(2)<\/b> allocates room for 2 ints but creates no elements: capacity 2, size 0."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "v",
+     "t": "vector",
+     "v": "size 1, cap 2"
+    },
+    {
+     "n": "buffer @0x5000",
+     "t": "int[2]",
+     "v": "10 , _",
+     "k": "heap"
+    }
+   ],
+   "note": "Fits in the spare capacity: no reallocation."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "v",
+     "t": "vector",
+     "v": "size 2, cap 2"
+    },
+    {
+     "n": "buffer @0x5000",
+     "t": "int[2]",
+     "v": "10 , 20",
+     "k": "heap"
+    }
+   ],
+   "note": "The buffer is now full (size == capacity)."
+  },
+  {
+   "line": 5,
+   "mem": [
+    {
+     "n": "v",
+     "t": "vector",
+     "v": "size 2, cap 2"
+    },
+    {
+     "n": "p",
+     "t": "int*",
+     "v": "0x5000",
+     "p": "v[0]"
+    },
+    {
+     "n": "buffer @0x5000",
+     "t": "int[2]",
+     "v": "10 , 20",
+     "k": "heap"
+    }
+   ],
+   "note": "We take the address of the first element. This pointer is only valid while the buffer stays where it is."
+  },
+  {
+   "line": 6,
+   "mem": [
+    {
+     "n": "v",
+     "t": "vector",
+     "v": "size 3, cap 4"
+    },
+    {
+     "n": "p",
+     "t": "int*",
+     "v": "0x5000",
+     "p": "FREED buffer!"
+    },
+    {
+     "n": "old buffer @0x5000",
+     "t": "int[2]",
+     "v": "10 , 20",
+     "k": "heap",
+     "dead": true
+    },
+    {
+     "n": "new buffer @0x6000",
+     "t": "int[4]",
+     "v": "10 , 20 , 30 , _",
+     "k": "heap"
+    }
+   ],
+   "note": "No room: the vector allocates a <b>bigger buffer at a new address<\/b>, moves the elements over and frees the old one. (The growth factor is implementation-defined; 2x is common.)"
+  },
+  {
+   "line": 7,
+   "mem": [
+    {
+     "n": "v",
+     "t": "vector",
+     "v": "size 3, cap 4"
+    },
+    {
+     "n": "p",
+     "t": "int*",
+     "v": "0x5000",
+     "p": "FREED buffer!"
+    },
+    {
+     "n": "old buffer @0x5000",
+     "t": "int[2]",
+     "v": "10 , 20",
+     "k": "heap",
+     "dead": true
+    },
+    {
+     "n": "new buffer @0x6000",
+     "t": "int[4]",
+     "v": "10 , 20 , 30 , _",
+     "k": "heap"
+    }
+   ],
+   "note": "<b>p dangles.<\/b> The same applies to every iterator and reference into the vector. Fix: <code>reserve<\/code> enough up front, or do not keep pointers across a growing operation."
+  }
+ ]
+}
 </script>
 </body>
 </html>

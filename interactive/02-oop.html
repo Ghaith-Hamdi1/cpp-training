@@ -6,6 +6,7 @@
 <title>Classes and Objects</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="oop" data-kind="lesson">
 <main>
@@ -206,37 +207,126 @@ void work() {
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
-CT.stepper('#st-order', {
-  title: 'Construction and destruction order',
-  code: String.raw`
-struct Car : Vehicle {
-    Engine e;
-    Car()  { /* body */ }
-    ~Car() { /* body */ }
-};
-
+<script type="application/json" data-widget="stepper" data-target="#st-order">
 {
-    Car c;    // object created
-}             // c goes out of scope
-`,
-  steps: [
-    { line: 7, mem: [], note: 'We are about to create a <b>Car</b>. Nothing exists yet.' },
-    { line: 1, mem: [{ n: 'c : Vehicle part', v: 'constructed' }], out: 'Vehicle()\n',
-      note: '<b>1. Base class first.</b> The Vehicle constructor runs before anything of Car exists.' },
-    { line: 2, mem: [{ n: 'c : Vehicle part', v: 'constructed' }, { n: 'c.e : Engine member', v: 'constructed' }], out: 'Engine()\n',
-      note: '<b>2. Members next</b>, in the order they are declared in the class.' },
-    { line: 3, mem: [{ n: 'c : Vehicle part', v: 'constructed' }, { n: 'c.e : Engine member', v: 'constructed' }, { n: 'c : Car body', v: 'constructed' }], out: 'Car()\n',
-      note: '<b>3. Finally the constructor body of the most derived class.</b> The object is now fully built.' },
-    { line: 4, mem: [{ n: 'c : Vehicle part', v: 'constructed' }, { n: 'c.e : Engine member', v: 'constructed' }, { n: 'c : Car body', v: 'destroyed', dead: true }], out: '~Car()\n',
-      note: 'The closing brace ends c\'s lifetime. Destruction runs in <b>exact reverse</b>: the Car destructor body first.' },
-    { line: 2, mem: [{ n: 'c : Vehicle part', v: 'constructed' }, { n: 'c.e : Engine member', v: 'destroyed', dead: true }, { n: 'c : Car body', v: 'destroyed', dead: true }], out: '~Engine()\n',
-      note: 'Then the members, in reverse declaration order.' },
-    { line: 1, mem: [{ n: 'c : Vehicle part', v: 'destroyed', dead: true }, { n: 'c.e : Engine member', v: 'destroyed', dead: true }, { n: 'c : Car body', v: 'destroyed', dead: true }], out: '~Vehicle()\n',
-      note: 'Last, the base class. If Vehicle\'s destructor were not virtual and you deleted through a <code>Vehicle*</code>, this chain would break.' }
-  ]
-});
+ "title": "Construction and destruction order",
+ "code": "\nstruct Car : Vehicle {\n    Engine e;\n    Car()  { /* body */ }\n    ~Car() { /* body */ }\n};\n\n{\n    Car c;    // object created\n}             // c goes out of scope\n",
+ "steps": [
+  {
+   "line": 7,
+   "mem": [],
+   "note": "We are about to create a <b>Car<\/b>. Nothing exists yet."
+  },
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "c : Vehicle part",
+     "v": "constructed"
+    }
+   ],
+   "out": "Vehicle()\n",
+   "note": "<b>1. Base class first.<\/b> The Vehicle constructor runs before anything of Car exists."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "c : Vehicle part",
+     "v": "constructed"
+    },
+    {
+     "n": "c.e : Engine member",
+     "v": "constructed"
+    }
+   ],
+   "out": "Engine()\n",
+   "note": "<b>2. Members next<\/b>, in the order they are declared in the class."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "c : Vehicle part",
+     "v": "constructed"
+    },
+    {
+     "n": "c.e : Engine member",
+     "v": "constructed"
+    },
+    {
+     "n": "c : Car body",
+     "v": "constructed"
+    }
+   ],
+   "out": "Car()\n",
+   "note": "<b>3. Finally the constructor body of the most derived class.<\/b> The object is now fully built."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "c : Vehicle part",
+     "v": "constructed"
+    },
+    {
+     "n": "c.e : Engine member",
+     "v": "constructed"
+    },
+    {
+     "n": "c : Car body",
+     "v": "destroyed",
+     "dead": true
+    }
+   ],
+   "out": "~Car()\n",
+   "note": "The closing brace ends c's lifetime. Destruction runs in <b>exact reverse<\/b>: the Car destructor body first."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "c : Vehicle part",
+     "v": "constructed"
+    },
+    {
+     "n": "c.e : Engine member",
+     "v": "destroyed",
+     "dead": true
+    },
+    {
+     "n": "c : Car body",
+     "v": "destroyed",
+     "dead": true
+    }
+   ],
+   "out": "~Engine()\n",
+   "note": "Then the members, in reverse declaration order."
+  },
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "c : Vehicle part",
+     "v": "destroyed",
+     "dead": true
+    },
+    {
+     "n": "c.e : Engine member",
+     "v": "destroyed",
+     "dead": true
+    },
+    {
+     "n": "c : Car body",
+     "v": "destroyed",
+     "dead": true
+    }
+   ],
+   "out": "~Vehicle()\n",
+   "note": "Last, the base class. If Vehicle's destructor were not virtual and you deleted through a <code>Vehicle*<\/code>, this chain would break."
+  }
+ ]
+}
 </script>
 </body>
 </html>

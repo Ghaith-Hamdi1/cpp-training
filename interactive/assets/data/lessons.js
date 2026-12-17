@@ -1,6 +1,6 @@
 /* The lesson registry: the single source of truth for the site and the tools in tools/.
  *
- * Loaded BEFORE assets/app.js on every page, and run by the Node tools through the vm module, so keep this
+ * Loaded BEFORE the page data and js/main.js on every page, and run by the Node tools through the vm module, so keep this
  * file plain ES5-style JavaScript with no DOM access.
  *
  * To add a lesson: create <file> and <quiz> (and assets/data/quiz-<id>.js), then add one entry below.
@@ -9,6 +9,7 @@
  * for the level check: 2 for every lesson, so the check is even; 0 leaves the lesson out), blurb.
  */
 window.CT = window.CT || {};
+CT.quizData = CT.quizData || {};   // filled by assets/data/quiz-<id>.js, which load after this file
 
 /* The six phases of the C++ roadmap (docs/reading/roadmap). tools/build-checklist.mjs checks that every lesson's phase and
  * every phase's name and page match the roadmap files, so edit both together. */
@@ -100,7 +101,7 @@ CT.lessons = [
 
 /* When a section moves to another lesson, record where it went so old links keep working:
  *   'old-lesson.html#old-id': 'new-lesson.html#new-id'
- * app.js follows this when a link points at a section that is no longer on the page. */
+ * js/pages/lesson.js follows this when a link points at a section that is no longer on the page. */
 CT.moved = {
   '05-templates.html#s7': '09-compile-time.html#s4',    // Compile-time computation: now Template metaprogramming
   '03-core-language.html#s2': '13-move-semantics.html#values',          // lesson 3 was split into five lessons

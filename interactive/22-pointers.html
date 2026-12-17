@@ -6,6 +6,7 @@
 <title>Pointers and References</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="pointers" data-kind="lesson">
 <main>
@@ -293,72 +294,292 @@ int good() {
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
-CT.stepper('#st-ptr', {
-  title: 'A pointer and the variable it points to',
-  code: String.raw`
-int x = 10;
-int* p = &x;
-*p = 20;
-int y = *p;
-p = nullptr;
-`,
-  steps: [
-    { line: 1, mem: [{ n: 'x @0x1000', t: 'int', v: '10' }],
-      note: 'A normal variable. <b>x</b> lives at address <b>0x1000</b> and holds 10.' },
-    { line: 2, mem: [{ n: 'x @0x1000', t: 'int', v: '10' }, { n: 'p @0x1008', t: 'int*', v: '0x1000', p: 'x' }],
-      note: '<b>&amp;x</b> is the address of x (0x1000). <b>p</b> is its own variable and its value is that address, so we say p <i>points to</i> x.' },
-    { line: 3, mem: [{ n: 'x @0x1000', t: 'int', v: '20' }, { n: 'p @0x1008', t: 'int*', v: '0x1000', p: 'x' }],
-      note: '<b>*p</b> means "the thing p points to", which is x. Writing through the pointer changed x to 20 without ever naming x.' },
-    { line: 4, mem: [{ n: 'x @0x1000', t: 'int', v: '20' }, { n: 'p @0x1008', t: 'int*', v: '0x1000', p: 'x' }, { n: 'y @0x1010', t: 'int', v: '20' }],
-      note: 'Reading through the pointer: <b>y</b> receives a <i>copy</i> of 20. Changing y later would not affect x.' },
-    { line: 5, mem: [{ n: 'x @0x1000', t: 'int', v: '20' }, { n: 'p @0x1008', t: 'int*', v: 'nullptr' }, { n: 'y @0x1010', t: 'int', v: '20' }],
-      note: 'p now points to nothing. Dereferencing it would be undefined behavior, so check <code>if (p)</code> before using a pointer that might be null.' }
-  ]
-});
-
-CT.stepper('#st-heap', {
-  title: 'new, delete and a dangling pointer',
-  code: String.raw`
-int* p = new int(42);
-*p = 7;
-delete p;
-// p still holds the old address!
-p = nullptr;
-`,
-  steps: [
-    { line: 1, mem: [{ n: 'p @0x1000', t: 'int*', v: '0x5000', p: 'heap int' }, { n: 'heap @0x5000', t: 'int', v: '42', k: 'heap' }],
-      note: '<b>new int(42)</b> reserves 4 bytes on the <b>heap</b> and stores 42. The pointer <b>p</b> on the stack remembers where it is.' },
-    { line: 2, mem: [{ n: 'p @0x1000', t: 'int*', v: '0x5000', p: 'heap int' }, { n: 'heap @0x5000', t: 'int', v: '7', k: 'heap' }],
-      note: 'Writing through the pointer changes the heap value.' },
-    { line: 3, mem: [{ n: 'p @0x1000', t: 'int*', v: '0x5000', p: 'freed memory!' }, { n: 'heap @0x5000', t: 'int', v: '7', k: 'heap', dead: true }],
-      note: '<b>delete p</b> hands the memory back. Notice what did <i>not</i> change: <b>p still holds 0x5000</b>. It is now a <b>dangling pointer</b>. Using it (<code>*p</code>) is undefined behavior.' },
-    { line: 4, mem: [{ n: 'p @0x1000', t: 'int*', v: '0x5000', p: 'freed memory!' }, { n: 'heap @0x5000', t: 'int', v: '7', k: 'heap', dead: true }],
-      note: 'Nothing happens here, but this is the danger zone: the pointer looks valid and the compiler cannot tell it is not.' },
-    { line: 5, mem: [{ n: 'p @0x1000', t: 'int*', v: 'nullptr' }, { n: 'heap @0x5000', t: 'int', v: '7', k: 'heap', dead: true }],
-      note: 'Setting the pointer to <b>nullptr</b> after <code>delete</code> turns a silent bug into a checkable state. Better still: use <code>std::unique_ptr</code> and never write <code>delete</code> yourself.' }
-  ]
-});
-
-CT.stepper('#st-ref', {
-  title: 'A reference is an alias and can never be re-bound',
-  code: String.raw`
-int a = 1, b = 2;
-int& r = a;
-r = b;
-std::cout << a << b;
-`,
-  steps: [
-    { line: 1, mem: [{ n: 'a', t: 'int', v: '1' }, { n: 'b', t: 'int', v: '2' }], note: 'Two ordinary ints.' },
-    { line: 2, mem: [{ n: 'a', t: 'int', v: '1' }, { n: 'b', t: 'int', v: '2' }, { n: 'r', t: 'int&', v: 'alias', to: 'a' }],
-      note: '<b>r</b> is bound to <b>a</b> for life. It is not a separate variable holding an address you can change.' },
-    { line: 3, mem: [{ n: 'a', t: 'int', v: '2' }, { n: 'b', t: 'int', v: '2' }, { n: 'r', t: 'int&', v: 'alias', to: 'a' }],
-      note: '<code>r = b</code> does <b>not</b> make r refer to b. The arrow stays on a. It <i>assigns</i> the value of b (2) into the thing r names, so <b>a becomes 2</b>.' },
-    { line: 4, mem: [{ n: 'a', t: 'int', v: '2' }, { n: 'b', t: 'int', v: '2' }, { n: 'r', t: 'int&', v: 'alias', to: 'a' }], out: '22\n',
-      note: 'Prints <b>22</b>. A pointer could be re-pointed (<code>p = &amp;b</code>); a reference cannot.' }
-  ]
-});
+<script type="application/json" data-widget="stepper" data-target="#st-ptr">
+{
+ "title": "A pointer and the variable it points to",
+ "code": "\nint x = 10;\nint* p = &x;\n*p = 20;\nint y = *p;\np = nullptr;\n",
+ "steps": [
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "x @0x1000",
+     "t": "int",
+     "v": "10"
+    }
+   ],
+   "note": "A normal variable. <b>x<\/b> lives at address <b>0x1000<\/b> and holds 10."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "x @0x1000",
+     "t": "int",
+     "v": "10"
+    },
+    {
+     "n": "p @0x1008",
+     "t": "int*",
+     "v": "0x1000",
+     "p": "x"
+    }
+   ],
+   "note": "<b>&amp;x<\/b> is the address of x (0x1000). <b>p<\/b> is its own variable and its value is that address, so we say p <i>points to<\/i> x."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "x @0x1000",
+     "t": "int",
+     "v": "20"
+    },
+    {
+     "n": "p @0x1008",
+     "t": "int*",
+     "v": "0x1000",
+     "p": "x"
+    }
+   ],
+   "note": "<b>*p<\/b> means \"the thing p points to\", which is x. Writing through the pointer changed x to 20 without ever naming x."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "x @0x1000",
+     "t": "int",
+     "v": "20"
+    },
+    {
+     "n": "p @0x1008",
+     "t": "int*",
+     "v": "0x1000",
+     "p": "x"
+    },
+    {
+     "n": "y @0x1010",
+     "t": "int",
+     "v": "20"
+    }
+   ],
+   "note": "Reading through the pointer: <b>y<\/b> receives a <i>copy<\/i> of 20. Changing y later would not affect x."
+  },
+  {
+   "line": 5,
+   "mem": [
+    {
+     "n": "x @0x1000",
+     "t": "int",
+     "v": "20"
+    },
+    {
+     "n": "p @0x1008",
+     "t": "int*",
+     "v": "nullptr"
+    },
+    {
+     "n": "y @0x1010",
+     "t": "int",
+     "v": "20"
+    }
+   ],
+   "note": "p now points to nothing. Dereferencing it would be undefined behavior, so check <code>if (p)<\/code> before using a pointer that might be null."
+  }
+ ]
+}
+</script>
+<script type="application/json" data-widget="stepper" data-target="#st-heap">
+{
+ "title": "new, delete and a dangling pointer",
+ "code": "\nint* p = new int(42);\n*p = 7;\ndelete p;\n// p still holds the old address!\np = nullptr;\n",
+ "steps": [
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "p @0x1000",
+     "t": "int*",
+     "v": "0x5000",
+     "p": "heap int"
+    },
+    {
+     "n": "heap @0x5000",
+     "t": "int",
+     "v": "42",
+     "k": "heap"
+    }
+   ],
+   "note": "<b>new int(42)<\/b> reserves 4 bytes on the <b>heap<\/b> and stores 42. The pointer <b>p<\/b> on the stack remembers where it is."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "p @0x1000",
+     "t": "int*",
+     "v": "0x5000",
+     "p": "heap int"
+    },
+    {
+     "n": "heap @0x5000",
+     "t": "int",
+     "v": "7",
+     "k": "heap"
+    }
+   ],
+   "note": "Writing through the pointer changes the heap value."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "p @0x1000",
+     "t": "int*",
+     "v": "0x5000",
+     "p": "freed memory!"
+    },
+    {
+     "n": "heap @0x5000",
+     "t": "int",
+     "v": "7",
+     "k": "heap",
+     "dead": true
+    }
+   ],
+   "note": "<b>delete p<\/b> hands the memory back. Notice what did <i>not<\/i> change: <b>p still holds 0x5000<\/b>. It is now a <b>dangling pointer<\/b>. Using it (<code>*p<\/code>) is undefined behavior."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "p @0x1000",
+     "t": "int*",
+     "v": "0x5000",
+     "p": "freed memory!"
+    },
+    {
+     "n": "heap @0x5000",
+     "t": "int",
+     "v": "7",
+     "k": "heap",
+     "dead": true
+    }
+   ],
+   "note": "Nothing happens here, but this is the danger zone: the pointer looks valid and the compiler cannot tell it is not."
+  },
+  {
+   "line": 5,
+   "mem": [
+    {
+     "n": "p @0x1000",
+     "t": "int*",
+     "v": "nullptr"
+    },
+    {
+     "n": "heap @0x5000",
+     "t": "int",
+     "v": "7",
+     "k": "heap",
+     "dead": true
+    }
+   ],
+   "note": "Setting the pointer to <b>nullptr<\/b> after <code>delete<\/code> turns a silent bug into a checkable state. Better still: use <code>std::unique_ptr<\/code> and never write <code>delete<\/code> yourself."
+  }
+ ]
+}
+</script>
+<script type="application/json" data-widget="stepper" data-target="#st-ref">
+{
+ "title": "A reference is an alias and can never be re-bound",
+ "code": "\nint a = 1, b = 2;\nint& r = a;\nr = b;\nstd::cout << a << b;\n",
+ "steps": [
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "a",
+     "t": "int",
+     "v": "1"
+    },
+    {
+     "n": "b",
+     "t": "int",
+     "v": "2"
+    }
+   ],
+   "note": "Two ordinary ints."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "a",
+     "t": "int",
+     "v": "1"
+    },
+    {
+     "n": "b",
+     "t": "int",
+     "v": "2"
+    },
+    {
+     "n": "r",
+     "t": "int&",
+     "v": "alias",
+     "to": "a"
+    }
+   ],
+   "note": "<b>r<\/b> is bound to <b>a<\/b> for life. It is not a separate variable holding an address you can change."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "a",
+     "t": "int",
+     "v": "2"
+    },
+    {
+     "n": "b",
+     "t": "int",
+     "v": "2"
+    },
+    {
+     "n": "r",
+     "t": "int&",
+     "v": "alias",
+     "to": "a"
+    }
+   ],
+   "note": "<code>r = b<\/code> does <b>not<\/b> make r refer to b. The arrow stays on a. It <i>assigns<\/i> the value of b (2) into the thing r names, so <b>a becomes 2<\/b>."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "a",
+     "t": "int",
+     "v": "2"
+    },
+    {
+     "n": "b",
+     "t": "int",
+     "v": "2"
+    },
+    {
+     "n": "r",
+     "t": "int&",
+     "v": "alias",
+     "to": "a"
+    }
+   ],
+   "out": "22\n",
+   "note": "Prints <b>22<\/b>. A pointer could be re-pointed (<code>p = &amp;b<\/code>); a reference cannot."
+  }
+ ]
+}
 </script>
 </body>
 </html>

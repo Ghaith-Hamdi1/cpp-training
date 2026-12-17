@@ -1,0 +1,84 @@
+/* C++ Study Guide: the one entry point of every page.
+ *
+ * A page declares <body data-kind="lesson|quiz|home|..." data-topic="..."> and loads, in this order:
+ *   assets/data/lessons.js          the lesson registry (a classic script, also read by the Node tools)
+ *   assets/data/*.js                any data the page needs (quiz questions, puzzles...), also classic scripts
+ *   <script type="module" src="js/main.js">
+ * Classic scripts run while the page is parsed and modules after it, so the data is always there before this runs.
+ * Interactive widgets are declared as data, not code:
+ *   <script type="application/json" data-widget="stepper" data-target="#st-ptr">{ ...config... }</script>
+ * Only the module for the page's kind is loaded. */
+import { $, $$ } from './core/dom.js';
+import { esc, fmt, mdLite } from './core/format.js';
+import { highlight } from './core/highlight.js';
+import { store } from './core/store.js';
+import { TOPICS } from './core/registry.js';
+import { renderCodeBlocks } from './ui/codeblocks.js';
+import { buildHeader } from './ui/header.js';
+
+/** Widget name -> loader of a function (target element, config). */
+const WIDGETS = {
+  stepper: () => import('./widgets/stepper.js').then((m) => m.stepper),
+  threadsim: () => import('./widgets/threadsim.js').then((m) => m.threadsim),
+  memsim: () => import('./widgets/memsim.js').then((m) => m.memsim),
+  // a lesson quiz names its questions by lesson id: { "quiz": "basics" }
+  quiz: () => import('./widgets/quiz.js').then((m) => (el, cfg) => m.quiz(el, cfg.quiz ? window.CT.quizData[cfg.quiz] : cfg)),
+};
+
+/** Page kind -> what to run once the header is built. */
+const PAGES = {
+  lesson: async (main) => { const m = await import('./pages/lesson.js'); m.buildLesson(main); m.buildPager(main, 'lesson'); m.phaseLine(main, 'lesson'); },
+  quiz: async (main) => { main.classList.add('solo'); const m = await import('./pages/lesson.js'); m.buildPager(main, 'quiz'); m.phaseLine(main, 'quiz'); },
+  home: async (main) => { main.classList.add('solo'); (await import('./pages/home.js')).home(); },
+  checklist: async (main) => { main.classList.add('solo'); (await import('./pages/checklist.js')).checklist(main); },
+  mock: async (main) => { main.classList.add('solo'); (await import('./pages/mock.js')).mock(); },
+  puzzles: async (main) => { main.classList.add('solo'); (await import('./pages/puzzles.js')).puzzles(); },
+  assess: async (main) => { main.classList.add('solo'); (await import('./pages/assess.js')).assess('#assess'); },
+  review: async (main) => { main.classList.add('solo'); (await import('./pages/review.js')).review('#review'); },
+  session: async (main) => { main.classList.add('solo'); (await import('./pages/session.js')).session($('#session', main)); },
+  today: async (main) => { main.classList.add('solo'); (await import('./pages/today.js')).today($('#today', main)); },
+  courses: async () => { /* courses.js runs the page on its own until App courses moves onto the shared player */ },
+};
+
+async function mountWidgets() {
+  for (const s of $$('script[type="application/json"][data-widget]')) {
+    const load = WIDGETS[s.dataset.widget];
+    const el = $(s.dataset.target);
+    if (!load || !el) { console.error('Unknown widget or missing target', s.dataset.widget, s.dataset.target); continue; }
+    try {
+      (await load())(el, JSON.parse(s.textContent));
+    } catch (e) {
+      console.error(e);
+      el.textContent = 'This interactive part could not start. Reload the page to try again.';
+    }
+  }
+}
+
+async function boot() {
+  window.CT.migrate(store);
+  const kind = document.body.dataset.kind || 'lesson';
+  renderCodeBlocks();
+  buildHeader(kind);
+  const main = $('main');
+  const page = PAGES[kind];
+  if (page && main) await page(main);
+  await mountWidgets();
+  const pt = $('#progress-tools');
+  if (pt) (await import('./progress/codes.js')).progressTools(pt);
+  window.CT.ready = true;                                   // tools that drive the pages (the PDF build) wait for this
+  document.dispatchEvent(new CustomEvent('ct:ready'));
+}
+
+/* What the one-off widget scripts in some lessons (<script type="module"> blocks) use. Kept small on purpose. */
+Object.assign(window.CT, { TOPICS, highlight, fmt, esc, mdLite });
+
+/* offline support: manifest + service worker (only on http/https) */
+if (/^https?:$/.test(location.protocol)) {
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = 'manifest.webmanifest';
+  document.head.appendChild(link);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* optional */ });
+}
+
+boot().catch((e) => console.error(e));

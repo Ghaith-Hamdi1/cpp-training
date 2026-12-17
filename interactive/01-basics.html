@@ -6,6 +6,7 @@
 <title>C++ Basics</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="basics" data-kind="lesson">
 <main>
@@ -225,35 +226,120 @@ g++ -std=c++17 -Wall -Wextra -g -fsanitize=address,undefined main.cpp -o main
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
-CT.stepper('#st-pass', {
-  title: 'Pass by value vs pass by reference',
-  code: String.raw`
-void byValue(int n) { n++; }
-void byRef(int& n)  { n++; }
-
-int a = 1;
-byValue(a);
-byRef(a);
-`,
-  steps: [
-    { line: 4, mem: [{ n: 'a', t: 'int', v: '1' }], note: 'A local variable <b>a</b> holds 1.' },
-    { line: 5, mem: [{ n: 'a', t: 'int', v: '1' }, { n: 'n (in byValue)', t: 'int', v: '1', p: 'a COPY of a' }],
-      note: '<code>byValue(a)</code> creates a brand-new variable <b>n</b> on the stack and <b>copies</b> the value of a into it.' },
-    { line: 1, mem: [{ n: 'a', t: 'int', v: '1' }, { n: 'n (in byValue)', t: 'int', v: '2' }],
-      note: '<code>n++</code> changes only the copy. <b>a</b> is untouched.' },
-    { line: 5, mem: [{ n: 'a', t: 'int', v: '1' }, { n: 'n (in byValue)', t: 'int', v: '2', dead: true }],
-      note: 'The call returns and its parameter is destroyed. The caller sees <b>a == 1</b>: the increment was thrown away.' },
-    { line: 6, mem: [{ n: 'a', t: 'int', v: '1' }, { n: 'n (in byRef)', t: 'int&', v: 'alias', to: 'a' }],
-      note: '<code>byRef(a)</code> creates <b>no new int</b>. <b>n</b> is just another name for a: follow the arrow.' },
-    { line: 2, mem: [{ n: 'a', t: 'int', v: '2' }, { n: 'n (in byRef)', t: 'int&', v: 'alias', to: 'a' }],
-      note: '<code>n++</code> goes through the alias, so <b>a becomes 2</b>.' },
-    { line: 6, mem: [{ n: 'a', t: 'int', v: '2' }], out: '',
-      note: 'Result: a is 2. Rule of thumb: <b>copy</b> small values, <b>const T&amp;</b> to read big objects, <b>T&amp;</b> to modify the caller\'s variable.' }
-  ]
-});
-
+<script type="application/json" data-widget="stepper" data-target="#st-pass">
+{
+ "title": "Pass by value vs pass by reference",
+ "code": "\nvoid byValue(int n) { n++; }\nvoid byRef(int& n)  { n++; }\n\nint a = 1;\nbyValue(a);\nbyRef(a);\n",
+ "steps": [
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "a",
+     "t": "int",
+     "v": "1"
+    }
+   ],
+   "note": "A local variable <b>a<\/b> holds 1."
+  },
+  {
+   "line": 5,
+   "mem": [
+    {
+     "n": "a",
+     "t": "int",
+     "v": "1"
+    },
+    {
+     "n": "n (in byValue)",
+     "t": "int",
+     "v": "1",
+     "p": "a COPY of a"
+    }
+   ],
+   "note": "<code>byValue(a)<\/code> creates a brand-new variable <b>n<\/b> on the stack and <b>copies<\/b> the value of a into it."
+  },
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "a",
+     "t": "int",
+     "v": "1"
+    },
+    {
+     "n": "n (in byValue)",
+     "t": "int",
+     "v": "2"
+    }
+   ],
+   "note": "<code>n++<\/code> changes only the copy. <b>a<\/b> is untouched."
+  },
+  {
+   "line": 5,
+   "mem": [
+    {
+     "n": "a",
+     "t": "int",
+     "v": "1"
+    },
+    {
+     "n": "n (in byValue)",
+     "t": "int",
+     "v": "2",
+     "dead": true
+    }
+   ],
+   "note": "The call returns and its parameter is destroyed. The caller sees <b>a == 1<\/b>: the increment was thrown away."
+  },
+  {
+   "line": 6,
+   "mem": [
+    {
+     "n": "a",
+     "t": "int",
+     "v": "1"
+    },
+    {
+     "n": "n (in byRef)",
+     "t": "int&",
+     "v": "alias",
+     "to": "a"
+    }
+   ],
+   "note": "<code>byRef(a)<\/code> creates <b>no new int<\/b>. <b>n<\/b> is just another name for a: follow the arrow."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "a",
+     "t": "int",
+     "v": "2"
+    },
+    {
+     "n": "n (in byRef)",
+     "t": "int&",
+     "v": "alias",
+     "to": "a"
+    }
+   ],
+   "note": "<code>n++<\/code> goes through the alias, so <b>a becomes 2<\/b>."
+  },
+  {
+   "line": 6,
+   "mem": [
+    {
+     "n": "a",
+     "t": "int",
+     "v": "2"
+    }
+   ],
+   "out": "",
+   "note": "Result: a is 2. Rule of thumb: <b>copy<\/b> small values, <b>const T&amp;<\/b> to read big objects, <b>T&amp;<\/b> to modify the caller's variable."
+  }
+ ]
+}
 </script>
 </body>
 </html>

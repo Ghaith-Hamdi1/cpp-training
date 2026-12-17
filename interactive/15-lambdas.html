@@ -6,6 +6,7 @@
 <title>Lambdas</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="lambdas" data-kind="lesson">
 <main>
@@ -203,30 +204,108 @@ const int limit = [&] { return fast ? 100 : 10; }();      // called at once: ini
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
-CT.stepper('#st-lambda', {
-  title: 'Lambda captures: by value vs by reference',
-  code: String.raw`
-int x = 1;
-auto byVal = [x]  { return x; };
-auto byRef = [&x] { return x; };
-x = 2;
-std::cout << byVal() << byRef();
-`,
-  steps: [
-    { line: 1, mem: [{ n: 'x', t: 'int', v: '1' }], note: 'A local <b>x</b> holds 1.' },
-    { line: 2, mem: [{ n: 'x', t: 'int', v: '1' }, { n: 'byVal.x', t: 'int (member)', v: '1', p: 'a snapshot' }],
-      note: '<code>[x]</code>: the lambda is a small object with its own <b>member copy</b> of x, taken <i>now</i>.' },
-    { line: 3, mem: [{ n: 'x', t: 'int', v: '1' }, { n: 'byVal.x', t: 'int (member)', v: '1' }, { n: 'byRef.x', t: 'int& (member)', v: 'alias', to: 'x' }],
-      note: '<code>[&amp;x]</code>: the lambda stores a <b>reference</b> to the live x. Follow the arrow.' },
-    { line: 4, mem: [{ n: 'x', t: 'int', v: '2' }, { n: 'byVal.x', t: 'int (member)', v: '1' }, { n: 'byRef.x', t: 'int& (member)', v: 'alias', to: 'x' }],
-      note: 'x changes to 2. The snapshot inside <b>byVal</b> is still 1. <b>byRef</b> sees the change.' },
-    { line: 5, mem: [{ n: 'x', t: 'int', v: '2' }, { n: 'byVal.x', t: 'int (member)', v: '1' }, { n: 'byRef.x', t: 'int& (member)', v: 'alias', to: 'x' }], out: '12\n',
-      note: 'Prints <b>12</b>. A reference capture that outlives x (returned, or run later on another thread) <b>dangles</b>: capture by value when a lambda escapes its scope.' }
-  ]
-});
-
+<script type="application/json" data-widget="stepper" data-target="#st-lambda">
+{
+ "title": "Lambda captures: by value vs by reference",
+ "code": "\nint x = 1;\nauto byVal = [x]  { return x; };\nauto byRef = [&x] { return x; };\nx = 2;\nstd::cout << byVal() << byRef();\n",
+ "steps": [
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "x",
+     "t": "int",
+     "v": "1"
+    }
+   ],
+   "note": "A local <b>x<\/b> holds 1."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "x",
+     "t": "int",
+     "v": "1"
+    },
+    {
+     "n": "byVal.x",
+     "t": "int (member)",
+     "v": "1",
+     "p": "a snapshot"
+    }
+   ],
+   "note": "<code>[x]<\/code>: the lambda is a small object with its own <b>member copy<\/b> of x, taken <i>now<\/i>."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "x",
+     "t": "int",
+     "v": "1"
+    },
+    {
+     "n": "byVal.x",
+     "t": "int (member)",
+     "v": "1"
+    },
+    {
+     "n": "byRef.x",
+     "t": "int& (member)",
+     "v": "alias",
+     "to": "x"
+    }
+   ],
+   "note": "<code>[&amp;x]<\/code>: the lambda stores a <b>reference<\/b> to the live x. Follow the arrow."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "x",
+     "t": "int",
+     "v": "2"
+    },
+    {
+     "n": "byVal.x",
+     "t": "int (member)",
+     "v": "1"
+    },
+    {
+     "n": "byRef.x",
+     "t": "int& (member)",
+     "v": "alias",
+     "to": "x"
+    }
+   ],
+   "note": "x changes to 2. The snapshot inside <b>byVal<\/b> is still 1. <b>byRef<\/b> sees the change."
+  },
+  {
+   "line": 5,
+   "mem": [
+    {
+     "n": "x",
+     "t": "int",
+     "v": "2"
+    },
+    {
+     "n": "byVal.x",
+     "t": "int (member)",
+     "v": "1"
+    },
+    {
+     "n": "byRef.x",
+     "t": "int& (member)",
+     "v": "alias",
+     "to": "x"
+    }
+   ],
+   "out": "12\n",
+   "note": "Prints <b>12<\/b>. A reference capture that outlives x (returned, or run later on another thread) <b>dangles<\/b>: capture by value when a lambda escapes its scope."
+  }
+ ]
+}
 </script>
 </body>
 </html>

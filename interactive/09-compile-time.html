@@ -6,6 +6,7 @@
 <title>Type Traits, Concepts and Compile-time C++</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="compiletime" data-kind="lesson">
 <main>
@@ -216,8 +217,7 @@ static_assert(Fact<5>::value == 120);
 </section>
 </main>
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
+<script type="module">
 (function () {
   const root = document.getElementById('w-traits');
   root.className = 'widget';

@@ -15,7 +15,7 @@ export function loadRegistry() {
   return sandbox.CT;
 }
 
-/** The ids of the sections of a lesson page, exactly as app.js assigns them (explicit id, else s<position>). */
+/** The ids of the sections of a lesson page, exactly as js/pages/lesson.js assigns them (explicit id, else s<position>). */
 export function sectionIds(html) {
   const main = (html.replace(/\r\n/g, '\n').match(/<main[^>]*>([\s\S]*)<\/main>/) || [, ''])[1];
   return [...main.matchAll(/<section([^>]*)>/g)].map((m, i) => (m[1].match(/\sid="([^"]+)"/) || [, 's' + (i + 1)])[1]);

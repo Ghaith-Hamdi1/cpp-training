@@ -6,6 +6,7 @@
 <title>Mutexes and Locking</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="mutexes" data-kind="lesson">
 <main>
@@ -251,37 +252,155 @@ If <code>pop()</code> returned by value and the copy threw after removal, the el
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
-CT.threadsim('#sim-mutex', {
-  title: 'Same threads, each increment protected by mutex m',
-  threads: [{ name: 'A', prog: INC2_LOCKED }, { name: 'B', prog: INC2_LOCKED }],
-  vars: { counter: 0 }, mutexes: ['m'], show: 'counter', expect: 4,
-  help: 'Try to interleave them: once one thread holds m, the other cannot pass m.lock() until it is released.'
-});
-
-CT.stepper('#st-iface', {
-  title: 'Two threads running check-then-act on a stack that holds one element',
-  code: String.raw`
-if (!s.empty()) {
-    int v = s.top();
-    s.pop();
-    use(v);
+<script type="application/json" data-widget="threadsim" data-target="#sim-mutex">
+{
+ "title": "Same threads, each increment protected by mutex m",
+ "threads": [
+  {
+   "name": "A",
+   "prog": [
+    "m.lock()",
+    "r = counter",
+    "r = r + 1",
+    "counter = r",
+    "m.unlock()",
+    "m.lock()",
+    "r = counter",
+    "r = r + 1",
+    "counter = r",
+    "m.unlock()"
+   ]
+  },
+  {
+   "name": "B",
+   "prog": [
+    "m.lock()",
+    "r = counter",
+    "r = r + 1",
+    "counter = r",
+    "m.unlock()",
+    "m.lock()",
+    "r = counter",
+    "r = r + 1",
+    "counter = r",
+    "m.unlock()"
+   ]
+  }
+ ],
+ "vars": {
+  "counter": 0
+ },
+ "mutexes": [
+  "m"
+ ],
+ "show": "counter",
+ "expect": 4,
+ "help": "Try to interleave them: once one thread holds m, the other cannot pass m.lock() until it is released."
 }
-`,
-  steps: [
-    { line: 1, mem: [{ n: 'stack s', t: '1 element', v: '[ 7 ]' }, { n: 'thread A', v: 'empty() -> false' }, { n: 'thread B', v: 'waiting to run' }],
-      note: '<b>Thread A</b> calls <code>empty()</code>. The call locks, checks and unlocks correctly: the stack has an element, so the answer is false (not empty).' },
-    { line: 1, mem: [{ n: 'stack s', t: '1 element', v: '[ 7 ]' }, { n: 'thread A', v: 'empty() -> false' }, { n: 'thread B', v: 'empty() -> false' }],
-      note: 'The scheduler switches. <b>Thread B</b> runs the same check. The stack is still untouched, so B also gets "not empty". Each call was perfectly protected, yet both threads now believe they may take an element.' },
-    { line: 2, mem: [{ n: 'stack s', t: '1 element', v: '[ 7 ]' }, { n: 'thread A', v: 'v = top() = 7' }, { n: 'thread B', v: 'empty() -> false' }],
-      note: '<b>Thread A</b> reads the top element: 7.' },
-    { line: 3, mem: [{ n: 'stack s', t: 'EMPTY', v: '[ ]' }, { n: 'thread A', v: 'pop() done, has 7' }, { n: 'thread B', v: 'still believes: not empty' }],
-      note: '<b>Thread A</b> pops. The stack is now empty. B\'s earlier answer is <b>stale</b>: it was true when given and false a moment later.' },
-    { line: 2, mem: [{ n: 'stack s', t: 'EMPTY', v: '[ ]' }, { n: 'thread A', v: 'using 7' }, { n: 'thread B', v: 'top() on EMPTY stack: UNDEFINED BEHAVIOR', dead: true }],
-      note: '<b>Thread B</b> calls <code>top()</code> on an empty stack: undefined behavior. (In a slightly different interleaving, B reads 7 before A pops, and both threads process the same element.) No amount of locking inside <code>empty()</code>, <code>top()</code> and <code>pop()</code> can prevent this. The interface forces callers to do three separate steps. Fix: one <code>try_pop()</code> that does all three under a single lock.' }
-  ]
-});
+</script>
+<script type="application/json" data-widget="stepper" data-target="#st-iface">
+{
+ "title": "Two threads running check-then-act on a stack that holds one element",
+ "code": "\nif (!s.empty()) {\n    int v = s.top();\n    s.pop();\n    use(v);\n}\n",
+ "steps": [
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "stack s",
+     "t": "1 element",
+     "v": "[ 7 ]"
+    },
+    {
+     "n": "thread A",
+     "v": "empty() -> false"
+    },
+    {
+     "n": "thread B",
+     "v": "waiting to run"
+    }
+   ],
+   "note": "<b>Thread A<\/b> calls <code>empty()<\/code>. The call locks, checks and unlocks correctly: the stack has an element, so the answer is false (not empty)."
+  },
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "stack s",
+     "t": "1 element",
+     "v": "[ 7 ]"
+    },
+    {
+     "n": "thread A",
+     "v": "empty() -> false"
+    },
+    {
+     "n": "thread B",
+     "v": "empty() -> false"
+    }
+   ],
+   "note": "The scheduler switches. <b>Thread B<\/b> runs the same check. The stack is still untouched, so B also gets \"not empty\". Each call was perfectly protected, yet both threads now believe they may take an element."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "stack s",
+     "t": "1 element",
+     "v": "[ 7 ]"
+    },
+    {
+     "n": "thread A",
+     "v": "v = top() = 7"
+    },
+    {
+     "n": "thread B",
+     "v": "empty() -> false"
+    }
+   ],
+   "note": "<b>Thread A<\/b> reads the top element: 7."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "stack s",
+     "t": "EMPTY",
+     "v": "[ ]"
+    },
+    {
+     "n": "thread A",
+     "v": "pop() done, has 7"
+    },
+    {
+     "n": "thread B",
+     "v": "still believes: not empty"
+    }
+   ],
+   "note": "<b>Thread A<\/b> pops. The stack is now empty. B's earlier answer is <b>stale<\/b>: it was true when given and false a moment later."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "stack s",
+     "t": "EMPTY",
+     "v": "[ ]"
+    },
+    {
+     "n": "thread A",
+     "v": "using 7"
+    },
+    {
+     "n": "thread B",
+     "v": "top() on EMPTY stack: UNDEFINED BEHAVIOR",
+     "dead": true
+    }
+   ],
+   "note": "<b>Thread B<\/b> calls <code>top()<\/code> on an empty stack: undefined behavior. (In a slightly different interleaving, B reads 7 before A pops, and both threads process the same element.) No amount of locking inside <code>empty()<\/code>, <code>top()<\/code> and <code>pop()<\/code> can prevent this. The interface forces callers to do three separate steps. Fix: one <code>try_pop()<\/code> that does all three under a single lock."
+  }
+ ]
+}
 </script>
 </body>
 </html>

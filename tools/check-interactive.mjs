@@ -18,6 +18,17 @@ for (const f of readdirSync(root).filter((n) => n.endsWith('.html'))) {
     if (t.startsWith('../')) { err(`${f}: ${t} leaves interactive/, which GitHub Pages does not publish: use a github.com/.../blob/main/ URL`); continue; }
     if (!existsSync(resolve(dirname(join(root, f)), t))) err(`${f}: missing local target ${t}`);
   }
+  // every page runs through the module entry point, and its widgets are JSON blocks that js/main.js mounts
+  if (!html.includes('<script type="module" src="js/main.js"></script>')) err(`${f}: does not load js/main.js`);
+  if (/<script>\s*CT\./.test(html)) err(`${f}: inline CT.* call: declare the widget as a <script type="application/json" data-widget> block`);
+  for (const m of html.matchAll(/<script type="application\/json" data-widget="([^"]*)" data-target="#([^"]*)">([\s\S]*?)<\/script>/g)) {
+    const [, name, target, body] = m;
+    if (!['stepper', 'threadsim', 'memsim', 'quiz'].includes(name)) err(`${f}: unknown widget ${name}`);
+    if (!new RegExp(`id="${target}"`).test(html)) err(`${f}: widget ${name} targets #${target}, which is not on the page`);
+    let cfg;
+    try { cfg = JSON.parse(body); } catch (e) { err(`${f}: widget ${name} #${target}: ${e.message}`); continue; }
+    if (name === 'quiz' && !html.includes(`assets/data/quiz-${cfg.quiz}.js`)) err(`${f}: quiz widget for ${cfg.quiz} without its data script`);
+  }
 }
 
 const dataDir = join(root, 'assets', 'data');

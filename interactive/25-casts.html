@@ -6,6 +6,7 @@
 <title>Casts and Type Conversions</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="casts" data-kind="lesson">
 <main>
@@ -238,27 +239,115 @@ auto u2 = std::bit_cast<std::uint32_t>(f);                 // C++20: the same, i
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
-CT.stepper('#st-promo', {
-  title: 'Promotion and the signed/unsigned trap',
-  code: String.raw`
-unsigned char a = 200, b = 100;
-auto s = a + b;
-unsigned char t = a + b;
-bool lt = (-1 < 1u);
-`,
-  steps: [
-    { line: 1, mem: [{ n: 'a', t: 'unsigned char', v: '200' }, { n: 'b', t: 'unsigned char', v: '100' }],
-      note: 'Two one-byte variables.' },
-    { line: 2, mem: [{ n: 'a', t: 'unsigned char', v: '200' }, { n: 'b', t: 'unsigned char', v: '100' }, { n: 's', t: 'int', v: '300', p: 'a + b was done in int' }],
-      note: 'Types smaller than <code>int</code> are <b>promoted to <code>int</code></b> before arithmetic, so <code>a + b</code> is an <code>int</code> and nothing overflows: <b>300</b>.' },
-    { line: 3, mem: [{ n: 'a', t: 'unsigned char', v: '200' }, { n: 'b', t: 'unsigned char', v: '100' }, { n: 's', t: 'int', v: '300' }, { n: 't', t: 'unsigned char', v: '44', p: '300 mod 256' }],
-      note: 'Storing the <code>int</code> 300 back into a one-byte unsigned type <b>wraps</b>: 300 mod 256 = <b>44</b>. The promotion is silent and so is the truncation.' },
-    { line: 4, mem: [{ n: 'a', t: 'unsigned char', v: '200' }, { n: 'b', t: 'unsigned char', v: '100' }, { n: 's', t: 'int', v: '300' }, { n: 't', t: 'unsigned char', v: '44' }, { n: '-1 (as unsigned)', t: 'unsigned int', v: '4294967295', p: 'converted for the comparison' }, { n: 'lt', t: 'bool', v: 'false' }],
-      note: 'Comparing a signed with an unsigned value converts the <b>signed</b> one to unsigned: <code>-1</code> becomes 4294967295, which is not less than 1, so <code>lt</code> is <b>false</b>. This is what <code>-Wsign-compare</code> warns about.' }
-  ]
-});
+<script type="application/json" data-widget="stepper" data-target="#st-promo">
+{
+ "title": "Promotion and the signed/unsigned trap",
+ "code": "\nunsigned char a = 200, b = 100;\nauto s = a + b;\nunsigned char t = a + b;\nbool lt = (-1 < 1u);\n",
+ "steps": [
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "a",
+     "t": "unsigned char",
+     "v": "200"
+    },
+    {
+     "n": "b",
+     "t": "unsigned char",
+     "v": "100"
+    }
+   ],
+   "note": "Two one-byte variables."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "a",
+     "t": "unsigned char",
+     "v": "200"
+    },
+    {
+     "n": "b",
+     "t": "unsigned char",
+     "v": "100"
+    },
+    {
+     "n": "s",
+     "t": "int",
+     "v": "300",
+     "p": "a + b was done in int"
+    }
+   ],
+   "note": "Types smaller than <code>int<\/code> are <b>promoted to <code>int<\/code><\/b> before arithmetic, so <code>a + b<\/code> is an <code>int<\/code> and nothing overflows: <b>300<\/b>."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "a",
+     "t": "unsigned char",
+     "v": "200"
+    },
+    {
+     "n": "b",
+     "t": "unsigned char",
+     "v": "100"
+    },
+    {
+     "n": "s",
+     "t": "int",
+     "v": "300"
+    },
+    {
+     "n": "t",
+     "t": "unsigned char",
+     "v": "44",
+     "p": "300 mod 256"
+    }
+   ],
+   "note": "Storing the <code>int<\/code> 300 back into a one-byte unsigned type <b>wraps<\/b>: 300 mod 256 = <b>44<\/b>. The promotion is silent and so is the truncation."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "a",
+     "t": "unsigned char",
+     "v": "200"
+    },
+    {
+     "n": "b",
+     "t": "unsigned char",
+     "v": "100"
+    },
+    {
+     "n": "s",
+     "t": "int",
+     "v": "300"
+    },
+    {
+     "n": "t",
+     "t": "unsigned char",
+     "v": "44"
+    },
+    {
+     "n": "-1 (as unsigned)",
+     "t": "unsigned int",
+     "v": "4294967295",
+     "p": "converted for the comparison"
+    },
+    {
+     "n": "lt",
+     "t": "bool",
+     "v": "false"
+    }
+   ],
+   "note": "Comparing a signed with an unsigned value converts the <b>signed<\/b> one to unsigned: <code>-1<\/code> becomes 4294967295, which is not less than 1, so <code>lt<\/code> is <b>false<\/b>. This is what <code>-Wsign-compare<\/code> warns about."
+  }
+ ]
+}
 </script>
 </body>
 </html>

@@ -6,6 +6,7 @@
 <title>RAII and Exceptions</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="core" data-kind="lesson">
 <main>
@@ -175,56 +176,153 @@ void Table::replaceAll(const std::vector<Row>& fresh) {
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
-CT.stepper('#st-raii', {
-  title: 'RAII and stack unwinding',
-  code: String.raw`
-void work() {
-    File f("data.txt");
-    risky();               // throws!
+<script type="application/json" data-widget="stepper" data-target="#st-raii">
+{
+ "title": "RAII and stack unwinding",
+ "code": "\nvoid work() {\n    File f(\"data.txt\");\n    risky();               // throws!\n}\n\ntry { work(); }\ncatch (const std::exception& e) { }\n",
+ "steps": [
+  {
+   "line": 6,
+   "mem": [],
+   "note": "We call <b>work()<\/b> inside a try block."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "f (File)",
+     "v": "file OPEN"
+    }
+   ],
+   "out": "File opened\n",
+   "note": "<b>Acquire in the constructor.<\/b> The File object now owns an open file handle."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "f (File)",
+     "v": "file OPEN"
+    }
+   ],
+   "out": "",
+   "note": "<code>risky()<\/code> throws an exception. Normal execution stops here: the lines after it will not run."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "f (File)",
+     "v": "file CLOSED",
+     "dead": true
+    }
+   ],
+   "out": "File closed (destructor ran)\n",
+   "note": "<b>Stack unwinding.<\/b> On the way out of <b>work()<\/b> the runtime destroys every local, so <b>~File runs and closes the file<\/b>. No <code>finally<\/code>, no manual cleanup, no leak."
+  },
+  {
+   "line": 7,
+   "mem": [
+    {
+     "n": "f (File)",
+     "v": "file CLOSED",
+     "dead": true
+    }
+   ],
+   "out": "caught\n",
+   "note": "The exception reaches the matching <b>catch<\/b>. The resource was already released along the way. This is exactly why RAII and exceptions work so well together."
+  }
+ ]
 }
-
-try { work(); }
-catch (const std::exception& e) { }
-`,
-  steps: [
-    { line: 6, mem: [], note: 'We call <b>work()</b> inside a try block.' },
-    { line: 2, mem: [{ n: 'f (File)', v: 'file OPEN' }], out: 'File opened\n',
-      note: '<b>Acquire in the constructor.</b> The File object now owns an open file handle.' },
-    { line: 3, mem: [{ n: 'f (File)', v: 'file OPEN' }], out: '', note: '<code>risky()</code> throws an exception. Normal execution stops here: the lines after it will not run.' },
-    { line: 4, mem: [{ n: 'f (File)', v: 'file CLOSED', dead: true }], out: 'File closed (destructor ran)\n',
-      note: '<b>Stack unwinding.</b> On the way out of <b>work()</b> the runtime destroys every local, so <b>~File runs and closes the file</b>. No <code>finally</code>, no manual cleanup, no leak.' },
-    { line: 7, mem: [{ n: 'f (File)', v: 'file CLOSED', dead: true }], out: 'caught\n',
-      note: 'The exception reaches the matching <b>catch</b>. The resource was already released along the way. This is exactly why RAII and exceptions work so well together.' }
-  ]
-});
-
-
-CT.stepper('#st-guard', {
-  title: 'A scope guard rolls back on an exception',
-  code: String.raw`
-void transfer() {
-    begin();
-    ScopeExit rollback(undo);
-    step1();
-    step2();                  // throws!
-    rollback.release();
+</script>
+<script type="application/json" data-widget="stepper" data-target="#st-guard">
+{
+ "title": "A scope guard rolls back on an exception",
+ "code": "\nvoid transfer() {\n    begin();\n    ScopeExit rollback(undo);\n    step1();\n    step2();                  // throws!\n    rollback.release();\n}\n",
+ "steps": [
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "db",
+     "t": "state",
+     "v": "transaction open",
+     "k": "static"
+    }
+   ],
+   "note": "<code>begin()<\/code> opens a transaction. From here on, an early exit must undo it."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "db",
+     "t": "state",
+     "v": "transaction open",
+     "k": "static"
+    },
+    {
+     "n": "rollback",
+     "t": "ScopeExit",
+     "v": "active: will run undo()"
+    }
+   ],
+   "note": "The <b>guard<\/b> is a local object. Its destructor will call <code>undo<\/code> unless it was released."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "db",
+     "t": "state",
+     "v": "step 1 applied",
+     "k": "static"
+    },
+    {
+     "n": "rollback",
+     "t": "ScopeExit",
+     "v": "active: will run undo()"
+    }
+   ],
+   "note": "<code>step1()<\/code> succeeds and changes the database."
+  },
+  {
+   "line": 5,
+   "mem": [
+    {
+     "n": "db",
+     "t": "state",
+     "v": "step 1 applied",
+     "k": "static"
+    },
+    {
+     "n": "rollback",
+     "t": "ScopeExit",
+     "v": "active: will run undo()"
+    }
+   ],
+   "note": "<code>step2()<\/code> <b>throws<\/b>. The lines after it, including <code>release()<\/code>, never run."
+  },
+  {
+   "line": 6,
+   "mem": [
+    {
+     "n": "db",
+     "t": "state",
+     "v": "rolled back",
+     "k": "static"
+    },
+    {
+     "n": "rollback",
+     "t": "ScopeExit",
+     "v": "destroyed: undo() ran",
+     "dead": true
+    }
+   ],
+   "note": "<b>Stack unwinding<\/b> destroys <code>rollback<\/code>; its destructor sees it is still active and runs <code>undo()<\/code>. The database is back to its original state. On the success path, <code>release()<\/code> would have deactivated the guard first, so the changes would stay."
+  }
+ ]
 }
-`,
-  steps: [
-    { line: 2, mem: [{ n: 'db', t: 'state', v: 'transaction open', k: 'static' }],
-      note: '<code>begin()</code> opens a transaction. From here on, an early exit must undo it.' },
-    { line: 3, mem: [{ n: 'db', t: 'state', v: 'transaction open', k: 'static' }, { n: 'rollback', t: 'ScopeExit', v: 'active: will run undo()' }],
-      note: 'The <b>guard</b> is a local object. Its destructor will call <code>undo</code> unless it was released.' },
-    { line: 4, mem: [{ n: 'db', t: 'state', v: 'step 1 applied', k: 'static' }, { n: 'rollback', t: 'ScopeExit', v: 'active: will run undo()' }],
-      note: '<code>step1()</code> succeeds and changes the database.' },
-    { line: 5, mem: [{ n: 'db', t: 'state', v: 'step 1 applied', k: 'static' }, { n: 'rollback', t: 'ScopeExit', v: 'active: will run undo()' }],
-      note: '<code>step2()</code> <b>throws</b>. The lines after it, including <code>release()</code>, never run.' },
-    { line: 6, mem: [{ n: 'db', t: 'state', v: 'rolled back', k: 'static' }, { n: 'rollback', t: 'ScopeExit', v: 'destroyed: undo() ran', dead: true }],
-      note: '<b>Stack unwinding</b> destroys <code>rollback</code>; its destructor sees it is still active and runs <code>undo()</code>. The database is back to its original state. On the success path, <code>release()</code> would have deactivated the guard first, so the changes would stay.' }
-  ]
-});
 </script>
 </body>
 </html>

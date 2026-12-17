@@ -6,7 +6,7 @@ import { loadRegistry } from './lib/registry.mjs';
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log('ok  ' + name); };
 
-// A store like the one in app.js, backed by a Map. Keys carry no prefix.
+// A store like the one in interactive/js/core/store.js, backed by a Map. Keys carry no prefix.
 const makeStore = (initial = {}) => {
   const m = new Map(Object.entries(initial));
   return { get: (k, d) => (m.has(k) ? JSON.parse(JSON.stringify(m.get(k))) : d), set: (k, v) => m.set(k, v), dump: () => Object.fromEntries(m) };

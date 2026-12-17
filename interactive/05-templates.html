@@ -6,6 +6,7 @@
 <title>Function Templates</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="templates" data-kind="lesson">
 <main>
@@ -184,30 +185,8 @@ sizeof...(Args);                                          // number of elements 
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
-CT.stepper('#st-variadic', {
-  title: 'Recursive instantiation of sum(1, 2, 3)',
-  code: String.raw`
-template <typename T>
-T sum(T v) { return v; }
-template <typename T, typename... Rest>
-T sum(T first, Rest... rest) { return first + sum(rest...); }
+<script type="module">
 
-sum(1, 2, 3);
-`,
-  steps: [
-    { line: 6, mem: [], note: 'We call <code>sum(1, 2, 3)</code>. The compiler deduces <code>T = int</code> and <code>Rest = {int, int}</code>.' },
-    { line: 4, mem: [{ n: 'sum(1, 2, 3)', t: 'sum<int,int,int>', v: '1 + sum(2, 3)', k: 'inst' }], note: 'It <b>instantiates</b> the variadic overload for these types. Its body contains a call <code>sum(rest...)</code> = <code>sum(2, 3)</code>, which needs another instantiation.' },
-    { line: 4, mem: [{ n: 'sum(1, 2, 3)', t: 'int,int,int', v: '1 + sum(2, 3)', k: 'inst' }, { n: 'sum(2, 3)', t: 'int,int', v: '2 + sum(3)', k: 'inst' }], note: 'A second instantiation, for two arguments. It calls <code>sum(3)</code>.' },
-    { line: 2, mem: [{ n: 'sum(1, 2, 3)', t: 'int,int,int', v: '1 + sum(2, 3)', k: 'inst' }, { n: 'sum(2, 3)', t: 'int,int', v: '2 + sum(3)', k: 'inst' }, { n: 'sum(3)', t: 'int', v: 'return 3', k: 'inst' }],
-      note: 'With one argument the <b>base case</b> overload is chosen (it is the better match), and the recursion stops. Three real functions now exist, all generated at compile time.' },
-    { line: 4, mem: [{ n: 'sum(1, 2, 3)', t: 'int,int,int', v: '1 + 5', k: 'inst' }, { n: 'sum(2, 3)', t: 'int,int', v: '2 + 3 = 5', k: 'inst' }, { n: 'sum(3)', t: 'int', v: 'return 3', k: 'inst' }],
-      note: 'At runtime the calls unwind: <code>sum(2, 3)</code> returns 2 + 3 = 5.' },
-    { line: 4, mem: [{ n: 'sum(1, 2, 3)', t: 'int,int,int', v: '1 + 5 = 6', k: 'inst' }, { n: 'sum(2, 3)', t: 'int,int', v: '2 + 3 = 5', k: 'inst' }, { n: 'sum(3)', t: 'int', v: 'return 3', k: 'inst' }], out: '6\n',
-      note: 'The result is 6. Optimising compilers usually inline the whole chain into a single constant. With a C++17 fold expression, <code>(args + ...)</code>, you get the same result without writing the recursion.' }
-  ]
-});
 
 (function () {
   const root = document.getElementById('w-inst');
@@ -267,6 +246,122 @@ sum(1, 2, 3);
   show();
 })();
 
+</script>
+<script type="application/json" data-widget="stepper" data-target="#st-variadic">
+{
+ "title": "Recursive instantiation of sum(1, 2, 3)",
+ "code": "\ntemplate <typename T>\nT sum(T v) { return v; }\ntemplate <typename T, typename... Rest>\nT sum(T first, Rest... rest) { return first + sum(rest...); }\n\nsum(1, 2, 3);\n",
+ "steps": [
+  {
+   "line": 6,
+   "mem": [],
+   "note": "We call <code>sum(1, 2, 3)<\/code>. The compiler deduces <code>T = int<\/code> and <code>Rest = {int, int}<\/code>."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "sum(1, 2, 3)",
+     "t": "sum<int,int,int>",
+     "v": "1 + sum(2, 3)",
+     "k": "inst"
+    }
+   ],
+   "note": "It <b>instantiates<\/b> the variadic overload for these types. Its body contains a call <code>sum(rest...)<\/code> = <code>sum(2, 3)<\/code>, which needs another instantiation."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "sum(1, 2, 3)",
+     "t": "int,int,int",
+     "v": "1 + sum(2, 3)",
+     "k": "inst"
+    },
+    {
+     "n": "sum(2, 3)",
+     "t": "int,int",
+     "v": "2 + sum(3)",
+     "k": "inst"
+    }
+   ],
+   "note": "A second instantiation, for two arguments. It calls <code>sum(3)<\/code>."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "sum(1, 2, 3)",
+     "t": "int,int,int",
+     "v": "1 + sum(2, 3)",
+     "k": "inst"
+    },
+    {
+     "n": "sum(2, 3)",
+     "t": "int,int",
+     "v": "2 + sum(3)",
+     "k": "inst"
+    },
+    {
+     "n": "sum(3)",
+     "t": "int",
+     "v": "return 3",
+     "k": "inst"
+    }
+   ],
+   "note": "With one argument the <b>base case<\/b> overload is chosen (it is the better match), and the recursion stops. Three real functions now exist, all generated at compile time."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "sum(1, 2, 3)",
+     "t": "int,int,int",
+     "v": "1 + 5",
+     "k": "inst"
+    },
+    {
+     "n": "sum(2, 3)",
+     "t": "int,int",
+     "v": "2 + 3 = 5",
+     "k": "inst"
+    },
+    {
+     "n": "sum(3)",
+     "t": "int",
+     "v": "return 3",
+     "k": "inst"
+    }
+   ],
+   "note": "At runtime the calls unwind: <code>sum(2, 3)<\/code> returns 2 + 3 = 5."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "sum(1, 2, 3)",
+     "t": "int,int,int",
+     "v": "1 + 5 = 6",
+     "k": "inst"
+    },
+    {
+     "n": "sum(2, 3)",
+     "t": "int,int",
+     "v": "2 + 3 = 5",
+     "k": "inst"
+    },
+    {
+     "n": "sum(3)",
+     "t": "int",
+     "v": "return 3",
+     "k": "inst"
+    }
+   ],
+   "out": "6\n",
+   "note": "The result is 6. Optimising compilers usually inline the whole chain into a single constant. With a C++17 fold expression, <code>(args + ...)<\/code>, you get the same result without writing the recursion."
+  }
+ ]
+}
 </script>
 </body>
 </html>

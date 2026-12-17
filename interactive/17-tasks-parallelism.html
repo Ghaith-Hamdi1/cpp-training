@@ -6,6 +6,7 @@
 <title>Futures, async and Promises</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="tasks" data-kind="lesson">
 <main>
@@ -177,32 +178,182 @@ else
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
-CT.stepper('#st-future', {
-  title: 'promise and future: a one-shot channel between threads',
-  code: String.raw`
-std::promise<int> p;
-std::future<int> f = p.get_future();
-std::thread t([&p] { p.set_value(42); });
-int r = f.get();
-t.join();
-`,
-  steps: [
-    { line: 1, mem: [{ n: 'p', t: 'promise', v: '0x5000', p: 'writer end' }, { n: 'shared state @0x5000', t: 'internal', v: 'empty', k: 'heap' }],
-      note: 'Creating a <b>promise</b> allocates a hidden <b>shared state</b> that will hold the value or an exception.' },
-    { line: 2, mem: [{ n: 'p', t: 'promise', v: '0x5000', p: 'writer end' }, { n: 'f', t: 'future', v: '0x5000', p: 'reader end' }, { n: 'shared state @0x5000', t: 'internal', v: 'empty', k: 'heap' }],
-      note: '<code>get_future()</code> gives the <b>reader end</b>. Both ends now point at the same shared state.' },
-    { line: 3, mem: [{ n: 'p', t: 'promise', v: '0x5000', p: 'writer end' }, { n: 'f', t: 'future', v: '0x5000', p: 'reader end' }, { n: 'shared state @0x5000', t: 'internal', v: 'empty', k: 'heap' }, { n: 'worker thread', t: 'thread', v: 'running', k: 'threads' }],
-      note: 'A worker thread starts. It captured the promise by reference to fulfil it.' },
-    { line: 4, mem: [{ n: 'p', t: 'promise', v: '0x5000', p: 'writer end' }, { n: 'f', t: 'future', v: '0x5000', p: 'reader end' }, { n: 'shared state @0x5000', t: 'internal', v: 'empty', k: 'heap' }, { n: 'main thread', t: 'thread', v: 'BLOCKED in f.get()', k: 'threads' }, { n: 'worker thread', t: 'thread', v: 'running', k: 'threads' }],
-      note: '<code>f.get()</code> <b>blocks</b> the main thread until a value is ready (no busy waiting).' },
-    { line: 3, mem: [{ n: 'p', t: 'promise', v: '0x5000', p: 'writer end' }, { n: 'f', t: 'future', v: '0x5000', p: 'reader end' }, { n: 'shared state @0x5000', t: 'internal', v: 'READY: 42', k: 'heap' }, { n: 'main thread', t: 'thread', v: 'woken', k: 'threads' }, { n: 'worker thread', t: 'thread', v: 'finished', k: 'threads' }],
-      note: '<code>p.set_value(42)</code> stores 42 in the shared state and wakes the waiter. (<code>set_exception</code> would store an error that <code>get()</code> rethrows.)' },
-    { line: 5, mem: [{ n: 'r', t: 'int', v: '42' }, { n: 'shared state @0x5000', t: 'internal', v: 'consumed (get works once)', k: 'heap', dead: true }, { n: 'worker thread', t: 'thread', v: 'joined', k: 'threads', dead: true }],
-      note: 'main resumes with <b>r = 42</b>, then joins the finished worker. <code>std::async</code> and <code>packaged_task</code> are this same mechanism with the promise hidden.' }
-  ]
-});
+<script type="application/json" data-widget="stepper" data-target="#st-future">
+{
+ "title": "promise and future: a one-shot channel between threads",
+ "code": "\nstd::promise<int> p;\nstd::future<int> f = p.get_future();\nstd::thread t([&p] { p.set_value(42); });\nint r = f.get();\nt.join();\n",
+ "steps": [
+  {
+   "line": 1,
+   "mem": [
+    {
+     "n": "p",
+     "t": "promise",
+     "v": "0x5000",
+     "p": "writer end"
+    },
+    {
+     "n": "shared state @0x5000",
+     "t": "internal",
+     "v": "empty",
+     "k": "heap"
+    }
+   ],
+   "note": "Creating a <b>promise<\/b> allocates a hidden <b>shared state<\/b> that will hold the value or an exception."
+  },
+  {
+   "line": 2,
+   "mem": [
+    {
+     "n": "p",
+     "t": "promise",
+     "v": "0x5000",
+     "p": "writer end"
+    },
+    {
+     "n": "f",
+     "t": "future",
+     "v": "0x5000",
+     "p": "reader end"
+    },
+    {
+     "n": "shared state @0x5000",
+     "t": "internal",
+     "v": "empty",
+     "k": "heap"
+    }
+   ],
+   "note": "<code>get_future()<\/code> gives the <b>reader end<\/b>. Both ends now point at the same shared state."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "p",
+     "t": "promise",
+     "v": "0x5000",
+     "p": "writer end"
+    },
+    {
+     "n": "f",
+     "t": "future",
+     "v": "0x5000",
+     "p": "reader end"
+    },
+    {
+     "n": "shared state @0x5000",
+     "t": "internal",
+     "v": "empty",
+     "k": "heap"
+    },
+    {
+     "n": "worker thread",
+     "t": "thread",
+     "v": "running",
+     "k": "threads"
+    }
+   ],
+   "note": "A worker thread starts. It captured the promise by reference to fulfil it."
+  },
+  {
+   "line": 4,
+   "mem": [
+    {
+     "n": "p",
+     "t": "promise",
+     "v": "0x5000",
+     "p": "writer end"
+    },
+    {
+     "n": "f",
+     "t": "future",
+     "v": "0x5000",
+     "p": "reader end"
+    },
+    {
+     "n": "shared state @0x5000",
+     "t": "internal",
+     "v": "empty",
+     "k": "heap"
+    },
+    {
+     "n": "main thread",
+     "t": "thread",
+     "v": "BLOCKED in f.get()",
+     "k": "threads"
+    },
+    {
+     "n": "worker thread",
+     "t": "thread",
+     "v": "running",
+     "k": "threads"
+    }
+   ],
+   "note": "<code>f.get()<\/code> <b>blocks<\/b> the main thread until a value is ready (no busy waiting)."
+  },
+  {
+   "line": 3,
+   "mem": [
+    {
+     "n": "p",
+     "t": "promise",
+     "v": "0x5000",
+     "p": "writer end"
+    },
+    {
+     "n": "f",
+     "t": "future",
+     "v": "0x5000",
+     "p": "reader end"
+    },
+    {
+     "n": "shared state @0x5000",
+     "t": "internal",
+     "v": "READY: 42",
+     "k": "heap"
+    },
+    {
+     "n": "main thread",
+     "t": "thread",
+     "v": "woken",
+     "k": "threads"
+    },
+    {
+     "n": "worker thread",
+     "t": "thread",
+     "v": "finished",
+     "k": "threads"
+    }
+   ],
+   "note": "<code>p.set_value(42)<\/code> stores 42 in the shared state and wakes the waiter. (<code>set_exception<\/code> would store an error that <code>get()<\/code> rethrows.)"
+  },
+  {
+   "line": 5,
+   "mem": [
+    {
+     "n": "r",
+     "t": "int",
+     "v": "42"
+    },
+    {
+     "n": "shared state @0x5000",
+     "t": "internal",
+     "v": "consumed (get works once)",
+     "k": "heap",
+     "dead": true
+    },
+    {
+     "n": "worker thread",
+     "t": "thread",
+     "v": "joined",
+     "k": "threads",
+     "dead": true
+    }
+   ],
+   "note": "main resumes with <b>r = 42<\/b>, then joins the finished worker. <code>std::async<\/code> and <code>packaged_task<\/code> are this same mechanism with the promise hidden."
+  }
+ ]
+}
 </script>
 </body>
 </html>

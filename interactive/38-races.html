@@ -6,6 +6,7 @@
 <title>Shared Data and Data Races</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body data-topic="races" data-kind="lesson">
 <main>
@@ -108,14 +109,40 @@ long long total = part[0] + part[1] + part[2] + part[3];   // join makes every w
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script>
-CT.threadsim('#sim-race', {
-  title: 'Two threads, each doing ++counter twice (no lock). Correct answer: 4',
-  threads: [{ name: 'A', prog: INC2 }, { name: 'B', prog: INC2 }],
-  vars: { counter: 0 }, show: 'counter', expect: 4,
-  help: 'Step A and B in any order. Each line is one instruction; the scheduler may switch threads between any two of them.'
-});
+<script type="application/json" data-widget="threadsim" data-target="#sim-race">
+{
+ "title": "Two threads, each doing ++counter twice (no lock). Correct answer: 4",
+ "threads": [
+  {
+   "name": "A",
+   "prog": [
+    "r = counter",
+    "r = r + 1",
+    "counter = r",
+    "r = counter",
+    "r = r + 1",
+    "counter = r"
+   ]
+  },
+  {
+   "name": "B",
+   "prog": [
+    "r = counter",
+    "r = r + 1",
+    "counter = r",
+    "r = counter",
+    "r = r + 1",
+    "counter = r"
+   ]
+  }
+ ],
+ "vars": {
+  "counter": 0
+ },
+ "show": "counter",
+ "expect": 4,
+ "help": "Step A and B in any order. Each line is one instruction; the scheduler may switch threads between any two of them."
+}
 </script>
 </body>
 </html>

@@ -44,11 +44,12 @@ The search index, mock-questions bank, offline cache, home page, menus, pager an
 </section>
 </main>
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
-<script> /* CT.stepper(...), CT.threadsim(...) calls */ </script>
+<script type="application/json" data-widget="stepper" data-target="#st-name">{ "title": "...", "code": "...", "steps": [] }</script>
 ```
 
-- `data-topic` must equal the registry `id`. The registry script goes **before** `app.js`.
+- The `<head>` loads `<script type="module" src="js/main.js"></script>` after the stylesheet. Modules run after the page is parsed, so the registry and any data scripts at the end of `<body>` are always loaded first.
+- `data-topic` must equal the registry `id`.
+- Interactive parts are declared as JSON, not code: `<script type="application/json" data-widget="NAME" data-target="#element-id">{ config }</script>`. `js/main.js` mounts each one into its target. Names: `stepper`, `threadsim`, `memsim`, and `quiz` (`{"quiz": "<lesson id>"}`). A one-off widget that needs its own code goes in a `<script type="module">`.
 - Each `<section>` is one page on screen. Keep sections short: one idea, ideally under about 250 words of prose plus code.
 - Section ids are `s1`, `s2`... by position unless you give one explicitly (`<section id="interface-races">`). Anything that links to a section by id (quiz tags, checklist links, reading guides, other lessons) depends on it. **Moving or renumbering sections breaks those links**, so pin an explicit `id` on a section before inserting sections ahead of it.
 - "Read more" notes (the book chapters and PDF pages that deepen a section) are generated at the end of lesson sections from the reading guides by `node tools/build-read-more.mjs`. Do not edit them by hand; add rows to the guides, or to EXTRA or HINTS in the tool.
@@ -63,8 +64,8 @@ The search index, mock-questions bank, offline cache, home page, menus, pager an
 ## 4. Visuals
 
 - **Diagram:** an inline `<figure class="fig"><svg viewBox="...">` using the classes in `style.css` (`.box`, `.acc`, `.gd`, `.bd`, `.wn`, `.ln`, `.ar`, `.t`, `.m`). Keep text inside the viewBox and clear of boxes.
-- **Step-through:** `<div id="st-name"></div>` plus `CT.stepper('#st-name', { title, code, steps })`. Each step is `{ line, mem: [...], out, note }`. A memory entry is `{ n, t, v, p, k, dead, to, fam }`: `n` name (put `@0x...` in a heap name and the address in the pointer's `v`, and an arrow is drawn), `t` type, `v` value, `p` caption, `k` region (`stack`, `heap`, `static`, `call`, `inst`, `queue`, `threads`), `dead` freed, `to` explicit arrow target, `fam` colour family (cells with the same family share a colour).
-- **Simulator:** `CT.threadsim` for interleavings.
+- **Step-through:** `<div id="st-name"></div>` plus a `data-widget="stepper"` block with `{ "title", "code", "steps" }`. Each step is `{ line, mem: [...], out, note }`. A memory entry is `{ n, t, v, p, k, dead, to, fam }`: `n` name (put `@0x...` in a heap name and the address in the pointer's `v`, and an arrow is drawn), `t` type, `v` value, `p` caption, `k` region (`stack`, `heap`, `static`, `call`, `inst`, `queue`, `threads`), `dead` freed, `to` explicit arrow target, `fam` colour family (cells with the same family share a colour).
+- **Simulator:** a `data-widget="threadsim"` block for interleavings, `data-widget="memsim"` for store buffers and memory orders.
 
 ## 5. Quiz data
 

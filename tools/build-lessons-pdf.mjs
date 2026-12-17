@@ -13,7 +13,8 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
 import { spawn } from 'node:child_process';
 import { loadRegistry, root } from './lib/registry.mjs';
 
@@ -155,9 +156,9 @@ function pdfPrep(file, splitCodePx, splitListPx) {
     });
   }
 
-  // The "Phase N of 8 ... checklist, book reading" line above the title: keep the phase and lesson number, drop the two website links
+  // The "Phase N of 8 ... checklist, book reading" line above the title: keep the phase and lesson number, drop the website links
   $$('main > *').forEach((e) => {
-    if (/Phase \d+ of \d+/.test(e.textContent) && /book reading/.test(e.textContent)) e.innerHTML = e.innerHTML.replace(/\s*(?:·|&middot;)\s*<a[^>]*>checklist<\/a>\s*(?:·|&middot;)\s*<a[^>]*>book reading<\/a>/, '');
+    if (/Phase \d+ of \d+/.test(e.textContent) && /book reading/.test(e.textContent)) e.innerHTML = e.innerHTML.replace(/(?:\s*(?:·|&middot;)\s*<a[^>]*>(?:study session|checklist|book reading)<\/a>)+/, '');
   });
 
   // "Read more" notes: taken out of the sections and listed per section on a page of their own at the end of the lesson
@@ -288,6 +289,8 @@ function pdfPrep(file, splitCodePx, splitListPx) {
   return $$('.widget, .threadsim, select').length;   // anything left over is reported by the caller
 }
 
+const site = await serve(0);                                                        // the pages run ES modules, which need http
+const siteUrl = `http://127.0.0.1:${site.address().port}/`;
 const tmp = mkdtempSync(join(tmpdir(), 'lessons-pdf-'));
 const port = 9333;
 const browser = spawn(exe, ['--headless', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${join(tmp, 'profile')}`, 'about:blank'], { stdio: 'ignore' });
@@ -313,9 +316,9 @@ try {
   }
   for (const [k, l] of lessons.entries()) {
     events.length = 0;
-    await send('Page.navigate', { url: pathToFileURL(join(root, l.file)).href });
+    await send('Page.navigate', { url: siteUrl + l.file });
     for (let i = 0; i < 100 && !events.includes('Page.loadEventFired'); i++) await sleep(100);
-    const ev = await send('Runtime.evaluate', { returnByValue: true, expression: `document.documentElement.dataset.theme='light'; document.head.appendChild(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(PRINT_CSS)} })); document.querySelectorAll('details').forEach(d => d.open = true); document.fonts.ready.then(() => (${pdfPrep.toString()})(${JSON.stringify(l.file)}, ${SPLIT_CODE_PX}, ${SPLIT_LIST_PX}))`, awaitPromise: true });
+    const ev = await send('Runtime.evaluate', { returnByValue: true, expression: `new Promise((r) => (window.CT && CT.ready ? r() : document.addEventListener('ct:ready', r))).then(() => { document.documentElement.dataset.theme='light'; document.head.appendChild(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(PRINT_CSS)} })); document.querySelectorAll('details').forEach(d => d.open = true); document.fonts.ready.then(() => (${pdfPrep.toString()})(${JSON.stringify(l.file)}, ${SPLIT_CODE_PX}, ${SPLIT_LIST_PX})); })`, awaitPromise: true });
     if (ev.exceptionDetails) console.log('JS error', l.file, JSON.stringify(ev.exceptionDetails.exception && ev.exceptionDetails.exception.description || ev.exceptionDetails.text).slice(0, 300));
     else if (ev.result.value) console.log('widgets left in', l.file, ev.result.value);
     await sleep(400);
@@ -333,4 +336,4 @@ try {
   ws.close();
 
   console.log('wrote ' + lessons.length + ' PDFs to docs/lessons-pdf/');
-} finally { browser.kill(); await sleep(500); rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }); }
+} finally { browser.kill(); site.close(); await sleep(500); rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }); }

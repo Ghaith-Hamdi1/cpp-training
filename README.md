@@ -14,13 +14,13 @@ Study material for learning C++ and revising it, in three parts: **Lessons** (in
 | **Read the source notes** | The [training notes index](docs/training-notes/README.md) |
 | **Go deeper with the books** | The [C++ roadmap](docs/reading/roadmap/README.md): six phases across all five books with exact chapters and time estimates. The reading guides for [C++ Primer](docs/reading/cpp-primer-reading-guide.md), [C++ Concurrency in Action](docs/reading/concurrency-in-action-reading-guide.md), [Programming: Principles and Practice](docs/reading/programming-principles-and-practice-reading-guide.md), [Effective Modern C++](docs/reading/effective-modern-cpp-reading-guide.md) and [C++ Move Semantics](docs/reading/move-semantics-complete-guide-reading-guide.md). For an ordered path through each book, session by session: the reading plans for [C++ Primer](docs/reading/cpp-primer-reading-plan.md), [Programming: Principles and Practice](docs/reading/programming-principles-and-practice-reading-plan.md), [Effective Modern C++](docs/reading/effective-modern-cpp-reading-plan.md), [C++ Concurrency in Action](docs/reading/concurrency-in-action-reading-plan.md) and [C++ Move Semantics](docs/reading/move-semantics-reading-plan.md) |
 
-The lessons work offline after one visit. From a clone you can also open [`interactive/index.html`](interactive/index.html) directly; no install is needed.
+The lessons work offline after one visit. From a clone, run `node tools/serve.mjs` and open <http://localhost:8123/>; Node is the only thing needed. Opening the HTML files directly from disk does not work, because the pages load their scripts as ES modules, which browsers refuse to run from `file://`.
 
 ## What is in this repo
 
 | Path | What it is |
 |---|---|
-| [`interactive/`](interactive/index.html) | The **Lessons**: interactive lessons with quizzes, published with GitHub Pages. Plain HTML, CSS and JavaScript, with no build step. |
+| [`interactive/`](interactive/index.html) | The **Lessons**: interactive lessons with quizzes, published with GitHub Pages. Plain HTML, CSS and JavaScript (ES modules in `interactive/js/`), with no build step. |
 | [`docs/`](docs/README.md) | Everything written: the [roadmap and reading guides](docs/reading/roadmap/README.md), the [training notes](docs/training-notes/README.md) (a company course in four modules), the [learncpp.com recaps](docs/learncpp-recaps/README.md), the topic map, the study checklist and the [maintainer docs](docs/maintaining). |
 | [`examples/lessons/`](examples/lessons/README.md) | **Runnable programs** for the main lesson snippets: complete, compiled and checked with g++ (`make` builds them all). |
 | [`examples/course/`](examples/course) | The **course code**: the programs that go with the four training-notes modules. |

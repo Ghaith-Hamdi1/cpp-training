@@ -40,6 +40,7 @@ const head = (t) => `<!doctype html>
 <title>${t}</title>
 <script>try{var t=JSON.parse(localStorage.getItem('cpptrain:theme'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 `;
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -67,7 +68,6 @@ writeFileSync(join(root, file), head(esc(title)) + `<body data-topic="${id}" dat
 </main>
 
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
 </body>
 </html>
 `);
@@ -79,9 +79,8 @@ writeFileSync(join(root, quiz), head('Quiz: ' + esc(title)) + `<body data-topic=
 <div id="quiz"></div>
 </main>
 <script src="assets/data/lessons.js"></script>
-<script src="assets/app.js"></script>
 <script src="assets/data/quiz-${id}.js"></script>
-<script>CT.quiz('#quiz', CT.quizData.${id});</script>
+<script type="application/json" data-widget="quiz" data-target="#quiz">{"quiz":"${id}"}</script>
 </body>
 </html>
 `);
