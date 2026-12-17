@@ -180,7 +180,9 @@ CT.moved = {
  * migration here. Each runs once per browser, in order of `to`, and MUST be idempotent (it can run again after
  * importing an older progress code).
  *   { to: 2, run: function (store) { var d = store.get('done:core', []); store.set('done:raii', d); } }
- * `store` has get(key, default) and set(key, value); keys carry no prefix. */
+ * `store` has get(key, default) and set(key, value); keys carry no prefix. The keys per lesson are listed at the top
+ * of js/progress/model.js; log:<id> entries name their question by a hash of its text and code (questionKey there),
+ * so a split moves an entry to the lesson whose questions it hashes to. */
 CT.progressMigrations = [
   /* v2: the old Core Language lesson was split into core, moves, smartptr, lambdas and types. Ticked sections move
      with their content, and weak-question entries (keyed by question text) go to the quiz that now holds the question. */

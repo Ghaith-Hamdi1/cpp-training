@@ -1,14 +1,13 @@
-import { $, $$ } from '../core/dom.js';
-import { esc, fmt, clean, dedent, mdLite } from '../core/format.js';
-import { highlight, godboltUrl } from '../core/highlight.js';
+import { $ } from '../core/dom.js';
+import { esc, fmt } from '../core/format.js';
 import { shuffle } from '../core/random.js';
-import { store, unoff } from '../core/store.js';
-import { TOPICS, topicOf, loadScript } from '../core/registry.js';
-import { DAY, dayNo, INTERVALS, allCards, dueCount, dueCards, weakTotal, studyDay, bump, passed, nextLesson, deeperBlock } from '../progress/study.js';
+import { topicOf } from '../core/registry.js';
+import { INTERVALS, cardStates, saveCardStates, bump } from '../progress/model.js';
+import { today } from '../progress/days.js';
 
 /* flashcards: deck is a list of mock-bank entries; onDone gets { total, again } */
 export function cardsRun(root, deck, onDone) {
-  const st = store.get('cards', {});
+  const st = cardStates();
   const failed = {};
   const queue = shuffle(deck.slice());
   const total = deck.length;
@@ -16,7 +15,7 @@ export function cardsRun(root, deck, onDone) {
   const stop = () => { if (onKey) { document.removeEventListener('keydown', onKey); onKey = null; } };
   function finish() {
     stop();
-    store.set('cards', st);
+    saveCardStates(st);
     bump('cards', total);
     onDone({ total, again: Object.keys(failed).length });
   }
@@ -35,11 +34,11 @@ export function cardsRun(root, deck, onDone) {
       const prev = st[c.id];
       queue.shift();
       if (ok) {
-        st[c.id] = failed[c.id] ? { b: 1, d: dayNo() + INTERVALS[1] } : (() => { const b = Math.min((prev ? prev.b : 0) + 1, 5); return { b, d: dayNo() + INTERVALS[b] }; })();
+        st[c.id] = failed[c.id] ? { b: 1, d: today() + INTERVALS[1] } : (() => { const b = Math.min((prev ? prev.b : 0) + 1, 5); return { b, d: today() + INTERVALS[b] }; })();
         gotIt++;
       } else {
         failed[c.id] = true;
-        st[c.id] = { b: 0, d: dayNo() };
+        st[c.id] = { b: 0, d: today() };
         queue.push(c);
       }
       show();

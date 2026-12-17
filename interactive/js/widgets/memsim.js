@@ -1,9 +1,6 @@
-import { $, $$ } from '../core/dom.js';
-import { esc, fmt, clean, dedent, mdLite } from '../core/format.js';
-import { highlight, godboltUrl } from '../core/highlight.js';
-import { shuffle } from '../core/random.js';
-import { store, unoff } from '../core/store.js';
-import { TOPICS, topicOf, loadScript } from '../core/registry.js';
+import { $ } from '../core/dom.js';
+import { esc } from '../core/format.js';
+import { store } from '../core/store.js';
 
 /* ---------------- memory-ordering simulator ---------------- */
 /* A simplified model of publishing data with a flag. The producer's writes wait in a store buffer and reach shared

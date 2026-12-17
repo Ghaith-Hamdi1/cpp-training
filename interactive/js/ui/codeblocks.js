@@ -1,9 +1,6 @@
 import { $, $$ } from '../core/dom.js';
-import { esc, fmt, clean, dedent, mdLite } from '../core/format.js';
+import { esc, clean } from '../core/format.js';
 import { highlight, godboltUrl } from '../core/highlight.js';
-import { shuffle } from '../core/random.js';
-import { store, unoff } from '../core/store.js';
-import { TOPICS, topicOf, loadScript } from '../core/registry.js';
 
 export function renderCodeBlocks() {
   $$('script[type="text/x-cpp"],script[type="text/x-out"]').forEach((s) => {

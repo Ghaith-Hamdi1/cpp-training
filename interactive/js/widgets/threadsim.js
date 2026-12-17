@@ -1,9 +1,6 @@
-import { $, $$ } from '../core/dom.js';
-import { esc, fmt, clean, dedent, mdLite } from '../core/format.js';
-import { highlight, godboltUrl } from '../core/highlight.js';
-import { shuffle } from '../core/random.js';
-import { store, unoff } from '../core/store.js';
-import { TOPICS, topicOf, loadScript } from '../core/registry.js';
+import { $ } from '../core/dom.js';
+import { esc } from '../core/format.js';
+import { store } from '../core/store.js';
 
 /* ---------------- thread interleaving simulator ---------------- */
 export function threadsim(sel, cfg) {
@@ -88,7 +85,7 @@ export function threadsim(sel, cfg) {
     }
     let h = '';
     if (hist) {
-      const keys = Object.keys(hist.c).sort((a, b) => (a === 'deadlock') - (b === 'deadlock') || (+a) - (+b));
+      const keys = Object.keys(hist.c).sort((a, b) => Number(a === 'deadlock') - Number(b === 'deadlock') || (+a) - (+b));
       h = '<div class="hist"><div>' + hist.n + ' random schedules:</div>' + keys.map((k) => {
         const pct = (hist.c[k] / hist.n) * 100;
         const c = k === 'deadlock' ? 'dl' : (cfg.expect !== undefined && +k === cfg.expect ? 'ok' : '');

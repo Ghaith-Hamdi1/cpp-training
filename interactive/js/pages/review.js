@@ -1,18 +1,16 @@
-import { $, $$ } from '../core/dom.js';
-import { esc, fmt, clean, dedent, mdLite } from '../core/format.js';
-import { highlight, godboltUrl } from '../core/highlight.js';
-import { shuffle } from '../core/random.js';
-import { store, unoff } from '../core/store.js';
-import { TOPICS, topicOf, loadScript } from '../core/registry.js';
+import { $ } from '../core/dom.js';
+import { esc } from '../core/format.js';
+import { TOPICS } from '../core/registry.js';
 import { quiz } from '../widgets/quiz.js';
+import { questionKey, weakOf } from '../progress/model.js';
 
 /* ---------------- review: the weak questions of every lesson in one quiz ---------------- */
 export function weakQuestions() {
   const out = [];
   TOPICS.forEach((t) => {
-    const d = CT.quizData[t.id], w = store.get('weak:' + t.id, {});
+    const d = CT.quizData[t.id], w = weakOf(t.id);
     if (!d) return;
-    d.questions.forEach((q) => { if ((q.q + (q.code ? '\n' + q.code.trim() : '')) in w) out.push(Object.assign({ topic: t.id }, q)); });
+    d.questions.forEach((q) => { if (questionKey(q) in w) out.push(Object.assign({ topic: t.id }, q)); });
   });
   return out;
 }

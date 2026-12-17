@@ -1,9 +1,7 @@
 import { $, $$ } from '../core/dom.js';
-import { esc, fmt, clean, dedent, mdLite } from '../core/format.js';
-import { highlight, godboltUrl } from '../core/highlight.js';
-import { shuffle } from '../core/random.js';
-import { store, unoff } from '../core/store.js';
-import { TOPICS, topicOf, loadScript } from '../core/registry.js';
+import { esc } from '../core/format.js';
+import { TOPICS, topicOf } from '../core/registry.js';
+import { sectionsDone, setSectionsDone, setSectionTotal, setLastPlace, lastSection, untickOff } from '../progress/model.js';
 
 export function phaseLine(main, kind) {
   const t = topicOf(document.body.dataset.topic);
@@ -48,8 +46,8 @@ export function buildLesson(main) {
     if (!s.id) s.id = 's' + (i + 1);
     if (!s.dataset.title) s.dataset.title = ($('h2', s) || {}).textContent || 'Section ' + (i + 1);
   });
-  const done = new Set(store.get('done:' + id, []));
-  store.set('total:' + id, secs.length);
+  const done = new Set(sectionsDone(id));
+  setSectionTotal(id, secs.length);
 
   const aside = document.createElement('aside');
   aside.className = 'toc';
@@ -85,8 +83,8 @@ export function buildLesson(main) {
     $('input', lab).addEventListener('change', (e) => {
       if (e.target.checked) done.add(s.id); else done.delete(s.id);
       lab.classList.toggle('on', e.target.checked);
-      store.set('done:' + id, Array.from(done));
-      if (e.target.checked) unoff(id + '-' + s.id);
+      setSectionsDone(id, Array.from(done));
+      if (e.target.checked) untickOff(id + '-' + s.id);
       paint();
     });
     s.appendChild(lab);
@@ -116,14 +114,14 @@ export function buildLesson(main) {
   });
   navLabel();
   aside.addEventListener('click', (e) => {                         // click a tick in the contents list to toggle it
-    const t = e.target.closest ? e.target.closest('.tick') : null;
+    const t = /** @type {HTMLElement} */ (e.target).closest('.tick');
     if (!t) return;
     e.preventDefault();
-    const box = $('.done input', document.getElementById(t.parentNode.dataset.id));
+    const box = $('.done input', document.getElementById(/** @type {HTMLElement} */ (t.parentNode).dataset.id || ''));
     if (box) { box.checked = !box.checked; box.dispatchEvent(new Event('change')); }
   });
   document.addEventListener('keydown', (e) => {                  // left / right arrows walk through the sections
-    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ''))) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || /^(INPUT|TEXTAREA|SELECT)$/.test(/** @type {HTMLElement} */ (e.target).tagName || '')) return;
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     const i = secs.findIndex((s) => !s.hidden);
     const t = secs[i + (e.key === 'ArrowRight' ? 1 : -1)];
@@ -138,12 +136,11 @@ export function buildLesson(main) {
       cur = t && t.closest ? t.closest('main > section') : null;
     }
     if (!cur && first && !h) {                                    // no link target: resume where you stopped
-      const saved = store.get('last:' + id, '');
+      const saved = lastSection(id);
       cur = secs.find((s) => s.id === saved) || null;
     }
     if (!cur) cur = secs[0];
-    store.set('last:' + id, cur.id);
-    store.set('lastinfo', { id: id, sec: cur.id, n: secs.indexOf(cur) + 1, of: secs.length, title: cur.dataset.title });
+    setLastPlace(id, cur.id, secs.indexOf(cur) + 1, secs.length, cur.dataset.title || '');
     secs.forEach((s) => { s.hidden = s !== cur; });
     Array.from(main.children).forEach((el) => {       // intro paragraphs between the title and the first section: first page only
       if (el === secs[0]) { intro = false; }

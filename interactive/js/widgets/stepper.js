@@ -1,9 +1,6 @@
 import { $, $$ } from '../core/dom.js';
-import { esc, fmt, clean, dedent, mdLite } from '../core/format.js';
-import { highlight, godboltUrl } from '../core/highlight.js';
-import { shuffle } from '../core/random.js';
-import { store, unoff } from '../core/store.js';
-import { TOPICS, topicOf, loadScript } from '../core/registry.js';
+import { esc, clean } from '../core/format.js';
+import { highlight } from '../core/highlight.js';
 
 /* ---------------- step-through memory visualiser ---------------- */
 export function stepper(sel, cfg) {

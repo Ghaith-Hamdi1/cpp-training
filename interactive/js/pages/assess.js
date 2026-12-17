@@ -1,9 +1,10 @@
 import { $, $$ } from '../core/dom.js';
-import { esc, fmt, clean, dedent, mdLite } from '../core/format.js';
-import { highlight, godboltUrl } from '../core/highlight.js';
+import { esc, fmt, clean } from '../core/format.js';
+import { highlight } from '../core/highlight.js';
 import { shuffle } from '../core/random.js';
-import { store, unoff } from '../core/store.js';
-import { TOPICS, topicOf, loadScript } from '../core/registry.js';
+import { store } from '../core/store.js';
+import { TOPICS, topicOf } from '../core/registry.js';
+import { recordAnswer } from '../progress/model.js';
 
 /* ---------------- level check: a mixed quiz that scores each topic ---------------- */
 const ASSESS_COUNTS = {};                                  // lesson id -> questions drawn (the `assess` field in lessons.js)
@@ -11,7 +12,6 @@ TOPICS.forEach((t) => { if (t.assess > 0) ASSESS_COUNTS[t.id] = t.assess; });
 export function assess(sel) {
   const root = typeof sel === 'string' ? $(sel) : sel;
   root.classList.add('quiz');
-  const qid = (q) => q.q + (q.code ? '\n' + q.code.trim() : '');
   const codeHtml = (c) => '<figure class="code"><pre><code>' + highlight(clean(c)) + '</code></pre></figure>';
   const secTitle = (t, q) => {
     const e = q.sec && (CT.searchIndex || []).find((x) => x.f === t.file && x.id === q.sec);
@@ -84,10 +84,7 @@ export function assess(sel) {
       const p = per[x.topic] || (per[x.topic] = { right: 0, n: 0 });
       p.n++;
       if (ok(x)) p.right++;
-      const w = store.get('weak:' + x.topic, {});            // feed the same weak-question list as the topic quizzes
-      const k = qid(x.q);
-      if (!ok(x)) w[k] = 0; else if (k in w) { w[k]++; if (w[k] >= 2) delete w[k]; }
-      store.set('weak:' + x.topic, w);
+      recordAnswer(x.topic, x.q, ok(x));                     // the same weak list and answer log as the lesson quizzes
     });
     const right = order.filter(ok).length;
     const unknown = order.filter((x) => x.dk || x.pick < 0).length;

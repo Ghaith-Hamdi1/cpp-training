@@ -1,9 +1,6 @@
 import { $, $$ } from '../core/dom.js';
-import { esc, fmt, clean, dedent, mdLite } from '../core/format.js';
-import { highlight, godboltUrl } from '../core/highlight.js';
-import { shuffle } from '../core/random.js';
-import { store, unoff } from '../core/store.js';
-import { TOPICS, topicOf, loadScript } from '../core/registry.js';
+import { store } from '../core/store.js';
+import { sectionsDone, setSectionsDone, sectionTotal, quizScore, started } from '../progress/model.js';
 
 /* ---------------- study checklist page ---------------- */
 export function checklist(main) {
@@ -21,7 +18,7 @@ export function checklist(main) {
   const derived = (b) => {
     const lk = lessonKey(b);
     if (!lk) return false;
-    return lk.sec === 'quiz' ? !!store.get('quiz:' + lk.id, null) : store.get('done:' + lk.id, []).indexOf(lk.sec) >= 0;
+    return lk.sec === 'quiz' ? !!quizScore(lk.id) : sectionsDone(lk.id).indexOf(lk.sec) >= 0;
   };
   const sum = $('#ck-summary', main);
 
@@ -74,9 +71,9 @@ export function checklist(main) {
       const lk = lessonKey(b);
       if (b.checked) { done.add(k); off.delete(k); } else { done.delete(k); if (derived(b)) off.add(k); }
       if (lk && lk.sec !== 'quiz') {                                    // keep the lesson's own "I understand" ticks in step
-        const d = store.get('done:' + lk.id, []).filter((x) => x !== lk.sec);
+        const d = sectionsDone(lk.id).filter((x) => x !== lk.sec);
         if (b.checked) d.push(lk.sec);
-        store.set('done:' + lk.id, d);
+        setSectionsDone(lk.id, d);
       }
       store.set(KEY, Array.from(done));
       store.set('checklist-off', Array.from(off));
@@ -87,11 +84,11 @@ export function checklist(main) {
   // Live results from the lessons and quizzes completed on this device.
   $$('[data-lesson]', main).forEach((el) => {
     const id = el.dataset.lesson;
-    const total = store.get('total:' + id, 0);
-    el.textContent = total ? store.get('done:' + id, []).length + '/' + total + ' sections' : 'not started';
+    const total = sectionTotal(id);
+    el.textContent = total ? sectionsDone(id).length + '/' + total + ' sections' : 'not started';
   });
   $$('[data-quiz]', main).forEach((el) => {
-    const q = store.get('quiz:' + el.dataset.quiz, null);
+    const q = quizScore(el.dataset.quiz || '');
     el.textContent = q ? 'quiz best ' + q.best + '%' : 'quiz not taken';
   });
 

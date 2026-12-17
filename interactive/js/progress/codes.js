@@ -1,14 +1,10 @@
-import { $, $$ } from '../core/dom.js';
-import { esc, fmt, clean, dedent, mdLite } from '../core/format.js';
-import { highlight, godboltUrl } from '../core/highlight.js';
-import { shuffle } from '../core/random.js';
-import { store, unoff } from '../core/store.js';
-import { TOPICS, topicOf, loadScript } from '../core/registry.js';
+import { $ } from '../core/dom.js';
+import { store } from '../core/store.js';
 
 /* ---------------- export / import of progress ---------------- */
 /* Progress lives in this browser's localStorage only. The code below turns the ticks and best
    scores into a short text code that can be pasted into another browser or machine. */
-const PROGRESS_KEY = /^(checklist|checklist-off|mock:missed|cards|(done|total|quiz|session):[a-z][a-z0-9]*)$/;
+const PROGRESS_KEY = /^(checklist|checklist-off|mock:missed|cards|(done|total|quiz|session|weak|log):[a-z][a-z0-9]*)$/;
 const hash32 = (s) => {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
@@ -46,6 +42,19 @@ function parseCode(text) {
     if (!PROGRESS_KEY.test(k)) return;
     if (k === 'checklist' || k === 'checklist-off' || k === 'mock:missed' || k.indexOf('done:') === 0) {
       if (Array.isArray(v) && v.length <= 300 && v.every((x) => typeof x === 'string' && /^[\w-]{1,40}$/.test(x))) { data[k] = v; count += v.length; }
+    } else if (k.indexOf('weak:') === 0) {           // question text -> right answers since the miss
+      if (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length <= 500 &&
+          Object.keys(v).every((q) => q.length <= 4000 && (v[q] === 0 || v[q] === 1))) { data[k] = v; count += Object.keys(v).length; }
+    } else if (k.indexOf('log:') === 0) {            // the last answers: [minute, question hash, 1|0]
+      if (Array.isArray(v) && v.length <= 40 && v.every((e) => Array.isArray(e) && e.length === 3 && Number.isInteger(e[0]) && e[0] > 0 &&
+          typeof e[1] === 'string' && /^[0-9a-z]{1,8}$/.test(e[1]) && (e[2] === 0 || e[2] === 1))) { data[k] = v; count += v.length; }
+    } else if (k === 'cards') {                      // recap card -> { b: Leitner box, d: day it is due }
+      if (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length <= 2000 &&
+          Object.keys(v).every((c) => /^[\w:.-]{1,80}$/.test(c) && v[c] && Number.isInteger(v[c].b) && v[c].b >= 0 && v[c].b <= 5 && Number.isInteger(v[c].d))) {
+        data[k] = v; count += Object.keys(v).length;
+      }
+    } else if (k.indexOf('session:') === 0) {        // the last study session: { d: day, pct, cards }
+      if (v && [v.d, v.pct, v.cards].every((x) => Number.isInteger(x) && x >= 0) && v.pct <= 100) { data[k] = { d: v.d, pct: v.pct, cards: v.cards }; count++; }
     } else if (k.indexOf('total:') === 0) {
       if (Number.isInteger(v) && v >= 0 && v <= 1000) data[k] = v;
     } else if (v && [v.best, v.last, v.total].every((x) => Number.isInteger(x) && x >= 0 && x <= 1000)) {
@@ -65,6 +74,20 @@ function applyProgress(data, replace, schema) {
     const v = data[k];
     const cur = store.get(k, null);
     if (cur === null) store.set(k, v);
+    else if (k.indexOf('log:') === 0) {                                                    // both logs, by time, the last 40
+      const seen = new Set();
+      store.set(k, [].concat(cur, v).filter((e) => { const id = e[0] + ':' + e[1]; return seen.has(id) ? false : (seen.add(id), true); })
+        .sort((a, b) => a[0] - b[0]).slice(-40));
+    } else if (k === 'cards') {                                                             // per card, the later review wins
+      const c = Object.assign({}, cur);
+      Object.keys(v).forEach((id) => { if (!c[id] || v[id].d > c[id].d) c[id] = v[id]; });
+      store.set(k, c);
+    } else if (k.indexOf('session:') === 0) { if (v.d > cur.d || (v.d === cur.d && v.pct > cur.pct)) store.set(k, v); }
+    else if (k.indexOf('weak:') === 0) {                                                 // still weak if weak on either side
+      const w = Object.assign({}, v, cur);
+      Object.keys(v).forEach((q) => { if (q in cur) w[q] = Math.min(cur[q], v[q]); });
+      store.set(k, w);
+    }
     else if (Array.isArray(v)) store.set(k, Array.from(new Set([].concat(cur, v))));      // union of ticks
     else if (typeof v === 'number') store.set(k, Math.max(cur, v));
     else if (v.best > (cur.best || 0)) store.set(k, v);                                    // keep the better quiz score
@@ -76,7 +99,7 @@ function applyProgress(data, replace, schema) {
 export function progressTools(el) {
   el.className = 'widget';
   el.innerHTML = '<div class="w-head"><span class="tag">Backup</span>Save or move your progress</div><div class="w-body">' +
-    '<p class="ck-note">Your progress is stored only in this browser. To continue on another browser or machine, show a code here and import it there. The code covers checklist ticks, lesson section ticks and best quiz scores.</p>' +
+    '<p class="ck-note">Your progress is stored only in this browser. To continue on another browser or machine, show a code here and import it there. The code covers checklist ticks, lesson section ticks, best quiz scores, the questions to review, your recent answers, recap cards and study sessions. App courses has its own backup on its page.</p>' +
     '<div class="pickrow"><button class="btn sm" id="pt-export" type="button">Show my progress code</button><button class="btn sm ghost" id="pt-copy" type="button" hidden>Copy</button></div>' +
     '<textarea id="pt-out" class="pt-box" rows="3" readonly hidden aria-label="Your progress code"></textarea>' +
     '<p style="margin:16px 0 6px"><label for="pt-in"><b>Import a code</b></label></p>' +

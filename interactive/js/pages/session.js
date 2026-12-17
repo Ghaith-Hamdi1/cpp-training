@@ -1,12 +1,10 @@
-import { $, $$ } from '../core/dom.js';
-import { esc, fmt, clean, dedent, mdLite } from '../core/format.js';
-import { highlight, godboltUrl } from '../core/highlight.js';
-import { shuffle } from '../core/random.js';
-import { store, unoff } from '../core/store.js';
+import { $ } from '../core/dom.js';
+import { esc } from '../core/format.js';
 import { TOPICS, topicOf, loadScript } from '../core/registry.js';
-import { DAY, dayNo, INTERVALS, allCards, dueCount, dueCards, weakTotal, studyDay, bump, passed, nextLesson, deeperBlock } from '../progress/study.js';
 import { cardsRun } from '../widgets/cards.js';
 import { quiz } from '../widgets/quiz.js';
+import { saveSession, passed, allCards, dueCards, bump } from '../progress/model.js';
+import { deeperBlock } from '../ui/deeper.js';
 
 export function session(root) {
   const q = new URLSearchParams(location.search);
@@ -44,7 +42,7 @@ export function session(root) {
   }
   function stageDeeper(r) {
     setStep(3);
-    store.set('session:' + id, { d: dayNo(), pct: r.pct, cards: deck.length });
+    saveSession(id, r.pct, deck.length);
     bump('quizzes', 1); bump('sessions', 1);
     const secs = r.missed.map((m) => m.sec).filter(Boolean);
     const next = TOPICS[t.n] || null;
