@@ -40,17 +40,39 @@ const PAGES = {
   courses: async () => { (await import('./pages/courses.js')).courses(); },
 };
 
+/** Mounts one widget: loads its module, then runs it on its target with its JSON config. */
+async function mountWidget(/** @type {HTMLScriptElement} */ s) {
+  if (s.dataset.mounted) return;
+  s.dataset.mounted = '1';
+  const load = WIDGETS[s.dataset.widget];
+  const el = $(s.dataset.target);
+  if (!load || !el) { console.error('Unknown widget or missing target', s.dataset.widget, s.dataset.target); return; }
+  try {
+    (await load())(el, JSON.parse(s.textContent));
+  } catch (e) {
+    console.error(e);
+    el.textContent = 'This interactive part could not start. Reload the page to try again.';
+  }
+}
+
+/* Widgets mount when they come within about a screen of the viewport, so a long lesson loads and runs only the
+   simulators you reach. When printing (and in the PDF build, which emulates print media) they all mount up front. */
 async function mountWidgets() {
-  for (const s of $$('script[type="application/json"][data-widget]')) {
-    const load = WIDGETS[s.dataset.widget];
+  const all = /** @type {HTMLScriptElement[]} */ ($$('script[type="application/json"][data-widget]'));
+  const mountAll = () => Promise.all(all.map(mountWidget));
+  if (!('IntersectionObserver' in window) || matchMedia('print').matches) return mountAll();
+  addEventListener('beforeprint', () => { mountAll(); });
+  const byTarget = new Map();
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    mountWidget(byTarget.get(e.target));
+  }), { rootMargin: '100% 0px' });
+  for (const s of all) {
     const el = $(s.dataset.target);
-    if (!load || !el) { console.error('Unknown widget or missing target', s.dataset.widget, s.dataset.target); continue; }
-    try {
-      (await load())(el, JSON.parse(s.textContent));
-    } catch (e) {
-      console.error(e);
-      el.textContent = 'This interactive part could not start. Reload the page to try again.';
-    }
+    if (!el) { mountWidget(s); continue; }                 // reports the missing target
+    byTarget.set(el, s);
+    io.observe(el);
   }
 }
 

@@ -3,7 +3,7 @@ import { esc, fmt, clean } from '../core/format.js';
 import { highlight } from '../core/highlight.js';
 import { shuffle } from '../core/random.js';
 import { store } from '../core/store.js';
-import { TOPICS, topicOf } from '../core/registry.js';
+import { TOPICS, topicOf, loadQuizzes } from '../core/registry.js';
 import { recordAnswer } from '../progress/model.js';
 
 /* ---------------- level check: a mixed quiz that scores each topic ---------------- */
@@ -14,8 +14,8 @@ export function assess(sel) {
   root.classList.add('quiz');
   const codeHtml = (c) => '<figure class="code"><pre><code>' + highlight(clean(c)) + '</code></pre></figure>';
   const secTitle = (t, q) => {
-    const e = q.sec && (CT.searchIndex || []).find((x) => x.f === t.file && x.id === q.sec);
-    return e ? e.h : 'the lesson';
+    const h = q.sec && ((CT.sections || {})[t.file] || {})[q.sec];   // assets/data/sections.js, from tools/build-search-index.mjs
+    return h || 'the lesson';
   };
   const secHref = (t, q) => t.file + (q.sec ? '#' + q.sec : '');
   let order, pos, onKey = null;
@@ -27,7 +27,11 @@ export function assess(sel) {
       'No explanations until the end, like a real test. If you would be guessing, press <b>I don&rsquo;t know</b> (or key 0) instead: a lucky guess would hide a gap, and it counts the same as a wrong answer. Go back and change answers freely with the buttons or the &larr; &rarr; keys. ' +
       'At the end you get your level, a score per topic, and the lesson section to review for every question.' +
       (last ? ' Last result: <b>' + last.pct + '%</b>.' : '') + '</p><div class="pickrow"><button class="btn" id="astart" type="button">Start</button></div></div>';
-    $('#astart', root).addEventListener('click', begin);
+    const btn = /** @type {HTMLButtonElement} */ ($('#astart', root));
+    btn.addEventListener('click', () => {
+      btn.disabled = true; btn.textContent = 'Loading the questions...';
+      loadQuizzes(Object.keys(ASSESS_COUNTS)).then(begin, () => { btn.disabled = false; btn.textContent = 'Could not load the questions: try again'; });
+    });
   }
   function begin() {
     order = [];

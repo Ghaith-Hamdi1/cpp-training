@@ -1,8 +1,8 @@
 import { $ } from '../core/dom.js';
 import { esc } from '../core/format.js';
-import { TOPICS } from '../core/registry.js';
+import { TOPICS, loadQuizzes } from '../core/registry.js';
 import { quiz } from '../widgets/quiz.js';
-import { questionKey, weakOf } from '../progress/model.js';
+import { questionKey, weakOf, weakCount } from '../progress/model.js';
 
 /* ---------------- review: the weak questions of every lesson in one quiz ---------------- */
 export function weakQuestions() {
@@ -14,8 +14,11 @@ export function weakQuestions() {
   });
   return out;
 }
-export function review(sel) {
+export async function review(sel) {
   const root = typeof sel === 'string' ? $(sel) : sel;
+  // only the quiz files of lessons that have weak questions
+  try { await loadQuizzes(TOPICS.filter((t) => weakCount(t.id) > 0).map((t) => t.id)); }
+  catch (e) { root.innerHTML = '<div class="result bad"><p>The questions could not be loaded. Check your connection, then reload the page.</p></div>'; return; }
   const list = weakQuestions();
   if (!list.length) {
     root.innerHTML = '<div class="result"><p><b>Nothing to review.</b> A question lands here when you get it wrong in a lesson quiz or the level check, and leaves after you answer it right twice in later runs.</p>' +

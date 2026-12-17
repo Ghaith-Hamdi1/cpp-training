@@ -14,7 +14,6 @@
 
 /* ---------- fonts (SIL Open Font License, see assets/fonts/*-OFL.txt) ---------- */
 @font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("fonts/inter-400.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-weight: 500; font-display: swap; src: url("fonts/inter-500.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("fonts/inter-600.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("fonts/inter-700.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("fonts/jetbrains-mono-400.woff2") format("woff2"); }
@@ -515,7 +514,7 @@ select:focus, input:focus, textarea:focus { outline: 2px solid var(--md-primary)
 .card p { margin: 0; color: var(--muted); font-size: 0.9375rem; line-height: 1.55; flex: 1; }
 .card .meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.75rem; color: var(--muted); }
 .card .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.pill { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: transparent; font-weight: 500; }
+.pill { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: transparent; font-weight: 600; }
 .pill.hot { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 50%, transparent); background: var(--warn-soft); }
 .bar-track { height: 6px; background: var(--md-surface-highest); border-radius: 999px; overflow: hidden; }
 .bar-track > span { display: block; height: 100%; background: var(--md-primary); border-radius: 999px; width: 0; transition: width 0.4s; }
@@ -613,7 +612,7 @@ details.aq.dk > summary .mark { color: var(--warn); }
 
 /* ---------- study sessions, today, flashcards ---------- */
 .steps { display: flex; gap: 8px; list-style: none; padding: 0; margin: 10px 0 18px; flex-wrap: wrap; }
-.steps li { margin: 0; padding: 4px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.875rem; font-weight: 500; color: var(--muted); }
+.steps li { margin: 0; padding: 4px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.875rem; font-weight: 600; color: var(--muted); }
 .steps li.cur { background: var(--md-primary); border-color: var(--md-primary); color: var(--md-on-primary); font-weight: 600; }
 .steps li.done { color: var(--md-on-success-container); background: var(--md-success-container); border-color: transparent; }
 .flash { border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin: 8px 0; background: var(--card); }
