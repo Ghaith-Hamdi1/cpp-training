@@ -37,7 +37,7 @@ const PAGES = {
   review: async (main) => { main.classList.add('solo'); (await import('./pages/review.js')).review('#review'); },
   session: async (main) => { main.classList.add('solo'); (await import('./pages/session.js')).session($('#session', main)); },
   today: async (main) => { main.classList.add('solo'); (await import('./pages/today.js')).today($('#today', main)); },
-  courses: async () => { /* courses.js runs the page on its own until App courses moves onto the shared player */ },
+  courses: async () => { (await import('./pages/courses.js')).courses(); },
 };
 
 async function mountWidgets() {
