@@ -20,6 +20,7 @@ for (const f of readdirSync(root).filter((n) => n.endsWith('.html'))) {
   }
   // every page runs through the module entry point, and its widgets are JSON blocks that js/main.js mounts
   if (!html.includes('<script type="module" src="js/main.js"></script>')) err(`${f}: does not load js/main.js`);
+  if (!html.includes('<link rel="icon" href="assets/icon.svg" type="image/svg+xml">')) err(`${f}: no tab icon (<link rel="icon" href="assets/icon.svg" ...>)`);
   if (/<script>\s*CT\./.test(html)) err(`${f}: inline CT.* call: declare the widget as a <script type="application/json" data-widget> block`);
   for (const m of html.matchAll(/<script type="application\/json" data-widget="([^"]*)" data-target="#([^"]*)">([\s\S]*?)<\/script>/g)) {
     const [, name, target, body] = m;

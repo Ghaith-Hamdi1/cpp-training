@@ -11,7 +11,7 @@ export function renderCodeBlocks() {
     const title = s.getAttribute('data-title');
     fig.innerHTML = (title || isOut ? '<figcaption>' + (title ? esc(title) : '') + '</figcaption>' : '') +
       '<pre><code>' + (isOut ? esc(txt) : highlight(txt)) + '</code></pre>' +
-      (isOut ? '' : '<a class="run" target="_blank" rel="noopener" href="' + esc(godboltUrl(txt)) + '">' + (/main\s*\(/.test(txt) ? 'Run' : 'Try') + ' &#8599;</a>' +
+      (isOut ? '' : '<a class="run" target="_blank" rel="noopener" href="' + esc(godboltUrl(txt)) + '">' + (/\bmain\s*\(/.test(txt) ? 'Run' : 'Try') + ' &#8599;</a>' +
         '<button class="copy" type="button">Copy</button>');
     const btn = $('.copy', fig);
     if (btn) {

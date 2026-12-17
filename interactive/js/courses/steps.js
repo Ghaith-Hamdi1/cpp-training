@@ -1,7 +1,7 @@
 import { esc, fmt, mdLite } from '../core/format.js';
 import { highlight } from '../core/highlight.js';
 import { shuffle } from '../core/random.js';
-import { KIND, RESULTS, supText } from './data.js';
+import { KIND, RESULTS, supText, normCode } from './data.js';
 import { P } from './store.js';
 import { U, keys, head, tabs, side, status, term, run, ceText, runSource, codeView, codeTools, para } from './shell.js';
 
@@ -202,14 +202,6 @@ function buildStep(s, ctx, onResult, next) {
   };
 }
 
-/** Spacing that does not matter is ignored: a space survives only between two word characters (as in the app). @param {string} s */
-export function normCode(s) {
-  const t = s.trim().replace(/\s+/g, ' ');
-  const w = (/** @type {string} */ c) => /\w/.test(c);
-  let out = '';
-  for (let k = 0; k < t.length; k++) if (t[k] !== ' ') out += t[k]; else if (k > 0 && k < t.length - 1 && w(t[k - 1]) && w(t[k + 1])) out += ' ';
-  return out;
-}
 
 /** Fix the code: a known answer is right at once; anything else is compiled and run, and right when it prints the expected output. @type {StepFn} */
 function fixStep(s, ctx, onResult, next) {

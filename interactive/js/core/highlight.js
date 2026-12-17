@@ -35,7 +35,7 @@ export function highlight(src) {
 /* Compiler Explorer link: runs the snippet when it has main(), otherwise just compiles it. */
 export function godboltUrl(src) {
   const opts = '-std=c++20 -O1 -pthread';
-  const hasMain = /main\s*\(/.test(src);
+  const hasMain = /\bmain\s*\(/.test(src);
   const state = { sessions: [{ id: 1, language: 'c++', source: src,
     compilers: [{ id: 'g132', options: opts }],
     executors: hasMain ? [{ compiler: { id: 'g132', options: opts }, stdin: '', stdout: true, wrap: true }] : [] }] };

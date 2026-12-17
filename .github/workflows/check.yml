@@ -32,3 +32,9 @@ jobs:
       - run: node tools/check-guides.mjs
       - run: node tools/test-registry.mjs
       - run: node tools/check-book-pages.mjs
+      - name: Type-check the site's modules (JSDoc, no build)
+        run: npx -y -p typescript@5.9 tsc -p tools/jsconfig.site.json
+      - name: Unit tests of the site's modules
+        run: node --test "tools/test-site/*.test.mjs"
+      - name: Smoke test every page in headless Chrome
+        run: node tools/smoke-site.mjs

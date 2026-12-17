@@ -2,7 +2,7 @@ import { esc } from '../core/format.js';
 import { shuffle } from '../core/random.js';
 import { today } from '../progress/days.js';
 import { A, ensure, chById, nodeById, nodeOfItem, courseNodes, allNodes, courseOf, courseOfItem, itemStep, stepsOf, lessonOutline } from '../courses/data.js';
-import { get, put, done, markDone, P, mergeLog, logFiles } from '../courses/store.js';
+import { get, put, done, markDone, P, importBackup, buildBackup } from '../courses/store.js';
 import { U, keys, nav, head, tabs, side, status, term, codeEditor, runSource, go, linkBtn, FLAGS } from '../courses/shell.js';
 import { session } from '../courses/steps.js';
 import { endlessView } from '../courses/endless.js';
@@ -80,15 +80,8 @@ function homeView() {
     const msg = /** @type {HTMLElement} */ (document.getElementById('ac-msg'));
     if (!f) return;
     f.text().then((t) => {
-      const j = JSON.parse(t);
-      const set = j.prefs && j.prefs.cppquiz && j.prefs.cppquiz.completed;
-      if (j.app !== 'cppquiz' || !set) throw new Error('not a C++ Quiz backup');
-      const dd = done();
-      set.v.forEach((/** @type {string} */ id) => { if (nodeById.has(id)) dd.add(id); });
-      put('done', Array.from(dd));
-      put('appBackup', j);
-      const added = j.files ? mergeLog(j.files) : 0;
-      msg.textContent = plural(set.v.length, 'lesson') + ' and ' + plural(added, 'new quiz answer') + ' imported.';
+      const r = importBackup(JSON.parse(t), (id) => nodeById.has(id));
+      msg.textContent = plural(r.lessons, 'lesson') + ' and ' + plural(r.answers, 'new quiz answer') + ' imported.';
       setTimeout(homeView, 900);
     }).catch((err) => { msg.textContent = 'Could not read it: ' + err.message; });
   });
@@ -109,20 +102,7 @@ function problemsHtml() {
 
 /** A backup the app can restore: the loaded phone backup (if any) with this browser's lessons and misses added. */
 function exportForApp() {
-  const base = get('appBackup', null) || { app: 'cppquiz', version: 1, prefs: { cppquiz: {
-    onboarded: { t: 'b', v: true }, placementDone: { t: 'b', v: true }, ids2: { t: 'b', v: true } } } };
-  const out = JSON.parse(JSON.stringify(base));
-  out.prefs = out.prefs || {};
-  const pc = /** @type {any} */ (out.prefs.cppquiz = out.prefs.cppquiz || {});
-  const was = new Set(pc.completed ? pc.completed.v : []);
-  done().forEach((id) => was.add(id));
-  pc.completed = { t: 'set', v: Array.from(was) };
-  const missed = new Set(pc.missed ? pc.missed.v : []);
-  Object.keys(P.srs()).forEach((id) => missed.add(id));
-  pc.missed = { t: 'set', v: Array.from(missed) };
-  // the quiz log: the phone's (merged when its backup was loaded) and this browser's, each answer once
-  if (out.files) mergeLog(out.files);
-  out.files = Object.assign({}, out.files || {}, logFiles());
+  const out = buildBackup();
   const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

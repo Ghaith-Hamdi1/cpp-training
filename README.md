@@ -90,9 +90,14 @@ node tools/build-checklist.mjs      # rebuilds the study checklist from the road
 node tools/verify-checklist.mjs     # study checklist against the lessons
 node tools/check-guides.mjs         # reading guides against the lessons
 node tools/test-registry.mjs        # progress migrations
+node --test "tools/test-site/*.test.mjs"            # unit tests of the site's modules
+npx -y -p typescript@5.9 tsc -p tools/jsconfig.site.json   # type check (JSDoc, nothing is built)
+node tools/smoke-site.mjs           # every page in headless Edge or Chrome, at desktop and phone width
 ```
 
 To try the site locally run `node tools/serve.mjs` and open <http://localhost:8123/>.
+
+**How the site is put together.** There is no build step: the pages are plain HTML, one stylesheet (`interactive/assets/site.css`, Material 3 light and dark, the same look as the Android app) and ES modules in `interactive/js/`. Every page loads `js/main.js`, which reads `<body data-kind>` and imports only that page's module (`js/pages/`). Interactive parts are declared as JSON (`<script type="application/json" data-widget="stepper">`) and mount when they scroll into view. All saved progress goes through `js/progress/model.js`; the mastery levels use the app's formula, and the tests check it against the app's own cases. Data loads only where it is used: the search index when search opens, quiz files when a review or the level check needs them, and each App course when you open it. A page now transfers about 100 to 140 KB compressed, about 60 KB of it fonts. Uncompressed, Today's plan went from 626 KB to 214 KB with the rebuild, and App courses from 901 KB to 321 KB.
 
 The roadmap pages and the C++ Primer guide and plan are generated: edit `tools/roadmap-data.mjs` or `tools/primer-data.mjs` and rebuild, never the Markdown. After you change a page range, run `node tools/check-book-pages.mjs`. It opens the PDFs in `books/` (needs `pdftotext` from poppler; CI installs it) and checks that each section really starts on the page given.
 

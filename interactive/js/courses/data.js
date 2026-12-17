@@ -91,3 +91,12 @@ export function stepsOf(n) {
   const raw = n.steps && n.steps.length ? n.steps : [...(n.intro || []).map((/** @type {string} */ t) => ({ info: t })), ...n.items.map((/** @type {string} */ i) => ({ item: i }))];
   return raw.map((/** @type {any} */ s) => s.item ? itemStep(s.item) : s.trace ? { kind: 'trace', t: s.trace } : { kind: 'explain', text: s.info || '', code: s.code }).filter(Boolean);
 }
+
+/** Spacing that does not matter is ignored: a space survives only between two word characters (as in the app). @param {string} s */
+export function normCode(s) {
+  const t = s.trim().replace(/\s+/g, ' ');
+  const w = (/** @type {string} */ c) => /\w/.test(c);
+  let out = '';
+  for (let k = 0; k < t.length; k++) if (t[k] !== ' ') out += t[k]; else if (k > 0 && k < t.length - 1 && w(t[k - 1]) && w(t[k + 1])) out += ' ';
+  return out;
+}

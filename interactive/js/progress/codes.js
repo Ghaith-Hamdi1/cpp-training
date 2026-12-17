@@ -13,7 +13,7 @@ const hash32 = (s) => {
 const b64e = (s) => btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const b64d = (s) => atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4));
 
-function collectProgress() {
+export function collectProgress() {
   const d = {};
   try {
     Object.keys(localStorage).forEach((k) => {
@@ -24,11 +24,11 @@ function collectProgress() {
   } catch (e) { /* storage unavailable */ }
   return d;
 }
-function makeCode() {
+export function makeCode() {
   const p = b64e(JSON.stringify({ v: 1, s: CT.schemaVersion(), d: collectProgress() }));
   return 'CPP1.' + p + '.' + hash32(p);
 }
-function parseCode(text) {
+export function parseCode(text) {
   const m = /^CPP1\.([A-Za-z0-9_-]+)\.([0-9a-f]{8})$/.exec(text.replace(/\s+/g, ''));
   if (!m) throw new Error('That does not look like a progress code. It should start with CPP1.');
   if (hash32(m[1]) !== m[2]) throw new Error('The code is damaged: a character was lost or changed while copying. Copy it again.');
@@ -66,7 +66,7 @@ function parseCode(text) {
   const schema = Number.isInteger(obj.s) && obj.s >= 1 && obj.s <= 99 ? obj.s : 1;
   return { data, count, schema };
 }
-function applyProgress(data, replace, schema) {
+export function applyProgress(data, replace, schema) {
   if (replace) {
     try { Object.keys(localStorage).forEach((k) => { if (k.indexOf('cpptrain:') === 0 && PROGRESS_KEY.test(k.slice(9))) localStorage.removeItem(k); }); } catch (e) { /* ignore */ }
   }
