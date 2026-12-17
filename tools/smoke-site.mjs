@@ -3,16 +3,10 @@
 // then the main flows run: a lesson quiz to its result, ticking a lesson section, a whole App courses lesson, and the
 // theme switch. Drives headless Edge or Chrome over the DevTools protocol (no dependencies), on a fresh profile.
 // Usage: node tools/smoke-site.mjs [page.html ...]      (BROWSER=<path> to pick the browser)
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
-import { spawn, spawnSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
 import { serve } from './serve.mjs';
 import { root } from './lib/registry.mjs';
-
-const exe = process.env.BROWSER || ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
-  'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
-if (!exe) { console.error('No Edge or Chrome found; set BROWSER to its path'); process.exit(1); }
+import { launchBrowser } from './lib/browser.mjs';
 
 const only = process.argv.slice(2);
 const pages = only.length ? only : readdirSync(root).filter((f) => f.endsWith('.html')).sort();
@@ -22,45 +16,13 @@ const fail = (where, what) => { failures.push(where + ': ' + what); console.log(
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const site = await serve(0);
 const url = `http://127.0.0.1:${site.address().port}/`;
-const tmp = mkdtempSync(join(tmpdir(), 'smoke-site-'));
-const profile = join(tmp, 'profile');
-// port 0: the browser picks a free port and writes it to <profile>/DevToolsActivePort, so a stray browser can never be in the way
-const browser = spawn(exe, ['--headless', '--disable-gpu', '--no-first-run', '--no-sandbox', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
-let port = 0;
-/** Asks the browser to quit over the DevTools protocol: the launched process may have handed over to another one. */
-const closeBrowser = async () => {
-  if (!port) return;
-  try {
-    const v = await (await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(2000) })).json();
-    const b = new WebSocket(v.webSocketDebuggerUrl);
-    await Promise.race([new Promise((r) => (b.onopen = r)), sleep(3000)]);
-    b.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
-    await sleep(1000);
-    b.close();
-  } catch { /* already gone */ }
-};
-/** The fallback: ends the launched process and every process it started. */
-const stopBrowser = () => {
-  if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(browser.pid), '/T', '/F'], { stdio: 'ignore' });
-  else browser.kill('SIGKILL');
-};
-process.on('exit', stopBrowser);
+let browser = null;
 process.on('SIGINT', () => process.exit(130));
 setTimeout(() => { console.error('smoke test timed out after 10 minutes'); process.exit(1); }, 10 * 60e3).unref();
-/** A promise that rejects after `ms`. */
-const deadline = (ms, what) => new Promise((_, no) => setTimeout(() => no(new Error(what + ' timed out')), ms));
 
 try {
-  for (let i = 0; i < 75 && !port; i++) { await sleep(200); try { port = +readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { /* not up yet */ } }
-  if (!port) throw new Error('the browser did not start');
-  let target = null;
-  for (let i = 0; i < 50 && !target; i++) {
-    try { target = (await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(2000) })).json()).find((t) => t.type === 'page'); } catch { /* not ready */ }
-    if (!target) await sleep(200);
-  }
-  if (!target) throw new Error('the browser has no page to drive');
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await Promise.race([new Promise((r) => (ws.onopen = r)), deadline(10000, 'connecting to the browser')]);
+  browser = await launchBrowser('smoke-site');                 // headless Edge or Chrome on a free port, see lib/browser.mjs
+  const { ws } = browser;
   let id = 0;
   const pending = new Map();
   let loaded = false;
@@ -169,11 +131,8 @@ try {
 } catch (e) {
   fail('smoke test', e.message);
 } finally {
-  await closeBrowser();
-  stopBrowser();
   site.close();
-  await sleep(500);
-  try { rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* the OS cleans its temp folder */ }
+  if (browser) await browser.close();
 }
 
 if (failures.length) { console.error(`\n${failures.length} problem(s)`); process.exit(1); }

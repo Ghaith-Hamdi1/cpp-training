@@ -120,7 +120,7 @@ body {
 a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 ::selection { background: var(--md-primary-container); color: var(--md-on-primary-container); }
-code, kbd, pre { font-family: var(--mono); font-feature-settings: "liga" 0, "calt" 0; }
+code, kbd, pre { font-family: var(--mono); font-feature-settings: "liga" 0, "calt" 0; text-transform: none; }   /* C++ is case-sensitive: never re-case code inside an uppercase label */
 code { font-size: 0.875em; background: var(--raised); padding: 0.1em 0.4em; border-radius: 6px; }
 h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.01em; font-weight: 600; text-wrap: balance; }
 h1 { font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem); margin: 0.2em 0 0.35em; letter-spacing: -0.02em; }

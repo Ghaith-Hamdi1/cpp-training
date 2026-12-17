@@ -10,12 +10,11 @@
 // (the roadmap phase: 01-core-language-foundations, 02-classes-..., plus 07-further-reading for the optional lesson).
 // A lesson with `optional: true` in the registry is printed as NN-further-reading-<name>.pdf.
 // Needs Edge or Chrome. Usage: node tools/build-lessons-pdf.mjs
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
-import { spawn } from 'node:child_process';
+import { launchBrowser } from './lib/browser.mjs';
 import { loadRegistry, root } from './lib/registry.mjs';
 
 const repo = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -24,8 +23,6 @@ const lessons = registry.lessons;
 const slug = (t) => t.replace(/\(.*?\)/g, '').toLowerCase().replace(/c\+\+/g, 'cpp').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /** The theme folder of a lesson: its roadmap phase (01-core-language-foundations ...), or 07-further-reading for the optional lesson. */
 const folderOf = (l) => { if (l.optional) return '07-further-reading'; const ph = registry.phases.find((p) => p.n === l.phase); return String(ph.n).padStart(2, '0') + '-' + slug(ph.name); };
-const exe = process.env.BROWSER || ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
-if (!exe) throw new Error('No Edge or Chrome found; set BROWSER to its path');
 
 const PAGE_PX = 1005;   // printable page height in CSS px (A4 11.69in less 0.4in and 0.45in margins), with a little slack
 // Blocks are kept whole on one page, except a code block taller than SPLIT_CODE_PX or a list taller than SPLIT_LIST_PX, which may continue on the
@@ -291,16 +288,10 @@ function pdfPrep(file, splitCodePx, splitListPx) {
 
 const site = await serve(0);                                                        // the pages run ES modules, which need http
 const siteUrl = `http://127.0.0.1:${site.address().port}/`;
-const tmp = mkdtempSync(join(tmpdir(), 'lessons-pdf-'));
-const port = 9333;
-const browser = spawn(exe, ['--headless', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${join(tmp, 'profile')}`, 'about:blank'], { stdio: 'ignore' });
+const browser = await launchBrowser('lessons-pdf');                                // headless Edge or Chrome, see lib/browser.mjs
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
-  let target;
-  for (let i = 0; i < 50 && !target; i++) { await sleep(200); try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page'); } catch { /* not up yet */ } }
-  if (!target) throw new Error('browser did not start');
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((r) => (ws.onopen = r));
+  const { ws } = browser;
   let id = 0; const pending = new Map(); const events = [];
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } else events.push(d.method); };
   const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, (d) => (d.error ? rej(new Error(method + ': ' + d.error.message)) : res(d.result))); ws.send(JSON.stringify({ id: i, method, params })); });
@@ -336,4 +327,4 @@ try {
   ws.close();
 
   console.log('wrote ' + lessons.length + ' PDFs to docs/lessons-pdf/');
-} finally { browser.kill(); site.close(); await sleep(500); rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }); }
+} finally { site.close(); await browser.close(); }
